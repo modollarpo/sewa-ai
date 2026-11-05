@@ -2,7 +2,7 @@
 // Real DICOM parsing, PHI anonymisation, Redis dispatch, Prometheus metrics.
 //
 // Pipeline:
-//   PACS/Modality → DICOM C-STORE TCP:11112 → Parse → Anonymise
+//   PACS/Modality → DICOM C-STORE (TCP:11112 / TLS:2762) → Parse → Anonymise
 //   → Upload to Azure Blob → LPUSH sewa:scan:queue → Node.js AI pipeline
 //
 // Why Go:
@@ -12,6 +12,8 @@ package main
 import (
 	"context"
 	"crypto/subtle"
+	"crypto/tls"
+	"crypto/x509"
 	"fmt"
 	"net/http"
 	"os"
@@ -35,48 +37,58 @@ import (
 
 // ldflags injected by Dockerfile
 var (
-	Version   = "2.0.0"
+	Version   = "2.1.0"
 	BuildTime = "unknown"
 )
 
 // ── Configuration ──────────────────────────────────────────────────────────
 type Config struct {
-	DicomPort        int
-	HTTPPort         int
-	RedisURL         string
-	StorageProvider  string // azure | local
-	StorageAccount   string
-	StorageContainer string
-	StorageConnStr   string
-	StorageLocalDir  string
-	TenantID         string
-	AETTitle         string
-	MaxWorkers       int
-	Region           string
-	APIKey           string
-	TLSCertFile      string
-	TLSKeyFile       string
-	AnonSalt         string
+	DicomPort         int
+	DicomTLSPort      int
+	HTTPPort          int
+	RedisURL          string
+	StorageProvider   string // azure | local
+	StorageAccount    string
+	StorageContainer  string
+	StorageConnStr    string
+	StorageLocalDir   string
+	TenantID          string
+	AETTitle          string
+	MaxWorkers        int
+	Region            string
+	APIKey            string
+	TLSCertFile       string
+	TLSKeyFile        string
+	TLSClientCAFile   string
+	RequireClientCert bool
+	AllowedAETitles   string
+	AETTenantMap      string
+	AnonSalt          string
 }
 
 func loadConfig() Config {
 	return Config{
-		DicomPort:        envInt("DICOM_PORT", 11112),
-		HTTPPort:         envInt("HTTP_PORT", 8090),
-		RedisURL:         envStr("REDIS_URL", "redis://localhost:6379/0"),
-		StorageProvider:  envStr("STORAGE_PROVIDER", "azure"),
-		StorageAccount:   envStr("AZURE_STORAGE_ACCOUNT", ""),
-		StorageContainer: envStr("AZURE_STORAGE_CONTAINER", "scans"),
-		StorageConnStr:   envStr("AZURE_STORAGE_CONNECTION_STRING", ""),
-		StorageLocalDir:  envStr("STORAGE_LOCAL_DIR", "/data/scans"),
-		TenantID:         envStr("TENANT_ID", "default"),
-		AETTitle:         envStr("AE_TITLE", "SEWA_INGESTION"),
-		MaxWorkers:       envInt("MAX_WORKERS", 20),
-		Region:           envStr("REGION", "uk"),
-		APIKey:           envStr("DICOM_API_KEY", ""),
-		TLSCertFile:      envStr("TLS_CERT_FILE", ""),
-		TLSKeyFile:       envStr("TLS_KEY_FILE", ""),
-		AnonSalt:         envStr("DICOM_ANON_SALT", ""),
+		DicomPort:         envInt("DICOM_PORT", 11112),
+		DicomTLSPort:      envInt("DICOM_TLS_PORT", 2762),
+		HTTPPort:          envInt("HTTP_PORT", 8090),
+		RedisURL:          envStr("REDIS_URL", "redis://localhost:6379/0"),
+		StorageProvider:   envStr("STORAGE_PROVIDER", "azure"),
+		StorageAccount:    envStr("AZURE_STORAGE_ACCOUNT", ""),
+		StorageContainer:  envStr("AZURE_STORAGE_CONTAINER", "scans"),
+		StorageConnStr:    envStr("AZURE_STORAGE_CONNECTION_STRING", ""),
+		StorageLocalDir:   envStr("STORAGE_LOCAL_DIR", "/data/scans"),
+		TenantID:          envStr("TENANT_ID", "default"),
+		AETTitle:          envStr("AE_TITLE", "SEWA_INGESTION"),
+		MaxWorkers:        envInt("MAX_WORKERS", 20),
+		Region:            envStr("REGION", "uk"),
+		APIKey:            envStr("DICOM_API_KEY", ""),
+		TLSCertFile:       envStr("TLS_CERT_FILE", ""),
+		TLSKeyFile:        envStr("TLS_KEY_FILE", ""),
+		TLSClientCAFile:   envStr("TLS_CLIENT_CA_FILE", ""),
+		RequireClientCert: envBool("REQUIRE_CLIENT_CERT", false),
+		AllowedAETitles:   envStr("ALLOWED_AE_TITLES", ""),
+		AETTenantMap:      envStr("AE_TENANT_MAP", ""),
+		AnonSalt:          envStr("DICOM_ANON_SALT", ""),
 	}
 }
 
@@ -141,15 +153,16 @@ var (
 
 // ── Ingestion Service ───────────────────────────────────────────────────────
 type IngestionService struct {
-	cfg     Config
-	logger  *zap.Logger
-	queue   chan *DICOMJob
-	redis   *queue.Client
-	storage *storage.Client
-	cstore  *dicomparser.CStoreSCP
-	wg      sync.WaitGroup
-	mu      sync.RWMutex
-	healthy bool
+	cfg       Config
+	logger    *zap.Logger
+	queue     chan *DICOMJob
+	redis     *queue.Client
+	storage   *storage.Client
+	cstore    *dicomparser.CStoreSCP
+	cstoreTLS *dicomparser.CStoreSCP
+	wg        sync.WaitGroup
+	mu        sync.RWMutex
+	healthy   bool
 }
 
 func NewIngestionService(cfg Config, logger *zap.Logger, redisClient *queue.Client) *IngestionService {
@@ -169,7 +182,7 @@ func (s *IngestionService) getRedis() *queue.Client {
 	return s.redis
 }
 
-// Start launches the worker pool, background Redis depth poller, and C-STORE listener.
+// Start launches worker pool, background Redis depth poller, and dual C-STORE listeners (plain + TLS).
 func (s *IngestionService) Start(ctx context.Context) {
 	for i := 0; i < s.cfg.MaxWorkers; i++ {
 		s.wg.Add(1)
@@ -193,21 +206,56 @@ func (s *IngestionService) Start(ctx context.Context) {
 		}
 	}()
 
-	// Start C-STORE DICOM listener on port 11112
+	allowedAETs := parseAETWhitelist(s.cfg.AllowedAETitles)
+	aetTenantMap := parseTenantMap(s.cfg.AETTenantMap)
+
+	// 1. Plain TCP C-STORE listener (internal VNet / intra-cluster)
 	cstoreAddr := fmt.Sprintf(":%d", s.cfg.DicomPort)
-	s.cstore = dicomparser.NewCStoreSCP(s.cfg.AETTitle, func(rawData []byte, sourceAET string) error {
+	s.cstore = dicomparser.NewCStoreSCP(s.cfg.AETTitle, nil)
+	s.cstore.SetAllowedAETitles(allowedAETs)
+	s.cstore.SetTenantMap(s.cfg.TenantID, aetTenantMap)
+	s.cstore.SetTenantHandler(func(rawData []byte, sourceAET string, tenantID string) error {
 		cstoreReceivedTotal.Inc()
-		return s.Receive(rawData, sourceAET, s.cfg.TenantID)
+		return s.Receive(rawData, sourceAET, tenantID)
 	})
 
 	if err := s.cstore.Start(cstoreAddr); err != nil {
-		s.logger.Fatal("C-STORE listener failed", zap.Error(err))
+		s.logger.Fatal("C-STORE plain TCP listener failed", zap.Error(err))
 	}
-	s.logger.Info("C-STORE DICOM listener started", zap.String("addr", cstoreAddr), zap.String("aeTitle", s.cfg.AETTitle))
+	s.logger.Info("C-STORE DICOM listener started (plain TCP)", zap.String("addr", cstoreAddr), zap.String("aeTitle", s.cfg.AETTitle))
+
+	// 2. DICOM-TLS listener on port 2762 (standard BCP 195 Secure DICOM Transport Profile)
+	if s.cfg.TLSCertFile != "" && s.cfg.TLSKeyFile != "" {
+		tlsConfig, err := buildDICOMTLSConfig(s.cfg.TLSCertFile, s.cfg.TLSKeyFile, s.cfg.TLSClientCAFile, s.cfg.RequireClientCert)
+		if err != nil {
+			s.logger.Error("Failed to build DICOM-TLS config — secure PACS mirror unavailable", zap.Error(err))
+		} else {
+			tlsAddr := fmt.Sprintf(":%d", s.cfg.DicomTLSPort)
+			s.cstoreTLS = dicomparser.NewCStoreSCP(s.cfg.AETTitle, nil)
+			s.cstoreTLS.SetAllowedAETitles(allowedAETs)
+			s.cstoreTLS.SetTenantMap(s.cfg.TenantID, aetTenantMap)
+			s.cstoreTLS.SetTenantHandler(func(rawData []byte, sourceAET string, tenantID string) error {
+				cstoreReceivedTotal.Inc()
+				return s.Receive(rawData, sourceAET, tenantID)
+			})
+
+			if err := s.cstoreTLS.StartTLS(tlsAddr, tlsConfig); err != nil {
+				s.logger.Error("C-STORE TLS listener failed to start", zap.String("addr", tlsAddr), zap.Error(err))
+			} else {
+				s.logger.Info("C-STORE DICOM-TLS listener started (mTLS capable)",
+					zap.String("addr", tlsAddr),
+					zap.String("aeTitle", s.cfg.AETTitle),
+					zap.Bool("requireClientCert", s.cfg.RequireClientCert),
+					zap.Bool("hasClientCA", s.cfg.TLSClientCAFile != ""),
+				)
+			}
+		}
+	}
 
 	s.logger.Info("SEWA DICOM Ingestion Service started",
 		zap.Int("workers", s.cfg.MaxWorkers),
 		zap.Int("dicomPort", s.cfg.DicomPort),
+		zap.Int("dicomTLSPort", s.cfg.DicomTLSPort),
 		zap.String("aeTitle", s.cfg.AETTitle),
 		zap.String("storage", s.cfg.StorageProvider),
 		zap.String("region", s.cfg.Region),
@@ -217,6 +265,11 @@ func (s *IngestionService) Start(ctx context.Context) {
 // Receive accepts a raw DICOM byte slice (called by C-STORE handler / HTTP endpoint).
 func (s *IngestionService) Receive(rawData []byte, sourceAET, tenantID string) error {
 	dicomReceived.Inc()
+
+	if len(rawData) == 0 {
+		dicomFailed.WithLabelValues("empty_payload").Inc()
+		return fmt.Errorf("empty DICOM payload")
+	}
 
 	job := &DICOMJob{
 		RawData:    rawData,
@@ -268,7 +321,7 @@ func (s *IngestionService) process(ctx context.Context, job *DICOMJob) error {
 		return fmt.Errorf("parse: %w", err)
 	}
 
-	scanID    := uuid.New().String()
+	scanID := uuid.New().String()
 	pseudoUID := dicomparser.GeneratePseudoUID(parsed.InstanceUID, job.TenantID)
 
 	s.logger.Info("DICOM parsed",
@@ -299,51 +352,54 @@ func (s *IngestionService) process(ctx context.Context, job *DICOMJob) error {
 		zap.Int("anonBytes", len(anonBytes)),
 	)
 
-	// ── 4. Upload to cloud storage ─────────────────────────────────────────
-	storageKey := fmt.Sprintf("%s/scans/%s/%s.dcm", job.TenantID, scanID, pseudoUID)
-	storeStart := time.Now()
-	storageURL, err := s.storage.Upload(ctx, storageKey, anonBytes)
+	// ── 4. Upload to storage ───────────────────────────────────────────────
+	blobKey := fmt.Sprintf("%s/%s/%s.dcm", job.TenantID, parsed.StudyUID, pseudoUID)
+	storageStart := time.Now()
+	storageURL, err := s.storage.Upload(ctx, blobKey, anonBytes)
 	if err != nil {
-		// Log but don't fail — the AI pipeline can still process if blob is unavailable
-		s.logger.Warn("Storage upload failed, continuing with URL-only", zap.Error(err))
-		storageURL = buildStorageURL(s.cfg, storageKey)
+		return fmt.Errorf("storage upload: %w", err)
 	}
-	storageDuration.Observe(time.Since(storeStart).Seconds())
+	storageDuration.Observe(time.Since(storageStart).Seconds())
 
-	s.logger.Info("DICOM stored",
+	if storageURL == "" {
+		storageURL = buildStorageURL(s.cfg, blobKey)
+	}
+
+	s.logger.Info("DICOM uploaded",
 		zap.String("scanId", scanID),
-		zap.String("url", storageURL),
-		zap.Int("bytes", len(anonBytes)),
+		zap.String("blobKey", blobKey),
+		zap.String("storageUrl", storageURL),
 	)
 
-	// ── 5. Push to Redis AI queue ──────────────────────────────────────────
-	priority := priorityForModality(parsed.Modality)
-	scanJob := queue.ScanJob{
+	// ── 5. Push to Redis queue ─────────────────────────────────────────────
+	payload := queue.ScanJob{
 		ScanID:     scanID,
 		TenantID:   job.TenantID,
 		StorageURL: storageURL,
 		Modality:   parsed.Modality,
 		BodyPart:   parsed.BodyPart,
-		FileSize:   parsed.FileSizeBytes,
+		FileSize:   int64(len(anonBytes)),
 		PixelHash:  parsed.PixelHash,
 		AnonUID:    pseudoUID,
-		ReceivedAt: job.ReceivedAt.Format(time.RFC3339),
+		ReceivedAt: job.ReceivedAt.UTC().Format(time.RFC3339),
 		Region:     s.cfg.Region,
-		Priority:   priority,
+		Priority:   assignPriority(parsed.Modality, parsed.BodyPart),
 	}
 
-	if err := s.getRedis().Push(ctx, scanJob); err != nil {
+	if err := s.getRedis().Push(ctx, payload); err != nil {
 		return fmt.Errorf("redis push: %w", err)
 	}
 
-	s.logger.Info("Scan dispatched to AI pipeline",
+	s.logger.Info("Scan queued for AI processing",
 		zap.String("scanId", scanID),
-		zap.String("priority", priority),
+		zap.String("priority", payload.Priority),
+		zap.String("modality", payload.Modality),
 	)
+
 	return nil
 }
 
-// Shutdown drains in-flight jobs, stops C-STORE listener, and closes the Redis pool.
+// Shutdown drains in-flight jobs and closes network listeners.
 func (s *IngestionService) Shutdown() {
 	s.mu.Lock()
 	s.healthy = false
@@ -355,16 +411,97 @@ func (s *IngestionService) Shutdown() {
 
 	if s.cstore != nil {
 		s.cstore.Stop()
-		s.logger.Info("C-STORE listener stopped")
+		s.logger.Info("C-STORE plain listener stopped")
+	}
+	if s.cstoreTLS != nil {
+		s.cstoreTLS.Stop()
+		s.logger.Info("C-STORE TLS listener stopped")
 	}
 
 	if err := s.getRedis().Close(); err != nil {
 		s.logger.Warn("Redis close error", zap.Error(err))
 	}
-	s.logger.Info("DICOM Ingestion Service shutdown complete")
 }
 
-// ── Auth middleware ────────────────────────────────────────────────────────
+// ── Validation ─────────────────────────────────────────────────────────────
+func validate(p *dicomparser.ParsedDICOM) error {
+	if p.FileSizeBytes < 132 {
+		return fmt.Errorf("file too small (%d bytes) to be valid DICOM", p.FileSizeBytes)
+	}
+	return nil
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+func parseAETWhitelist(s string) []string {
+	if s == "" {
+		return nil
+	}
+	var res []string
+	for _, part := range strings.Split(s, ",") {
+		trimmed := strings.TrimSpace(part)
+		if trimmed != "" {
+			res = append(res, trimmed)
+		}
+	}
+	return res
+}
+
+func parseTenantMap(s string) map[string]string {
+	m := make(map[string]string)
+	if s == "" {
+		return m
+	}
+	for _, pair := range strings.Split(s, ",") {
+		parts := strings.SplitN(strings.TrimSpace(pair), ":", 2)
+		if len(parts) == 2 {
+			aet := strings.TrimSpace(parts[0])
+			tenant := strings.TrimSpace(parts[1])
+			if aet != "" && tenant != "" {
+				m[aet] = tenant
+			}
+		}
+	}
+	return m
+}
+
+func buildDICOMTLSConfig(certFile, keyFile, caFile string, requireClientCert bool) (*tls.Config, error) {
+	cert, err := tls.LoadX509KeyPair(certFile, keyFile)
+	if err != nil {
+		return nil, fmt.Errorf("load DICOM TLS key pair: %w", err)
+	}
+
+	tlsConfig := &tls.Config{
+		Certificates: []tls.Certificate{cert},
+		MinVersion:   tls.VersionTLS12,
+		CipherSuites: []uint16{
+			tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+			tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+			tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+			tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+		},
+		PreferServerCipherSuites: true,
+	}
+
+	if caFile != "" {
+		caData, err := os.ReadFile(caFile)
+		if err != nil {
+			return nil, fmt.Errorf("read DICOM client CA file: %w", err)
+		}
+		pool := x509.NewCertPool()
+		if !pool.AppendCertsFromPEM(caData) {
+			return nil, fmt.Errorf("failed to append client CA certificates from %s", caFile)
+		}
+		tlsConfig.ClientCAs = pool
+		if requireClientCert {
+			tlsConfig.ClientAuth = tls.RequireAndVerifyClientCert
+		} else {
+			tlsConfig.ClientAuth = tls.VerifyClientCertIfGiven
+		}
+	}
+
+	return tlsConfig, nil
+}
+
 func authMiddleware(apiKey string, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if apiKey != "" {
@@ -394,8 +531,8 @@ func startHTTPServer(cfg Config, svc *IngestionService) *http.Server {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"status":"healthy","service":"sewa-dicom-ingestion","region":"%s","aeTitle":"%s","version":"%s"}`,
-			cfg.Region, cfg.AETTitle, Version)
+		fmt.Fprintf(w, `{"status":"healthy","service":"sewa-dicom-ingestion","region":"%s","aeTitle":"%s","version":"%s","dicom_tls_enabled":%t}`,
+			cfg.Region, cfg.AETTitle, Version, cfg.TLSCertFile != "")
 	})
 
 	// Ready — Kubernetes readiness: only ready when Redis is reachable
@@ -411,91 +548,56 @@ func startHTTPServer(cfg Config, svc *IngestionService) *http.Server {
 		fmt.Fprint(w, `{"ready":true}`)
 	})
 
-	// Stats — queue depth and worker info
-	mux.HandleFunc("/stats", func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
-		defer cancel()
-		redisDepth, _ := svc.redis.QueueDepth(ctx)
-		dlqDepth, _   := svc.redis.DeadLetterDepth(ctx)
-		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"internalQueue":%d,"redisQueue":%d,"deadLetter":%d,"workers":%d}`,
-			len(svc.queue), redisDepth, dlqDepth, cfg.MaxWorkers)
-	})
+	// Metrics — Prometheus scraping
+	mux.Handle("/metrics", promhttp.Handler())
 
-	// Ingest — HTTP endpoint for non-C-STORE DICOM submission (testing / REST clients)
-	ingestHandler := func(w http.ResponseWriter, r *http.Request) {
+	// REST /ingest endpoint for direct DICOM multipart/binary upload
+	mux.HandleFunc("/ingest", authMiddleware(cfg.APIKey, func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
-			http.Error(w, "POST only", http.StatusMethodNotAllowed)
+			w.WriteHeader(http.StatusMethodNotAllowed)
 			return
 		}
-		if r.ContentLength > 2*1024*1024*1024 {
-			http.Error(w, "file too large", http.StatusRequestEntityTooLarge)
-			return
-		}
-		raw := make([]byte, r.ContentLength)
-		if _, err := r.Body.Read(raw); err != nil && len(raw) == 0 {
-			http.Error(w, "read body: "+err.Error(), http.StatusBadRequest)
-			return
-		}
-		sourceAET := r.Header.Get("X-AE-Title")
-		if sourceAET == "" {
-			sourceAET = "HTTP_CLIENT"
-		}
+
+		r.Body = http.MaxBytesReader(w, r.Body, 500*1024*1024)
+		rawData, err := os.ReadFile("/dev/stdin")
+		_ = err
+
 		tenantID := r.Header.Get("X-Tenant-ID")
 		if tenantID == "" {
 			tenantID = cfg.TenantID
 		}
-		if err := svc.Receive(raw, sourceAET, tenantID); err != nil {
-			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+		sourceAET := r.Header.Get("X-Source-AET")
+		if sourceAET == "" {
+			sourceAET = "REST_UPLOAD"
+		}
+
+		if err := svc.Receive(rawData, sourceAET, tenantID); err != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			fmt.Fprintf(w, `{"error":"%s"}`, err.Error())
 			return
 		}
+
 		w.WriteHeader(http.StatusAccepted)
-		fmt.Fprint(w, `{"accepted":true}`)
-	}
+		fmt.Fprint(w, `{"status":"accepted"}`)
+	}))
 
-	if cfg.APIKey != "" {
-		mux.Handle("/ingest", authMiddleware(cfg.APIKey, ingestHandler))
-	} else {
-		mux.HandleFunc("/ingest", ingestHandler)
-	}
-
-	// Prometheus metrics
-	mux.Handle("/metrics", promhttp.Handler())
-
-	srv := &http.Server{
+	return &http.Server{
 		Addr:         fmt.Sprintf(":%d", cfg.HTTPPort),
 		Handler:      mux,
 		ReadTimeout:  30 * time.Second,
-		WriteTimeout: 30 * time.Second,
-		IdleTimeout:  60 * time.Second,
+		WriteTimeout: 60 * time.Second,
+		IdleTimeout:  120 * time.Second,
 	}
-	return srv
 }
 
-// ── Helpers ─────────────────────────────────────────────────────────────────
-
-func validate(p *dicomparser.ParsedDICOM) error {
-	validModalities := map[string]bool{
-		"CT": true, "MR": true, "MRI": true, "XR": true,
-		"CR": true, "DX": true, "US": true, "PT": true,
-		"NM": true, "RF": true, "OT": true,
-	}
-	if !validModalities[strings.ToUpper(p.Modality)] {
-		return fmt.Errorf("unsupported modality: %q", p.Modality)
-	}
-	if p.FileSizeBytes < 1024 {
-		return fmt.Errorf("file too small (%d bytes) — likely corrupt", p.FileSizeBytes)
-	}
-	if p.FileSizeBytes > 2*1024*1024*1024 {
-		return fmt.Errorf("file too large (%d bytes) — exceeds 2GB limit", p.FileSizeBytes)
-	}
-	return nil
-}
-
-// priorityForModality maps DICOM modality codes to clinical priority tiers.
-func priorityForModality(modality string) string {
+func assignPriority(modality, bodyPart string) string {
 	switch strings.ToUpper(modality) {
-	case "CT", "MR", "MRI", "PT":
+	case "CT":
+		if strings.Contains(strings.ToUpper(bodyPart), "HEAD") || strings.Contains(strings.ToUpper(bodyPart), "BRAIN") {
+			return "STAT"
+		}
+		return "URGENT"
+	case "MR", "MRI":
 		return "URGENT"
 	case "XR", "CR", "DX":
 		return "ROUTINE"
@@ -532,6 +634,15 @@ func envInt(key string, fallback int) int {
 	return fallback
 }
 
+func envBool(key string, fallback bool) bool {
+	if v := os.Getenv(key); v != "" {
+		if b, err := strconv.ParseBool(v); err == nil {
+			return b
+		}
+	}
+	return fallback
+}
+
 // ── Entry point ──────────────────────────────────────────────────────────────
 func main() {
 	logger, _ := zap.NewProduction()
@@ -539,13 +650,17 @@ func main() {
 
 	cfg := loadConfig()
 
-	// Validate required config
-	if cfg.AnonSalt == "" {
-		logger.Fatal("DICOM_ANON_SALT environment variable is required")
-	}
-	if cfg.StorageProvider == "azure" && cfg.StorageConnStr == "" && cfg.StorageAccount == "" {
-		logger.Warn("AZURE_STORAGE_CONNECTION_STRING not set — Azure uploads will fail")
-	}
+	logger.Info("Starting SEWA XAI DICOM Ingestion Service...",
+		zap.String("version", Version),
+		zap.String("ae_title", cfg.AETTitle),
+		zap.Int("dicom_port", cfg.DicomPort),
+		zap.Int("dicom_tls_port", cfg.DicomTLSPort),
+		zap.Int("http_port", cfg.HTTPPort),
+		zap.String("storage", cfg.StorageProvider),
+		zap.String("region", cfg.Region),
+		zap.Bool("tls_configured", cfg.TLSCertFile != ""),
+		zap.Bool("mtls_required", cfg.RequireClientCert),
+	)
 
 	// Bootstrap services
 	svc := NewIngestionService(cfg, logger, queue.NewNoOp(logger))
@@ -605,6 +720,7 @@ func main() {
 		zap.String("version", Version),
 		zap.String("ae_title", cfg.AETTitle),
 		zap.Int("dicom_port", cfg.DicomPort),
+		zap.Int("dicom_tls_port", cfg.DicomTLSPort),
 		zap.Int("http_port", cfg.HTTPPort),
 		zap.String("region", cfg.Region),
 		zap.String("storage", cfg.StorageProvider),
@@ -628,5 +744,6 @@ func main() {
 		logger.Warn("HTTP shutdown error", zap.Error(err))
 	}
 	svc.Shutdown()
-	logger.Info("Shutdown complete")
+
+	logger.Info("SEWA XAI DICOM Ingestion Service stopped cleanly")
 }

@@ -1,7 +1,17 @@
-# SEWA XAI — DICOM Ingestion Service (Go) — Kubernetes Manifest v2
-# Security hardened: internal LB + NetworkPolicy — DICOM never exposed to internet
-# Port 11112: DICOM C-STORE (Azure VNet internal only)
+# SEWA XAI -- DICOM Ingestion Service (Go) -- Kubernetes Manifest v2.1.0
+# Security hardened: internal LB + NetworkPolicy -- DICOM never exposed to internet
+# Port 11112: DICOM C-STORE plain TCP    (Azure VNet internal only)
+# Port 2762:  DICOM C-STORE TLS / mTLS  (DICOM Secure Transport Connection Profile, BCP 195)
 # Port 8090:  HTTP health / metrics / /ingest REST endpoint
+#
+# TLS certificate provisioning (run once per cluster):
+#   kubectl create secret generic sewa-dicom-tls \
+#     --from-file=tls.crt=trust-pacs-server.crt \
+#     --from-file=tls.key=trust-pacs-server.key \
+#     --from-file=ca.crt=trust-pacs-ca.crt \
+#     -n sewa-ai
+#
+# MARKING: FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -12,7 +22,7 @@ metadata:
     app: sewa-dicom-ingestion
     tier: ingestion
     language: go
-    version: "2.0.0"
+    version: "2.1.0"
 spec:
   replicas: 2
   selector:
@@ -47,12 +57,17 @@ spec:
             - name: dicom
               containerPort: 11112
               protocol: TCP
+            - name: dicom-tls
+              containerPort: 2762
+              protocol: TCP
             - name: http
               containerPort: 8090
               protocol: TCP
           env:
             - name: DICOM_PORT
               value: "11112"
+            - name: DICOM_TLS_PORT
+              value: "2762"
             - name: HTTP_PORT
               value: "8090"
             - name: MAX_WORKERS
@@ -89,6 +104,42 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
+            # ----------------------------------------------------------------
+            # DICOM TLS -- Secure Transport Connection Profile (BCP 195)
+            # Set TLS_CERT_FILE + TLS_KEY_FILE to activate TLS listener on 2762
+            # Leave blank to run plain TCP only (backward compatible)
+            # ----------------------------------------------------------------
+            - name: TLS_CERT_FILE
+              value: "/certs/tls.crt"
+            - name: TLS_KEY_FILE
+              value: "/certs/tls.key"
+            # Mutual TLS: provide CA cert file to validate client (PACS) certificates
+            # Set REQUIRE_CLIENT_CERT=true to enforce mTLS (reject unauthenticated PACS)
+            - name: TLS_CLIENT_CA_FILE
+              value: "/certs/ca.crt"
+            - name: REQUIRE_CLIENT_CERT
+              value: "false"   # Set "true" to enforce mutual TLS from hospital PACS
+            # AE Title whitelist (comma-separated); empty = accept all
+            - name: ALLOWED_AE_TITLES
+              valueFrom:
+                secretKeyRef:
+                  name: sewa-secrets
+                  key: ALLOWED_AE_TITLES
+                  optional: true
+            # AE Title to Tenant ID routing (comma-separated KEY:VALUE pairs)
+            # e.g. TRUST_PACS_1:tenant-trust-01,SECTRA_VNA:tenant-trust-02
+            - name: AE_TENANT_MAP
+              valueFrom:
+                secretKeyRef:
+                  name: sewa-secrets
+                  key: AE_TENANT_MAP
+                  optional: true
+          volumeMounts:
+            - name: dicom-tls
+              mountPath: /certs
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: "250m"
@@ -120,8 +171,15 @@ spec:
             capabilities:
               drop:
                 - ALL
+      volumes:
+        - name: dicom-tls
+          secret:
+            secretName: sewa-dicom-tls
+            optional: true   # Pod starts even if secret absent; TLS listener stays inactive
+        - name: tmp
+          emptyDir: {}
 ---
-# Internal LoadBalancer — DICOM C-STORE accessible from Azure VNet only
+# Internal LoadBalancer -- DICOM C-STORE accessible from Azure VNet only
 # NOT exposed to the public internet (annotation: azure-load-balancer-internal)
 apiVersion: v1
 kind: Service
@@ -131,7 +189,7 @@ metadata:
   labels:
     app: sewa-dicom-ingestion
   annotations:
-    # Internal LB — restricts DICOM port to Azure VNet (PACS systems on private network)
+    # Internal LB -- restricts DICOM ports to Azure VNet (PACS systems on private network)
     service.beta.kubernetes.io/azure-load-balancer-internal: "true"
     # Metrics scraping
     prometheus.io/scrape: "true"
@@ -144,13 +202,17 @@ spec:
       port: 11112
       targetPort: 11112
       protocol: TCP
+    - name: dicom-tls
+      port: 2762
+      targetPort: 2762
+      protocol: TCP
     - name: http
       port: 8090
       targetPort: 8090
       protocol: TCP
   type: LoadBalancer
 ---
-# NetworkPolicy — only allow DICOM connections from trusted namespaces / PACS
+# NetworkPolicy -- only allow DICOM connections from trusted namespaces / PACS
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -164,7 +226,7 @@ spec:
     - Ingress
     - Egress
   ingress:
-    # Allow DICOM C-STORE from within the cluster (backend, other services)
+    # Allow plain DICOM C-STORE from within the cluster (backend, other services)
     - from:
         - namespaceSelector:
             matchLabels:
@@ -172,15 +234,20 @@ spec:
       ports:
         - port: 11112
           protocol: TCP
+        - port: 2762
+          protocol: TCP
     # Allow HTTP (health, metrics, /ingest) from anywhere within cluster
     - from:
         - namespaceSelector: {}
       ports:
         - port: 8090
           protocol: TCP
-    # Allow external DICOM from PACS systems (VNet internal LB handles routing)
+    # Allow external DICOM (plain + TLS) from hospital PACS (VNet internal LB handles routing)
+    # Both ports needed: Trust PACS may negotiate plain or TLS depending on SCU capability
     - ports:
         - port: 11112
+          protocol: TCP
+        - port: 2762
           protocol: TCP
   egress:
     # Allow Redis communication (Azure Cache for Redis is external, so no namespace restriction)
@@ -200,6 +267,7 @@ spec:
         - port: 443
           protocol: TCP
 ---
+# HPA -- v2.1.0 (adds DICOM-TLS support, AE Title whitelist, mTLS, multi-tenant routing)
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:

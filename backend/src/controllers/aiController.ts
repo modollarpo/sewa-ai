@@ -436,8 +436,8 @@ export const ambientDictation = async (req: Request, res: Response, next: NextFu
 
     // Final safety net — keeps the UI functional even with no speech services
     if (!transcription) {
-      logger.warn('[ACI] All transcription services unavailable, returning template response.');
-      transcription = 'Patient presents with a persistent cough and shortness of breath. Chest X-ray reveals bilateral opacities consistent with viral pneumonia.';
+      logger.warn('[ACI] All transcription services unavailable, returning sandbox radiological template.');
+      transcription = 'Technique: Non-contrast axial CT head. Findings: No acute intracranial haemorrhage, midline shift, or mass effect. Ventricular system within normal limits. Calvarium intact. Impression: Normal non-contrast head CT.';
     }
 
     // 2. Clinical Term Extraction via Azure OpenAI GPT
@@ -445,10 +445,10 @@ export const ambientDictation = async (req: Request, res: Response, next: NextFu
     if (!config.AZURE_OPENAI_API_KEY || !config.AZURE_OPENAI_ENDPOINT) {
       logger.warn('[ACI] No Azure OpenAI credentials, returning fallback terms.');
       extractedTerms = [
-        { term: "persistent cough", category: "Symptom" },
-        { term: "shortness of breath", category: "Symptom" },
-        { term: "bilateral opacities", category: "Finding" },
-        { term: "viral pneumonia", category: "Diagnosis" }
+        { term: "No acute intracranial haemorrhage", category: "negative_finding", medical_code: "Z00.0" },
+        { term: "No midline shift", category: "negative_finding", medical_code: "G93.5" },
+        { term: "Normal ventricular system", category: "Finding", medical_code: "17621005" },
+        { term: "Calvarium intact", category: "Finding", medical_code: "72704001" }
       ];
     } else {
       const gptEndpoint = config.AZURE_OPENAI_ENDPOINT.endsWith('/') ? config.AZURE_OPENAI_ENDPOINT : `${config.AZURE_OPENAI_ENDPOINT}/`;

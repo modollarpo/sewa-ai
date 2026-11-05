@@ -154,6 +154,18 @@ export function VoiceDictation({ onTranscript, onStructuredReport, lang = 'en-US
             const base64Audio = reader.result?.toString().split(',')[1];
             if (!base64Audio) return;
             const result = await enterpriseTranscribe(base64Audio, scanId!);
+            if (result.structured_sections && (result.structured_sections.technique || result.structured_sections.findings || result.structured_sections.impression)) {
+              setReport(prev => {
+                const updated = {
+                  technique: [prev.technique, result.structured_sections.technique].filter(Boolean).join(' ').trim(),
+                  findings: [prev.findings, result.structured_sections.findings].filter(Boolean).join(' ').trim(),
+                  impression: [prev.impression, result.structured_sections.impression].filter(Boolean).join(' ').trim(),
+                  recommendation: [prev.recommendation, result.structured_sections.recommendation].filter(Boolean).join(' ').trim(),
+                };
+                onStructuredReport?.(updated);
+                return updated;
+              });
+            }
             processTranscriptionResult(result.transcription);
           };
         } catch (err: any) {
