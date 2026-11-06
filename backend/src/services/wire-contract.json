@@ -5,7 +5,9 @@
     "triage": {
       "live": true,
       "baseUrlEnv": "AI_SERVICE_URL",
-      "baseUrlEnvFallbacks": ["TRIAGE_URL"],
+      "baseUrlEnvFallbacks": [
+        "TRIAGE_URL"
+      ],
       "defaultBaseUrl": "http://localhost:8000",
       "healthPath": "/health",
       "request": {
@@ -19,12 +21,34 @@
           "image_data": "optional"
         },
         "constraints": {
-          "scan_id": { "pattern": "^[A-Z0-9\\-_]{4,64}$" },
-          "storage_url": { "pattern": "^https?://.*" },
-          "modality": { "enum": ["CT", "MRI", "XR", "US", "PET", "PETCT", "MG", "RET", "ECG", "PATH"] },
-          "body_part": { "minLength": 2, "maxLength": 50 }
+          "scan_id": {
+            "pattern": "^[A-Z0-9\\-_]{4,64}$"
+          },
+          "storage_url": {
+            "pattern": "^https?://.*"
+          },
+          "modality": {
+            "enum": [
+              "CT",
+              "MRI",
+              "XR",
+              "US",
+              "PET",
+              "PETCT",
+              "MG",
+              "RET",
+              "ECG",
+              "PATH"
+            ]
+          },
+          "body_part": {
+            "minLength": 2,
+            "maxLength": 50
+          }
         },
-        "ignoredFields": ["clinical_context"],
+        "ignoredFields": [
+          "clinical_context"
+        ],
         "pipelineSample": {
           "scan_id": "CONTRACT-TRIAGE-001",
           "storage_url": null,
@@ -49,7 +73,9 @@
           "model_version": "string",
           "backend": "string",
           "demo_mode": "boolean",
-          "all_findings": "array"
+          "all_findings": "array",
+          "safety_gates": "object|null",
+          "routing_decision": "object|null"
         }
       },
       "orchestratorReads": [
@@ -84,12 +110,27 @@
           "model_version": "optional"
         },
         "constraints": {
-          "scan_id": { "pattern": "^[A-Z0-9\\-_]{4,64}$" },
-          "storage_url": { "pattern": "^https?://.*" },
-          "modality": { "pattern": "^(CT|MRI|XR|US|PET|PETCT|MG|RET|ECG|PATH)$" },
-          "body_part": { "minLength": 2, "maxLength": 50 },
-          "primary_finding": { "minLength": 2, "maxLength": 100 },
-          "confidence": { "min": 0, "max": 1 }
+          "scan_id": {
+            "pattern": "^[A-Z0-9\\-_]{4,64}$"
+          },
+          "storage_url": {
+            "pattern": "^https?://.*"
+          },
+          "modality": {
+            "pattern": "^(CT|MRI|XR|US|PET|PETCT|MG|RET|ECG|PATH)$"
+          },
+          "body_part": {
+            "minLength": 2,
+            "maxLength": 50
+          },
+          "primary_finding": {
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "confidence": {
+            "min": 0,
+            "max": 1
+          }
         },
         "ignoredFields": [],
         "pipelineSample": {
@@ -118,38 +159,38 @@
           "is_uncertain": "boolean",
           "explanation": "string",
           "inference_ms": "number",
-      "backend": "string",
-      "demo_mode": "boolean",
-      "attribution_method": "string",
-      "mc_method": "string",
-      "ood_score": "number|null",
-      "ood_flag": "boolean",
-      "window_coherence": "number|null",
-      "window_deficit": "number|null",
-      "channel_shares": "object|null",
-      "channel_flag": "boolean",
-      "sensitive_windows": "array|null"
-    }
-  },
-  "orchestratorReads": [
-    "uncertainty_score",
-    "aleatoric_uncertainty",
-    "epistemic_uncertainty",
-    "shap_values",
-    "gradcam_url",
-    "mc_passes_used",
-    "is_uncertain",
-    "inference_ms",
-    "backend",
-    "mc_method",
-    "ood_score",
-    "ood_flag",
-    "window_coherence",
-    "window_deficit",
-    "channel_shares",
-    "channel_flag",
-    "sensitive_windows"
-  ],
+          "backend": "string",
+          "demo_mode": "boolean",
+          "attribution_method": "string",
+          "mc_method": "string",
+          "ood_score": "number|null",
+          "ood_flag": "boolean",
+          "window_coherence": "number|null",
+          "window_deficit": "number|null",
+          "channel_shares": "object|null",
+          "channel_flag": "boolean",
+          "sensitive_windows": "array|null"
+        }
+      },
+      "orchestratorReads": [
+        "uncertainty_score",
+        "aleatoric_uncertainty",
+        "epistemic_uncertainty",
+        "shap_values",
+        "gradcam_url",
+        "mc_passes_used",
+        "is_uncertain",
+        "inference_ms",
+        "backend",
+        "mc_method",
+        "ood_score",
+        "ood_flag",
+        "window_coherence",
+        "window_deficit",
+        "channel_shares",
+        "channel_flag",
+        "sensitive_windows"
+      ],
       "normalizer": "normalizeUncertainty"
     },
     "metacognition": {
@@ -178,18 +219,69 @@
           "window_channel_flag": "optional"
         },
         "constraints": {
-          "scan_id": { "pattern": "^[A-Z0-9\\-_]{4,64}$" },
-          "primary_finding": { "minLength": 2, "maxLength": 100 },
-          "urgency": { "enum": ["CRITICAL", "URGENT", "NORMAL"] },
-          "window_coherence": { "min": 0, "max": 1 },
-          "window_deficit": { "min": 0, "max": 1 },
-          "confidence": { "min": 0, "max": 1 },
-          "uncertainty_score": { "min": 0, "max": 1 },
-          "modality": { "enum": ["CT", "MRI", "XR", "US", "PET", "PETCT", "MG", "RET", "ECG", "PATH"] },
-          "body_part": { "minLength": 2, "maxLength": 50 },
-          "patient_age": { "min": 0, "max": 150 },
-          "patient_sex": { "enum": ["M", "F", "O", "U"] },
-          "report_text": { "maxLength": 10000 }
+          "scan_id": {
+            "pattern": "^[A-Z0-9\\-_]{4,64}$"
+          },
+          "primary_finding": {
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "urgency": {
+            "enum": [
+              "CRITICAL",
+              "URGENT",
+              "NORMAL"
+            ]
+          },
+          "window_coherence": {
+            "min": 0,
+            "max": 1
+          },
+          "window_deficit": {
+            "min": 0,
+            "max": 1
+          },
+          "confidence": {
+            "min": 0,
+            "max": 1
+          },
+          "uncertainty_score": {
+            "min": 0,
+            "max": 1
+          },
+          "modality": {
+            "enum": [
+              "CT",
+              "MRI",
+              "XR",
+              "US",
+              "PET",
+              "PETCT",
+              "MG",
+              "RET",
+              "ECG",
+              "PATH"
+            ]
+          },
+          "body_part": {
+            "minLength": 2,
+            "maxLength": 50
+          },
+          "patient_age": {
+            "min": 0,
+            "max": 150
+          },
+          "patient_sex": {
+            "enum": [
+              "M",
+              "F",
+              "O",
+              "U"
+            ]
+          },
+          "report_text": {
+            "maxLength": 10000
+          }
         },
         "ignoredFields": [],
         "pipelineSample": {
@@ -276,16 +368,59 @@
           "compliance": "optional"
         },
         "constraints": {
-          "scan_id": { "pattern": "^[A-Z0-9\\-_]{4,64}$" },
-          "storage_url": { "pattern": "^https?://.*" },
-          "modality": { "enum": ["CT", "MRI", "XR", "US", "PET", "PETCT", "MG", "RET", "ECG", "PATH"] },
-          "body_part": { "minLength": 2, "maxLength": 50 },
-          "patient_age": { "min": 0, "max": 150 },
-          "patient_sex": { "enum": ["M", "F", "O", "U"] },
-          "urgency": { "enum": ["CRITICAL", "URGENT", "NORMAL"] },
-          "confidence": { "min": 0, "max": 1 }
+          "scan_id": {
+            "pattern": "^[A-Z0-9\\-_]{4,64}$"
+          },
+          "storage_url": {
+            "pattern": "^https?://.*"
+          },
+          "modality": {
+            "enum": [
+              "CT",
+              "MRI",
+              "XR",
+              "US",
+              "PET",
+              "PETCT",
+              "MG",
+              "RET",
+              "ECG",
+              "PATH"
+            ]
+          },
+          "body_part": {
+            "minLength": 2,
+            "maxLength": 50
+          },
+          "patient_age": {
+            "min": 0,
+            "max": 150
+          },
+          "patient_sex": {
+            "enum": [
+              "M",
+              "F",
+              "O",
+              "U"
+            ]
+          },
+          "urgency": {
+            "enum": [
+              "CRITICAL",
+              "URGENT",
+              "NORMAL"
+            ]
+          },
+          "confidence": {
+            "min": 0,
+            "max": 1
+          }
         },
-        "ignoredFields": ["clinical_context", "longitudinal_context", "system_prompt"],
+        "ignoredFields": [
+          "clinical_context",
+          "longitudinal_context",
+          "system_prompt"
+        ],
         "pipelineSample": {
           "scan_id": "CONTRACT-VLM-001",
           "storage_url": null,

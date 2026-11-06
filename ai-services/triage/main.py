@@ -36,7 +36,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 import httpx
 import uvicorn
-from prometheus_client import Counter, Histogram, Gauge, generate_latest, CONTENT_TYPE_LATEST
+from prometheus_client import REGISTRY, Counter, Histogram, Gauge, generate_latest, CONTENT_TYPE_LATEST
 from pythonjsonlogger import jsonlogger
 
 # Shared CPU inference engine — sys.path manipulation at runtime;
@@ -72,15 +72,30 @@ handler.setFormatter(formatter)
 if not logger.handlers:
     logger.addHandler(handler)
 
-# Prometheus metrics
-REQUESTS_TOTAL = Counter(
-    "triage_requests_total", "Total number of triage requests", ["status", "urgency"]
-)
-INFERENCE_DURATION = Histogram(
-    "triage_inference_duration_seconds", "Inference duration", ["modality", "body_part"]
-)
-MODEL_LOADED = Gauge("triage_model_loaded", "1 if model is loaded, 0 otherwise")
-QUEUE_SIZE = Gauge("triage_queue_size", "Current microbatch queue size")
+# Prometheus metrics (defensive against duplicate registration in test reloaders)
+try:
+    REQUESTS_TOTAL = Counter(
+        "triage_requests_total", "Total number of triage requests", ["status", "urgency"]
+    )
+except ValueError:
+    REQUESTS_TOTAL = REGISTRY._names_to_collectors["triage_requests_total"]
+
+try:
+    INFERENCE_DURATION = Histogram(
+        "triage_inference_duration_seconds", "Inference duration", ["modality", "body_part"]
+    )
+except ValueError:
+    INFERENCE_DURATION = REGISTRY._names_to_collectors["triage_inference_duration_seconds"]
+
+try:
+    MODEL_LOADED = Gauge("triage_model_loaded", "1 if model is loaded, 0 otherwise")
+except ValueError:
+    MODEL_LOADED = REGISTRY._names_to_collectors["triage_model_loaded"]
+
+try:
+    QUEUE_SIZE = Gauge("triage_queue_size", "Current microbatch queue size")
+except ValueError:
+    QUEUE_SIZE = REGISTRY._names_to_collectors["triage_queue_size"]
 
 # ── Configuration ──────────────────────────────────────────────
 MODEL_CACHE   = Path(os.getenv("MODEL_CACHE", "/models"))

@@ -142,7 +142,10 @@ export interface RawTriageResult {
   inference_ms?: number;
   model_version?: string;
   backend?: string;
+  demo_mode?: boolean;
   all_findings?: Array<{ condition: string; probability: number }>;
+  safety_gates?: Record<string, unknown> | null;
+  routing_decision?: Record<string, unknown> | null;
 }
 
 export interface TriageResult {

@@ -8,8 +8,12 @@ from fastapi.testclient import TestClient
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from main import app
+# If conftest.py already loaded the triage service under sewa_triage_main, reuse it
+if "sewa_triage_main" in sys.modules:
+    app = sys.modules["sewa_triage_main"].app
+else:
+    sys.path.insert(0, str(Path(__file__).parent.parent))
+    from main import app
 
 client = TestClient(app)
 

@@ -53,7 +53,10 @@ const TRIAGE_RAW = {
   inference_ms: 118,
   model_version: 'v2.4.1',
   backend: 'onnx-int8-cpu',
+  demo_mode: false,
   all_findings: [{ condition: 'Acute ICH', probability: 0.95 }],
+  safety_gates: null,
+  routing_decision: null,
 };
 
 const UNCERTAINTY_RAW = {
