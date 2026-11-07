@@ -89,6 +89,59 @@ Every document is generated in matching **Microsoft Word (.docx)** and **Publica
 
 ---
 
+### 🔬 Dedicated Partner Dossier Packs (Academic, HIWM, NIHR & MedConnect)
+*Tailored dossier packages designed specifically for co-sponsorship, economic evaluation, health inequalities, and regulatory translational research.*
+
+#### 🎓 Partner Pack 1: Academic University Partners & Co-Sponsors (Partner_Pack_Academic_Universities/)
+*For University Medical Schools, Academic Health Science Centres (AHSCs), Research Governance Offices & Biostatistics Departments.*
+
+15. **DOC-ACA-01: Academic Collaboration Agreement (ACA) & mCTA Schedule**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-ACA-01_Academic_Collaboration_Agreement_mCTA.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-ACA-01_Academic_Collaboration_Agreement_mCTA.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-ACA-01_Academic_Collaboration_Agreement_mCTA.md)
+    * *Contents*: UK Policy Framework for Health and Social Care Research co-sponsorship; Lambert Toolkit / UK mCTA principles; full economic costing (fEC); milestone payments; academic independence and publication freedom without sponsor veto.
+16. **DOC-IP-02: Joint Intellectual Property & Commercialisation Charter**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-IP-02_Joint_IP_and_Commercialisation_Charter.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-IP-02_Joint_IP_and_Commercialisation_Charter.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-IP-02_Joint_IP_and_Commercialisation_Charter.md)
+    * *Contents*: Binding Background IP schedule (SEWA proprietary weights, AdaBN, RMD, HiResCAM, patent applications); Foreground IP allocation; joint 3-reader ground truth annotation ownership; CC-BY open-access publication commitment.
+17. **DOC-SAP-03: Independent Statistical Analysis Plan (SAP) & Authorship Charter**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-SAP-03_Independent_Statistical_Analysis_Plan_and_Authorship.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-SAP-03_Independent_Statistical_Analysis_Plan_and_Authorship.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-SAP-03_Independent_Statistical_Analysis_Plan_and_Authorship.md)
+    * *Contents*: Pre-registered hypothesis testing (>= 95% sensitivity for ICH); sample size power calculations (N=1,200 scans, n_pos=164 confirmed bleeds, >90% power); subtype recall analysis; ICMJE authorship criteria.
+18. **DOC-GOV-04: University Research Ethics & Dual Sponsorship Protocol Declaration**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-GOV-04_University_Research_Ethics_and_Dual_Sponsorship_Declaration.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-GOV-04_University_Research_Ethics_and_Dual_Sponsorship_Declaration.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_Academic_Universities/DOC-GOV-04_University_Research_Ethics_and_Dual_Sponsorship_Declaration.md)
+    * *Contents*: Concordat to Support Research Integrity compliance; joint steering committee governance; COI transparency declarations; FAIR data management and 10-year archiving.
+
+#### 💡 Partner Pack 2: Health Innovation West Midlands (HIWM) & AHSN Network (Partner_Pack_HIWM/)
+*For HIWM Innovation Advisors, Integrated Care Boards (ICBs), Health Economists & NHS Procurement Leads.*
+
+19. **DOC-HIA-01: Health Innovation Assessment & NHS Intake Diagnostic Dossier**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-HIA-01_Health_Innovation_Assessment_and_Intake_Diagnostic.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-HIA-01_Health_Innovation_Assessment_and_Intake_Diagnostic.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-HIA-01_Health_Innovation_Assessment_and_Intake_Diagnostic.md)
+    * *Contents*: Emergency neuro-radiology crisis in West Midlands (33% radiologist deficit, 45-180 min reporting delays); TRL 5 to TRL 6 progression; 5 architectural differentiators; alignment with Birmingham & Solihull, Black Country, Coventry & Warwickshire ICBs.
+20. **DOC-BIM-02: Health Economic Evaluation & Budget Impact Model (BIM)**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-BIM-02_Health_Economic_Evaluation_and_Budget_Impact_Model.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-BIM-02_Health_Economic_Evaluation_and_Budget_Impact_Model.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-BIM-02_Health_Economic_Evaluation_and_Budget_Impact_Model.md)
+    * *Contents*: 500k catchment population model (6,000 emergency CTs/year); GBP 2,476,500 5-year cumulative net savings; teleradiology outsourcing avoidance (GBP 112k/yr); ED bed-stay reduction (1.8 hours); QALY gain (+0.14 per stroke admission).
+21. **DOC-ESF-03: NICE Evidence Standards Framework (ESF) Tier C Gap Analysis**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-ESF-03_NICE_Evidence_Standards_Framework_Tier_C_Gap_Analysis.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-ESF-03_NICE_Evidence_Standards_Framework_Tier_C_Gap_Analysis.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-ESF-03_NICE_Evidence_Standards_Framework_Tier_C_Gap_Analysis.md)
+    * *Contents*: Point-by-point compliance audit against all 7 Tier C Evidence Standards for Digital Health Technologies; analytical validity verification; prospective validation milestones.
+22. **DOC-ASP-04: NHS Adoption, Spread & Diffusion Playbook (ICS Commissioning & Procurement)**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-ASP-04_NHS_Adoption_Spread_and_Diffusion_Playbook.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-ASP-04_NHS_Adoption_Spread_and_Diffusion_Playbook.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_HIWM/DOC-ASP-04_NHS_Adoption_Spread_and_Diffusion_Playbook.md)
+    * *Contents*: Regional diffusion phases; commercial call-off routes via CCS G-Cloud 14, NHS Shared Business Services (SBS), and HealthTech Dynamic Purchasing System; clinical change management without workflow disruption.
+
+#### 🏥 Partner Pack 3: NIHR HealthTech Research Centres & MedConnect-North (Partner_Pack_NIHR_MedConnect/)
+*For NIHR HRCs (Brain Health / Diagnostics), MedConnect-North, Human Factors Engineers & Patient Advocacy Panels.*
+
+23. **DOC-HRC-01: NIHR HealthTech Research Centre & MedConnect-North Research Support Plan**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-HRC-01_NIHR_Research_Collaboration_and_Support_Proposal.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-HRC-01_NIHR_Research_Collaboration_and_Support_Proposal.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-HRC-01_NIHR_Research_Collaboration_and_Support_Proposal.md)
+    * *Contents*: Collaborative translational work packages; NHS site identification; external grant co-application strategy (NIHR i4i Product Development Award GBP 1.2m-1.8m, SBRI Healthcare, NIHR AI Award).
+24. **DOC-HFE-02: IEC 62366 Usability Engineering & Human Factors Evaluation Protocol**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-HFE-02_IEC_62366_Usability_Engineering_and_Human_Factors_Protocol.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-HFE-02_IEC_62366_Usability_Engineering_and_Human_Factors_Protocol.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-HFE-02_IEC_62366_Usability_Engineering_and_Human_Factors_Protocol.md)
+    * *Contents*: BS EN 62366-1:2015 compliance; cognitive workload measurement via NASA-TLX (>= 25% mental demand reduction); eye-tracking and visual saliency comprehension; alert fatigue minimization.
+25. **DOC-PPIE-03: Patient & Public Involvement (PPIE) & CORE20PLUS5 Health Inequalities Strategy**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-PPIE-03_Patient_Public_Involvement_and_CORE20PLUS5_Strategy.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-PPIE-03_Patient_Public_Involvement_and_CORE20PLUS5_Strategy.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-PPIE-03_Patient_Public_Involvement_and_CORE20PLUS5_Strategy.md)
+    * *Contents*: UK Standards for Public Involvement; partnership with Stroke Association and Headway; NHS England CORE20PLUS5 algorithmic fairness audit across age, sex, deprivation quintile (IMD), and ethnic groups.
+26. **DOC-REG-04: UKCA / MHRA Medical Device Regulatory Evidence Generation Plan**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-REG-04_UKCA_MHRA_Regulatory_Evidence_Generation_Plan.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-REG-04_UKCA_MHRA_Regulatory_Evidence_Generation_Plan.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_MedConnect/DOC-REG-04_UKCA_MHRA_Regulatory_Evidence_Generation_Plan.md)
+    * *Contents*: UK MDR 2002 Class IIa active medical device classification; traceability matrix linking prospective study data to essential requirements; ISO 13485 QMS and ISO 14971 risk management integration; continuous Post-Market Surveillance (PMS).
+
+---
+
 ### Step-by-Step Submission Roadmap for Trust R&D and Academic Leads
 
 1. **Step 1 — Clinical Lead Agreement**: Present the Master Dossier and `DOC-11` to your prospective Chief Investigator (Consultant Neuroradiologist).

@@ -54,6 +54,15 @@ def set_cell_margins(cell, top=100, bottom=100, left=150, right=150):
     tcPr.append(tcMar)
 
 
+import re
+
+def clean_text(s):
+    """Strip XML-incompatible ASCII control characters from string."""
+    if not isinstance(s, str):
+        return s
+    return re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', s)
+
+
 def build_docx(md_path: Path, docx_path: Path, logo_path: Path):
     """Builds a formatted Word document adhering to NHS and SEWA branding."""
     doc = Document()
@@ -209,7 +218,7 @@ def build_docx(md_path: Path, docx_path: Path, logo_path: Path):
                 p = cell.paragraphs[0]
                 p.paragraph_format.space_before = Pt(2)
                 p.paragraph_format.space_after = Pt(2)
-                r = p.add_run(val)
+                r = p.add_run(clean_text(val))
                 r.font.name = "Arial"
                 r.font.size = Pt(8.5)
                 if is_header:
@@ -264,7 +273,7 @@ def build_docx(md_path: Path, docx_path: Path, logo_path: Path):
             p.paragraph_format.space_before = Pt(12)
             p.paragraph_format.space_after = Pt(4)
             p.paragraph_format.keep_with_next = True
-            r = p.add_run(stripped[4:])
+            r = p.add_run(clean_text(stripped[4:]))
             r.font.name = "Arial"
             r.font.bold = True
             r.font.size = Pt(11)
@@ -274,7 +283,7 @@ def build_docx(md_path: Path, docx_path: Path, logo_path: Path):
             p.paragraph_format.space_before = Pt(1)
             p.paragraph_format.space_after = Pt(2)
             text = stripped[2:].replace("**", "").replace("*", "")
-            r = p.add_run(text)
+            r = p.add_run(clean_text(text))
             r.font.name = "Arial"
             r.font.size = Pt(9.5)
             r.font.color.rgb = RGB_TEXT
@@ -284,7 +293,7 @@ def build_docx(md_path: Path, docx_path: Path, logo_path: Path):
             p.paragraph_format.space_after = Pt(2)
             idx_dot = stripped.find(". ")
             text = stripped[idx_dot + 2:].replace("**", "").replace("*", "")
-            r = p.add_run(text)
+            r = p.add_run(clean_text(text))
             r.font.name = "Arial"
             r.font.size = Pt(9.5)
             r.font.color.rgb = RGB_TEXT
@@ -301,7 +310,7 @@ def build_docx(md_path: Path, docx_path: Path, logo_path: Path):
             p.paragraph_format.space_before = Pt(2)
             p.paragraph_format.space_after = Pt(5)
             text = stripped.replace("**", "").replace("*", "")
-            r = p.add_run(text)
+            r = p.add_run(clean_text(text))
             r.font.name = "Arial"
             r.font.size = Pt(9.5)
             r.font.color.rgb = RGB_TEXT
