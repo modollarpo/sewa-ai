@@ -1,88 +1,98 @@
 # SEWA AI — NHS & Academic Clinical Validation Submission Pack (SEWA-SHADOW-1)
 
 **Statutory Marking**: `FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.` (Transitioning to Prospective NHS Clinical Verification)  
-**Classification**: `OFFICIAL-SENSITIVE / CLINICAL GOVERNANCE & RESEARCH DOSSIER`  
-**Location**: `docs/clinical/submission_pack/`  
-**Governing Study**: `SEWA-SHADOW-1` (Multicenter Prospective Observational Shadow-Mode Clinical Validation)  
-**Target Milestone**: Progression from Pre-Clinical Feasibility (TRL 5) to Prospective Clinical Validation (TRL 6)  
-**Effective Date**: 2026-11-07  
+**Security Classification**: `OFFICIAL-SENSITIVE / NHS CLINICAL GOVERNANCE & RESEARCH DOSSIER`  
+**Folder Path**: `c:\sewa_extract\docs\clinical\submission_pack\`  
+**Governing Protocol**: `SEWA-SHADOW-1` (Multicenter Prospective Observational Shadow-Mode Clinical Validation)  
+**Target Milestone**: Progression from Pre-Clinical (TRL 5) to Prospective Clinical Validation (TRL 6)  
 **Sponsor**: SEWA AI Health Technologies / Storegrill Inc Ltd  
 **Adoption Partners**: Health Innovation West Midlands (HIWM) & Participating NHS Foundation Trusts
 
 ---
 
-## Pack Structure & Navigation
+## Complete Document Index & Clickable Links
 
-This submission pack contains the complete suite of institutional governance, clinical safety, information governance, and IT commissioning documents required to initiate the **SEWA-SHADOW-1** study across any NHS Trust or partner academic university:
+This submission pack contains the **complete suite of 14 standalone statutory documents** required for formal submission to the NHS Health Research Authority (HRA), Research Ethics Committees (REC), Trust Caldicott Guardians, Information Governance leads, CCIOs, and PACS Administrators.
 
-### 📂 Root Directory Master Files
-* **[`SEWA_AI_Clinical_Validation_Study_Master_Dossier.docx`](file:///c:/sewa_extract/docs/clinical/submission_pack/SEWA_AI_Clinical_Validation_Study_Master_Dossier.docx)**: Full consolidated Master Study Dossier in editable Microsoft Word format (SEWA brand styling, embedded high-resolution vector logos, styled XML table cells).
-* **[`SEWA_AI_Clinical_Validation_Study_Master_Dossier.pdf`](file:///c:/sewa_extract/docs/clinical/submission_pack/SEWA_AI_Clinical_Validation_Study_Master_Dossier.pdf)**: Publication-grade PDF with official top running banner (`#408D7B`), statutory footers, and page numbering.
-* **[`SEWA_AI_Clinical_Validation_Study_Master_Dossier.md`](file:///c:/sewa_extract/docs/clinical/submission_pack/SEWA_AI_Clinical_Validation_Study_Master_Dossier.md)**: Full master markdown specification.
+Every document is generated in matching **Microsoft Word (.docx)** and **Publication-Grade PDF (.pdf)** formats applying official SEWA brand colors (`#408D7B`, `#2E6B5E`, `#EAF4F1`), embedded vector branding, and statutory markings.
+
+---
+
+### 📂 Master Consolidated Dossier
+* [**`SEWA_AI_Clinical_Validation_Study_Master_Dossier.docx`**](file:///c:/sewa_extract/docs/clinical/submission_pack/SEWA_AI_Clinical_Validation_Study_Master_Dossier.docx) | [**`PDF`**](file:///c:/sewa_extract/docs/clinical/submission_pack/SEWA_AI_Clinical_Validation_Study_Master_Dossier.pdf) | [**`MD`**](file:///c:/sewa_extract/docs/clinical/submission_pack/SEWA_AI_Clinical_Validation_Study_Master_Dossier.md)
 
 ---
 
 ### 🏛️ Pillar 1: NHS Research Ethics & HRA Pack (`Pillar_1_HRA_REC_Ethics/`)
-*For submission to the NHS Health Research Authority (HRA), Research Ethics Committees (REC), and Trust R&D offices via the Integrated Research Application System (IRAS).*
-1. **`DOC-01: IRAS Research Protocol & Study Specification`**:
-   - Primary Endpoint: Split Conformal Risk Control guarantee ($\text{FNR} \le 5.0\%$) at conservative threshold $\lambda = 0.0298$, evaluated via TOP-3 slice mean probability.
-   - External holdout validation: CQ500 holdout ($N=386$ holdout studies, 162 positive ICH) achieving observed FNR of $3.70\%$ ($96.3\%$ sensitivity).
-   - Sample size calculation: $N=1,500$ prospective head CT examinations ($\ge 250$ confirmed ICH positives) across participating acute sites.
-2. **`DOC-02: Section 251 & Informed Consent Waiver Application`**:
-   - Legal justification for passive, non-interventional processing of pseudonymized emergency head CTs without individual patient written consent.
-   - Governed under the Common Law Duty of Confidentiality, Section 251 of the NHS Act 2006, and the NHS Service Evaluation pathway.
-3. **`DOC-03: Investigator's Brochure (IB) & Instructions for Use (IFU)`**:
-   - Clinical, preclinical, and technical manual for trial clinicians and investigators.
+*For submission to the NHS Health Research Authority (HRA), Research Ethics Committees (REC), and Trust R&D Offices via IRAS.*
+
+1. **DOC-01: IRAS Full Clinical Study Protocol Master Specification**
+   * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_1_HRA_REC_Ethics/DOC-01_IRAS_Full_Clinical_Study_Protocol.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_1_HRA_REC_Ethics/DOC-01_IRAS_Full_Clinical_Study_Protocol.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_1_HRA_REC_Ethics/DOC-01_IRAS_Full_Clinical_Study_Protocol.md)
+   * *Contents*: 14 formal sections adhering to ICH GCP E6 (R2); pre-registered Split Conformal Risk Control ($\lambda = 0.0298$, test FNR $3.70\%$, TOP-3 slice mean pooling); sample size calculation ($N=1,500$ complete scans, $\ge 250$ positive ICH).
+2. **DOC-02: Section 251 & Informed Consent Waiver Application**
+   * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_1_HRA_REC_Ethics/DOC-02_Section_251_and_Informed_Consent_Waiver_Application.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_1_HRA_REC_Ethics/DOC-02_Section_251_and_Informed_Consent_Waiver_Application.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_1_HRA_REC_Ethics/DOC-02_Section_251_and_Informed_Consent_Waiver_Application.md)
+   * *Contents*: Legal justification under Health Service (Control of Patient Information) Regulations 2002 (Regulation 5) / CAG, addressing emergency acute presentation and zero patient risk in shadow mode.
+3. **DOC-03: Medical Device Investigator's Brochure (IB) & Instructions for Use**
+   * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_1_HRA_REC_Ethics/DOC-03_Investigators_Brochure_and_IFU.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_1_HRA_REC_Ethics/DOC-03_Investigators_Brochure_and_IFU.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_1_HRA_REC_Ethics/DOC-03_Investigators_Brochure_and_IFU.md)
+   * *Contents*: Clinical, preclinical, and technical operating manual; EfficientNet-B0 backbone, 3-window input, Zero-Label AdaBN adaptation, and Masked HiResCAM skull filtering.
 
 ---
 
 ### 🛡️ Pillar 2: Trust Information Governance & Caldicott Pack (`Pillar_2_Information_Governance_Caldicott/`)
-*For review and formal sign-off by the Trust Caldicott Guardian, Data Protection Officer (DPO), and Information Governance Lead.*
-1. **`DOC-04: Formal Caldicott Guardian Submission Memorandum`**:
-   - Point-by-point audit against all 8 Caldicott Principles.
-   - De-identification specification conforming to DICOM PS 3.15 Annex E Basic Profile.
-   - Direct patient identifiers (Name, NHS Number, DOB, Address, Accession No) permanently stripped at the hospital boundary.
-2. **`DOC-05: Turnkey NHS Data Protection Impact Assessment (DPIA)`**:
-   - UK GDPR Article 6(1)(e) (Public Task) and Article 9(2)(j) (Scientific Research / Section 19 Data Protection Act 2018).
-   - Data flow risk assessment, cryptographic pseudonymization (HMAC-SHA256 salted keys).
-3. **`DOC-06: Data Sharing & Processing Agreement (DSA / DPA) Schedule`**:
-   - Legal data controller / processor boundary definition and liability schedule.
-4. **`DOC-07: National Data Opt-Out (NDOO) Standard Operating Procedure`**:
-   - Procedure for cross-referencing and excluding patients with registered NHS opt-outs at the hospital edge gateway.
+*For formal sign-off by the Trust Caldicott Guardian, Data Protection Officer (DPO), and IG Directorate.*
+
+4. **DOC-04: Formal Caldicott Guardian Submission Memorandum**
+   * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-04_Caldicott_Guardian_Formal_Submission_Pack.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-04_Caldicott_Guardian_Formal_Submission_Pack.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-04_Caldicott_Guardian_Formal_Submission_Pack.md)
+   * *Contents*: Point-by-point compliance evaluation against the 8 Caldicott Principles; edge de-identification boundary verification.
+5. **DOC-05: Turnkey NHS Data Protection Impact Assessment (DPIA)**
+   * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-05_NHS_Data_Protection_Impact_Assessment_DPIA.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-05_NHS_Data_Protection_Impact_Assessment_DPIA.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-05_NHS_Data_Protection_Impact_Assessment_DPIA.md)
+   * *Contents*: UK GDPR Article 6(1)(e) (Public Task) and Article 9(2)(j) (Scientific Research / Section 19 DPA 2018); DICOM PS 3.15 Annex E tag stripping; HMAC-SHA256 salted pseudonymization.
+6. **DOC-06: Data Sharing & Processing Agreement (DSA / DPA) Schedule**
+   * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-06_Data_Sharing_and_Processing_Agreement_DSA.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-06_Data_Sharing_and_Processing_Agreement_DSA.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-06_Data_Sharing_and_Processing_Agreement_DSA.md)
+   * *Contents*: Contractual schedule establishing data ownership (exclusive to NHS Trust), permitted research use, and secure deletion protocols.
+7. **DOC-07: National Data Opt-Out (NDOO) Standard Operating Procedure**
+   * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-07_National_Data_Opt_Out_SOP.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-07_National_Data_Opt_Out_SOP.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_2_Information_Governance_Caldicott/DOC-07_National_Data_Opt_Out_SOP.md)
+   * *Contents*: Daily SHA-256 hash synchronization with Trust opt-out repository and automatic edge queue purging.
 
 ---
 
 ### ⚕️ Pillar 3: NHS Digital Clinical Safety Pack (`Pillar_3_Clinical_Safety_DCB0129_DCB0160/`)
-*For review and sign-off by the Trust Chief Clinical Information Officer (CCIO) and Clinical Safety Officer (CSO).*
-1. **`DOC-08: DCB0129 Clinical Safety Case Report (CSCR)`**:
-   - Manufacturer clinical safety case authored by the Manufacturer Clinical Safety Officer.
-   - Demonstration that all clinical hazards have been mitigated to As Low As Reasonably Practicable (ALARP).
-2. **`DOC-09: Clinical Hazard Log & ISO 14971 Risk Matrix`**:
-   - Comprehensive hazard tracking (**HAZ-001 through HAZ-005**) covering false negatives, calvarial bone artifacts, truncated slices, unauthorized sign-off, and scanner drift.
-3. **`DOC-10: Trust DCB0160 Deployment Blueprint & Local Safety Plan`**:
-   - Guidelines for the host NHS Trust to conduct local clinical safety assessments and audit compliance.
+*For review and sign-off by the Trust Chief Clinical Information Officer (CCIO) and Clinical Safety Officers.*
+
+8. **DOC-08: DCB0129 Clinical Safety Case Report (CSCR)**
+   * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_3_Clinical_Safety_DCB0129_DCB0160/DOC-08_DCB0129_Clinical_Safety_Case_Report_CSCR.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_3_Clinical_Safety_DCB0129_DCB0160/DOC-08_DCB0129_Clinical_Safety_Case_Report_CSCR.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_3_Clinical_Safety_DCB0129_DCB0160/DOC-08_DCB0129_Clinical_Safety_Case_Report_CSCR.md)
+   * *Contents*: Manufacturer safety case authored by GMC-registered CSO; demonstration that all hazards are mitigated to As Low As Reasonably Practicable (ALARP).
+9. **DOC-09: Clinical Hazard Log & ISO 14971 Risk Matrix**
+   * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_3_Clinical_Safety_DCB0129_DCB0160/DOC-09_Clinical_Hazard_Log_and_Risk_Matrix.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_3_Clinical_Safety_DCB0129_DCB0160/DOC-09_Clinical_Hazard_Log_and_Risk_Matrix.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_3_Clinical_Safety_DCB0129_DCB0160/DOC-09_Clinical_Hazard_Log_and_Risk_Matrix.md)
+   * *Contents*: Full 10-column clinical risk matrix tracking HAZ-001 through HAZ-005 (false negatives, calvarial artifacts, corrupted slices, unauthorized sign-off, scanner drift).
+10. **DOC-10: Trust DCB0160 Deployment Blueprint & Local Safety Plan**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_3_Clinical_Safety_DCB0129_DCB0160/DOC-10_DCB0160_Trust_Deployment_Safety_Blueprint.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_3_Clinical_Safety_DCB0129_DCB0160/DOC-10_DCB0160_Trust_Deployment_Safety_Blueprint.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_3_Clinical_Safety_DCB0129_DCB0160/DOC-10_DCB0160_Trust_Deployment_Safety_Blueprint.md)
+    * *Contents*: Guidance for the Host NHS Trust CSO to conduct local site clinical risk management and auditing.
 
 ---
 
 ### ⚙️ Pillar 4: Site IT Deployment & Operations Pack (`Pillar_4_Site_IT_and_Operations/`)
-*For execution by Trust PACS Administrators, Network Engineers, and Lead Radiologists.*
-1. **`DOC-11: Chief Investigator (CI) Terms of Reference & Delegation Log`**:
-   - Terms of appointment for the Lead NHS Consultant Neuroradiologist and site research team delegation matrix.
-2. **`DOC-12: Organisation Information Document (OID) / Statement of Activities`**:
-   - Standard NHS R&D site capability confirmation, equipment requirements, and schedule of events.
-3. **`DOC-13: DICOM-TLS Trust PACS Gateway Commissioning SOP`**:
-   - Step-by-step SOP configuring **Port 2762 (DICOM-TLS / mTLS BCP 195)** with hospital PACS, AE Title whitelisting (`ALLOWED_AE_TITLES`), and multi-tenant routing (`AE_TENANT_MAP`).
-4. **`DOC-14: 3-Reader Neuroradiology Arbitration Panel SOP`**:
-   - Gold-standard ground truth protocol: independent double reading, discordance flagging, and 3-consultant arbitration panel review.
+*For execution by Trust PACS Administrators, Network Engineers, and Study Neuroradiologists.*
+
+11. **DOC-11: Chief Investigator (CI) Terms of Reference & Delegation Log**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-11_Chief_Investigator_Appointment_and_Delegation_Log.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-11_Chief_Investigator_Appointment_and_Delegation_Log.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-11_Chief_Investigator_Appointment_and_Delegation_Log.md)
+    * *Contents*: Terms of appointment for the NHS Consultant Neuroradiologist CI; site research staff delegation of authority matrix.
+12. **DOC-12: Organisation Information Document (OID) & Statement of Activities**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-12_NHS_Organisation_Information_Document_SoA.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-12_NHS_Organisation_Information_Document_SoA.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-12_NHS_Organisation_Information_Document_SoA.md)
+    * *Contents*: Official HRA / IRAS Statement of Activities confirming NHS Trust resources, scanner models, and clinical research sessions.
+13. **DOC-13: DICOM-TLS PACS Integration & Commissioning SOP**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-13_DICOM_TLS_PACS_Gateway_Commissioning_SOP.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-13_DICOM_TLS_PACS_Gateway_Commissioning_SOP.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-13_DICOM_TLS_PACS_Gateway_Commissioning_SOP.md)
+    * *Contents*: Step-by-step technical manual for PACS managers: **Port 2762 (DICOM-TLS BCP 195 with mTLS)**, certificate exchange, C-ECHO verification, AE whitelisting (`ALLOWED_AE_TITLES`), and multi-tenant routing (`AE_TENANT_MAP`).
+14. **DOC-14: 3-Reader Neuroradiology Arbitration Panel SOP**
+    * [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-14_3_Reader_Neuroradiology_Arbitration_Panel_SOP.docx) | [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-14_3_Reader_Neuroradiology_Arbitration_Panel_SOP.pdf) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Pillar_4_Site_IT_and_Operations/DOC-14_3_Reader_Neuroradiology_Arbitration_Panel_SOP.md)
+    * *Contents*: Standard operating procedure for blinded independent double reading, automated discordance flagging, and 3-consultant panel majority adjudication.
 
 ---
 
-## Instructions for Use
+### Step-by-Step Submission Roadmap for Trust R&D and Academic Leads
 
-1. **Customising Placeholders**: Search for bracketed placeholders (e.g. `[Lead Clinician Name]`, `[GMC No.]`, `[Participating NHS Foundation Trust Name]`, `[Site PACS AE Title]`) in the Word documents and replace them with site-specific institutional details.
-2. **Generating Fresh PDFs/DOCXs**: Run `python scripts/build_clinical_validation_dossier.py` from the project root to re-compile formatted DOCX and PDF deliverables after editing.
-3. **Submission Sequence**:
-   - **Step 1**: Send Pillar 2 (`DOC-04`, `DOC-05`, `DOC-06`) to the Trust Caldicott Guardian and DPO.
-   - **Step 2**: Submit Pillar 1 (`DOC-01`, `DOC-02`, `DOC-03`) to the Trust R&D Office and HRA / REC.
-   - **Step 3**: Submit Pillar 3 (`DOC-08`, `DOC-09`, `DOC-10`) to the Trust CCIO and Clinical Safety Lead.
-   - **Step 4**: Hand off Pillar 4 (`DOC-13`) to the PACS Administrator for DICOM-TLS router commissioning.
+1. **Step 1 — Clinical Lead Agreement**: Present the Master Dossier and `DOC-11` to your prospective Chief Investigator (Consultant Neuroradiologist).
+2. **Step 2 — Trust Information Governance Sign-Off**: Provide Pillar 2 (`DOC-04` Memorandum, `DOC-05` DPIA, `DOC-06` DSA, `DOC-07` NDOO) to the Trust Caldicott Guardian and DPO.
+3. **Step 3 — IRAS & Research Ethics Submission**: Submit Pillar 1 (`DOC-01` Protocol, `DOC-02` Consent Waiver, `DOC-03` IB) via the online IRAS portal.
+4. **Step 4 — Clinical Safety Sign-Off**: Provide Pillar 3 (`DOC-08` CSCR, `DOC-09` Hazard Log, `DOC-10` DCB0160) to the Trust CCIO and Clinical Safety Officer.
+5. **Step 5 — IT Commissioning**: Hand Pillar 4 (`DOC-13`) to the PACS Administrator to configure the secure DICOM-TLS router on port 2762 and execute test C-STORE verification.
