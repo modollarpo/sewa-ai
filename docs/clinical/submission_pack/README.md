@@ -142,6 +142,21 @@ Every document is generated in matching **Microsoft Word (.docx)** and **Publica
 
 ---
 
+#### 🏛️ Partner Pack 4: NIHR Regional Research Delivery Network (RRDN) (Partner_Pack_NIHR_RRDN/)
+*For the NIHR North East and North Cumbria Regional Research Delivery Network (NENC RRDN), Study Support Service Managers & Portfolio Adoption Leads.*
+
+27. **SEWA AI Clinical Validation Study Master Dossier**
+    * [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_RRDN/SEWA_AI_Clinical_Validation_Study_Master_Dossier.pdf) | [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_RRDN/SEWA_AI_Clinical_Validation_Study_Master_Dossier.docx) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_RRDN/SEWA_AI_Clinical_Validation_Study_Master_Dossier.md)
+    * *Contents*: Master study specification covering emergency diagnostic bottleneck, pre-clinical feasibility (TRL 5), multi-gate safety architecture, regulatory classification, and NICE ESF Tier C evidence matrix.
+28. **IRAS Full Clinical Study Protocol (SEWA-SHADOW-1)**
+    * [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_RRDN/SEWA_AI_IRAS_Full_Clinical_Study_Protocol_SEWA-SHADOW-1.pdf) | [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_RRDN/SEWA_AI_IRAS_Full_Clinical_Study_Protocol_SEWA-SHADOW-1.docx) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_RRDN/SEWA_AI_IRAS_Full_Clinical_Study_Protocol_SEWA-SHADOW-1.md)
+    * *Contents*: Exhaustive 18-section SPIRIT-AI compliant protocol (=1,200$ consecutive scans, >= 95% sensitivity primary endpoint at lambda = 0.0298, 3-reader blinded panel, data governance).
+29. **Statement of Activities & Organisation Information Document (OID)**
+    * [PDF (.pdf)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_RRDN/SEWA_AI_Statement_of_Activities_and_Organisation_Information_Document.pdf) | [Word (.docx)](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_RRDN/SEWA_AI_Statement_of_Activities_and_Organisation_Information_Document.docx) | [Markdown](file:///c:/sewa_extract/docs/clinical/submission_pack/Partner_Pack_NIHR_RRDN/SEWA_AI_Statement_of_Activities_and_Organisation_Information_Document.md)
+    * *Contents*: Turnkey NHS Statement of Activities detailing host site requirements: Port 2762 DICOM-TLS link, zero workstation software, zero clinical workflow disruption.
+
+---
+
 ### Step-by-Step Submission Roadmap for Trust R&D and Academic Leads
 
 1. **Step 1 — Clinical Lead Agreement**: Present the Master Dossier and `DOC-11` to your prospective Chief Investigator (Consultant Neuroradiologist).
