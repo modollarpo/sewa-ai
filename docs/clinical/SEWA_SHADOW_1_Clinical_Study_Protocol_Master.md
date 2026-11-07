@@ -100,7 +100,7 @@ A waiver of individual patient informed consent is requested and justified under
    - Subdural Haematoma (SDH — acute/subacute): Sensitivity $\ge 90.0\%$.
    - Intraparenchymal Haemorrhage (IPH — intralobar): Sensitivity $\ge 90.0\%$.
 3. **Conformal Risk Bound Guarantee**: Empirical False Negative Rate $\text{FNR} \le 5.0\%$ across all enrolled studies using site-calibrated threshold $\lambda$.
-4. **Autonomous Normal Clearing**: Safe routing of $\ge 10.0\%$ true-normal scans without human review with $\text{FNR} \le 5.0\%$.
+4. **Autonomous Normal Triage Prioritization**: Safe prioritization routing of $\ge 10.0\%$ true-normal scans to routine reading queues (with empirical $\text{FNR} \le 5.0\%$), maintaining mandatory consultant radiologist review and sign-off on 100% of cases.
 5. **Metacognitive Contradiction Suppression**: $\ge 95.0\%$ suppression of false AI alerts contradicted by the signed radiologist report.
 
 ### 3.2 Secondary Screening Endpoints (Tier 2: Outpatient Screening)

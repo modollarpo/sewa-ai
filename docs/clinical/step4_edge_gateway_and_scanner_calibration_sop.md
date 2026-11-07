@@ -25,9 +25,10 @@ The SEWA Edge Gateway is deployed as an on-premises virtual appliance or lightwe
 │   │               SEWA EDGE GATEWAY APPLIANCE                        │                 │
 │   │               (Docker Container / Ubuntu LTS)                    │                 │
 │   │                                                                  │                 │
-│   │   • DICOM Port: 11112 (TCP)                                      │                 │
-│   │   • Calling AETitle: SEWA_EDGE                                   │                 │
-│   │   • Called AETitle: HOSPITAL_PACS                                │                 │
+│   │   • DICOM-TLS Port: 2762 (mTLS, BCP 195 Secure Transport)        │                 │
+│   │   • DICOM Plain Port: 11112 (TCP backward compatibility)         │                 │
+│   │   • Calling AETitle: SEWA_EDGE / SEWA_DICOM_TLS                  │                 │
+│   │   • Called AETitle: HOSPITAL_PACS (with AE Title Whitelist)      │                 │
 │   │   • Anonymisation: DICOM PS 3.15 Annex E Basic Profile           │                 │
 │   │   • Hashing: HMAC-SHA256 Salted Pseudonymization                 │                 │
 │   └──────────────────────────────────┬───────────────────────────────┘                 │
@@ -48,7 +49,7 @@ The SEWA Edge Gateway is deployed as an on-premises virtual appliance or lightwe
 |:---|:---|:---:|
 | **Server Hardware / VM** | 4 vCPU, 8 GB RAM, 100 GB SSD storage (Ubuntu 22.04 LTS or RHEL 8+) | `[  ]` |
 | **Network Interface** | Single virtual NIC on Hospital PACS VLAN (Static IP assigned) | `[  ]` |
-| **Inbound Firewall** | TCP Port 11112 open from Hospital PACS IP only | `[  ]` |
+| **Inbound Firewall** | TCP Port 2762 (DICOM-TLS) / Port 11112 open from Hospital PACS IP only | `[  ]` |
 | **Outbound Firewall** | TCP Port 443 open to `api.sewaxai.health` (IP whitelisted, mTLS 1.3) | `[  ]` |
 | **PACS Rule** | Auto-forward rule configured on PACS for emergency non-contrast head CT series | `[  ]` |
 
