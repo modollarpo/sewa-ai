@@ -708,6 +708,7 @@ function AppShell() {
         {/* Direct raw static metadata routes */}
         <Route path="/sitemap.xml" element={<RawFileViewer file="/sitemap.xml" />} />
         <Route path="/robots.txt" element={<RawFileViewer file="/robots.txt" />} />
+        <Route path="/b06e9c2736ac428b887fe5822691f742.txt" element={<RawFileViewer file="/b06e9c2736ac428b887fe5822691f742.txt" />} />
 
         {/* Catch-all */}
         <Route path="*" element={<Navigate to="/" replace />} />

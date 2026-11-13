@@ -13,7 +13,7 @@ precacheAndRoute(self.__WB_MANIFEST);
 
 // ── Static metadata: bypass Service Worker completely ─────
 registerRoute(
-  ({ url }) => url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt',
+  ({ url }) => url.pathname.endsWith('.txt') || url.pathname.endsWith('.xml'),
   new NetworkOnly()
 );
 
