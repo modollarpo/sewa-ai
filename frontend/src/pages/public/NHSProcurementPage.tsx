@@ -3,6 +3,7 @@ import React from 'react';
 import { colors, typography, radius, spacing } from '../../design-system/tokens';
 import { Badge, Card, Button } from '../../design-system/components';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const FRAMEWORKS = [
   {
@@ -68,7 +69,19 @@ export function NHSProcurementPage({ onNavigate }: { onNavigate: (p: string) => 
           .hero-h1 { font-size: 32px !important; }
         }
       `}</style>
-      <PublicNav activePage="pricing" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="NHS Procurement, DTAC & Framework Buying Guide | SEWA AI"
+
+        description="Enterprise NHS procurement guide: DTAC assessed, DSPT certified (8J210), DCB0129 compliant, Crown Commercial Service Spark and G-Cloud procurement frameworks."
+
+        canonicalPath="/nhs-procurement"
+
+        keywords={['NHS procurement radiology AI', 'NHS DTAC assessment', 'DSPT 8J210', 'DCB0129', 'CCS Spark framework', 'G-Cloud 14', 'NHS trust AI tender', 'PACS broker integration', 'Caldicott Guardian signoff']}
+
+      />
+<PublicNav activePage="pricing" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ textAlign: 'center', padding: `clamp(${spacing[10]}, 10vh, ${spacing[20]}) ${spacing[6]} ${spacing[12]}`, background: `linear-gradient(180deg,${colors.bg1},${colors.bg0})` }}>

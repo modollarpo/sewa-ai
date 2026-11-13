@@ -2,6 +2,7 @@ import React from 'react';
 import { colors, typography, radius, spacing } from '../../design-system/tokens';
 import { Button, Card } from '../../design-system/components';
 import { PublicLayout } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const DOCS_DATA = [
   {
@@ -39,6 +40,12 @@ const DOCS_DATA = [
 export const DocsPage: React.FC<{ onNavigate: (p: string) => void }> = ({ onNavigate }) => {
   return (
     <PublicLayout activePage="docs" onNavigate={onNavigate}>
+      <SEO
+        title="Documentation & PACS/RIS Integration Guides | SEWA AI"
+        description="Comprehensive technical documentation for hospital IT: DICOM C-STORE, DIMSE, HL7 ORU/MDM, FHIR DiagnosticReport, and containerized on-premise edge gateway setup."
+        canonicalPath="/docs"
+        keywords={['SEWA AI documentation', 'PACS integration guide', 'DICOM C-STORE gateway', 'HL7 ORU integration', 'FHIR DiagnosticReport API', 'hospital IT deployment guide']}
+      />
       <div style={{ 
         padding: `${spacing[20]} clamp(24px, 5vw, ${spacing[16]})`, 
         maxWidth: '900px', 

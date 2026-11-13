@@ -1,6 +1,7 @@
 // SEWA XAI — TermsPage.tsx
 import React, { useState } from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -134,7 +135,19 @@ export function TermsPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .hero-section { padding: 80px 16px 40px !important; }
         }
       `}</style>
-      <PublicNav activePage="terms" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Terms of Service & Clinical Software Agreement | SEWA AI"
+
+        description="Terms of Service governing clinical and enterprise use of SEWA AI medical diagnostic support software, SaaS subscriptions, and hospital network integration."
+
+        canonicalPath="/terms"
+
+        keywords={['terms of service SEWA AI', 'clinical software license agreement', 'medical device SaaS terms', 'NHS vendor terms', 'healthcare software SLA']}
+
+      />
+<PublicNav activePage="terms" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div className="hero-section" style={{ background:`linear-gradient(180deg,${C.bg1},${C.bg0})`, padding:'clamp(80px, 12vh, 110px) 24px', borderBottom:`1px solid ${C.border}` }}>

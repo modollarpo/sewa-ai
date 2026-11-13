@@ -87,6 +87,7 @@ const inp: React.CSSProperties = {
 };
 
 import { apiClient } from '../../services/apiClient';
+import { SEO } from '../../components/shared/SEO';
 
 export function PartnerPortalPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
   const [access,      setAccess]      = useState<AccessLevel>('none');
@@ -132,7 +133,19 @@ export function PartnerPortalPage({ onNavigate }: { onNavigate:(p:string)=>void 
           .doc-row { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="partner-portal" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Partner Portal & Technology Alliances | SEWA AI"
+
+        description="Partner with SEWA AI: OEM integrations for CT scanner manufacturers, PACS/RIS vendors, cloud hyperscalers, and regional distributor partnerships."
+
+        canonicalPath="/partners"
+
+        keywords={['radiology AI partner portal', 'PACS vendor OEM partnership', 'CT scanner AI integration', 'healthtech distribution partner', 'SEWA AI alliances']}
+
+      />
+<PublicNav activePage="partner-portal" onNavigate={onNavigate} />
 
       {/* Gate screen */}
       {step === 'gate' && (

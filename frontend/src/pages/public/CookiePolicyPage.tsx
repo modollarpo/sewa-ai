@@ -4,6 +4,7 @@
 
 import React, { useState } from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C', bg1:'#08160F', bg2:'#0C1D17', bg3:'#111F1A',
@@ -150,7 +151,19 @@ export function CookiePolicyPage({ onNavigate }: { onNavigate: (page: string) =>
           .meta-grid, .control-grid, .legal-footer-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="cookies" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Cookie Policy & Tracking Consent Management | SEWA AI"
+
+        description="Detailed explanation of cookie usage and privacy-preserving analytics on sewaxai.health. Essential cookies and opt-in preference management."
+
+        canonicalPath="/cookie-policy"
+
+        keywords={['cookie policy healthcare', 'privacy analytics', 'cookie consent', 'GDPR cookie compliance']}
+
+      />
+<PublicNav activePage="cookies" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ background:`linear-gradient(180deg,${C.bg1} 0%,${C.bg0} 100%)`, borderBottom:`1px solid ${C.border}`, padding:'clamp(80px, 15vh, 120px) 24px 56px' }}>

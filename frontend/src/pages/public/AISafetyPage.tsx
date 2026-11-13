@@ -3,6 +3,7 @@ import React from 'react';
 import { colors, typography, spacing } from '../../design-system/tokens';
 import { Card, Badge } from '../../design-system/components';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const FEATURES = [
   {
@@ -27,7 +28,19 @@ export function AISafetyPage({ onNavigate }: { onNavigate: (p: string) => void }
           .safety-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="ai-safety" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="AI Safety Engineering & Autonomous Guardrails | SEWA AI"
+
+        description="Explore our defense-in-depth safety architecture: distribution shift detection, out-of-distribution rejection, conformal coverage guarantees, and fail-safe human-in-the-loop escalation."
+
+        canonicalPath="/ai-safety"
+
+        keywords={['AI safety engineering', 'distribution shift detection', 'OOD rejection radiology', 'conformal prediction guarantee', 'fail-safe medical AI', 'human-in-the-loop triage']}
+
+      />
+<PublicNav activePage="ai-safety" onNavigate={onNavigate} />
       <div style={{ maxWidth: 1000, margin: '0 auto', padding: `clamp(${spacing[10]}, 15vh, ${spacing[20]}) ${spacing[6]} ${spacing[12]}` }}>
         <div style={{ textAlign: 'center', marginBottom: spacing[8] }}>
           <Badge variant="brand" style={{ marginBottom: spacing[5] }}>AI Safety & Trust</Badge>

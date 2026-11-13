@@ -2,6 +2,7 @@
 // © 2026 SEWA XAI — a Storegrill Inc Ltd company. Registered in England & Wales (14581073). All rights reserved.
 import React, { useState } from 'react';
 import { PublicLayout } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 const C = { bg0:'#050F0C', bg1:'#08160F', bg2:'#0C1D17', brand:'#408D7B', brandLight:'#52B09A', textHigh:'#D0ECE6', textMed:'#6FA898', textLow:'#3A6055', border:'#1B3028', F:"'IBM Plex Sans',system-ui,sans-serif" };
 const ROLES = [
   { id:1, title:'Senior ML Engineer — Triage Models', dept:'Engineering', location:'Remote · UK/EU', type:'Full-time', priority:true, salary:'£85–110K', desc:`Lead development of SEWA XAI's ONNX Runtime triage engine. PyTorch, medical imaging, production ML systems.` },
@@ -17,6 +18,12 @@ export function CareersPage({ onNavigate }:{ onNavigate:(p:string)=>void }) {
   const filtered = dept==='All' ? ROLES : ROLES.filter(r=>r.dept===dept);
   return (
     <PublicLayout activePage="careers" onNavigate={onNavigate}>
+      <SEO
+        title="Careers & Research Fellowships in Medical AI | SEWA AI"
+        description="Join SEWA AI: engineering, clinical safety, computer vision, and medical research roles developing life-saving AI diagnostics for emergency healthcare systems."
+        canonicalPath="/careers"
+        keywords={['medical AI careers', 'radiology deep learning jobs', 'healthtech engineer jobs UK', 'clinical safety officer hiring', 'SEWA AI careers']}
+      />
       <section style={{ background:`linear-gradient(135deg,${C.bg0},${C.bg1})`, padding:'52px clamp(16px,5vw,80px) 44px', borderBottom:`1px solid ${C.border}` }}>
         <h1 style={{ fontSize:'clamp(26px,4vw,40px)', fontWeight:900, color:C.textHigh, fontFamily:C.F, margin:'0 0 12px' }}>Join SEWA XAI</h1>
         <p style={{ fontSize:15, color:C.textMed, maxWidth:560, lineHeight:1.75, margin:0 }}>Build the AI that saves lives in NHS hospitals and African clinics. Remote-first, mission-driven, equity for everyone.</p>

@@ -1,6 +1,7 @@
 // SEWA XAI — ApiDocsPage.tsx
 import React, { useState } from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -31,7 +32,19 @@ export function ApiDocsPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .endpoint-row { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; }
         }
       `}</style>
-      <PublicNav activePage="api-docs" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="API Reference — DICOM, REST & FHIR Specifications | SEWA AI"
+
+        description="Complete interactive API reference for SEWA AI: DICOM DIMSE/REST endpoints, authentication, webhook event schemas, and FHIR R4 DiagnosticReport payloads."
+
+        canonicalPath="/api-docs"
+
+        keywords={['SEWA AI API reference', 'REST API docs radiology', 'DICOM C-STORE API', 'FHIR R4 DiagnosticReport specification', 'webhook documentation']}
+
+      />
+<PublicNav activePage="api-docs" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ padding:'clamp(80px, 15vh, 110px) 24px 48px', borderBottom:`1px solid ${C.border}`, background:`linear-gradient(180deg, ${C.bg1}, ${C.bg0})` }}>

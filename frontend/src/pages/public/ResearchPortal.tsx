@@ -44,6 +44,7 @@ const STUDIES = [
 import { RadiologySimulator } from './RadiologySimulator';
 
 import { apiClient } from '../../services/apiClient';
+import { SEO } from '../../components/shared/SEO';
 
 export function ResearchPortal({ onNavigate }: { onNavigate: (p: string) => void }) {
   const [showSim, setShowSim] = React.useState(false);
@@ -82,7 +83,19 @@ export function ResearchPortal({ onNavigate }: { onNavigate: (p: string) => void
           .hero-badges { justify-content: center !important; }
         }
       `}</style>
-      <PublicNav activePage="research" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Research Portal & Academic Clinical Collaborations | SEWA AI"
+
+        description="Collaborate with SEWA AI research lab: grant applications (NIHR, Innovate UK), multi-centre validation datasets, and federated learning consortiums."
+
+        canonicalPath="/research"
+
+        keywords={['medical AI research collaboration', 'NIHR AI health and care award', 'Innovate UK medtech', 'federated learning hospital network', 'academic radiology partnership']}
+
+      />
+<PublicNav activePage="research" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ 

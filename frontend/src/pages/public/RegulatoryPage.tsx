@@ -2,6 +2,7 @@
 // Compliance, Security, and Clinical Safety documentation
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -21,7 +22,19 @@ export function RegulatoryPage({ onNavigate }: { onNavigate:(p:string)=>void }) 
           .compliance-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="compliance" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Regulatory Roadmap & Medical Device Conformity | SEWA AI"
+
+        description="UK MDR 2002 / EU MDR Class IIa medical device compliance, MHRA designation, ISO 13485:2016 quality management, and CE mark pathway for emergency radiology AI software."
+
+        canonicalPath="/regulatory"
+
+        keywords={['UK MDR 2002', 'EU MDR Class IIa', 'MHRA medical device', 'ISO 13485:2016', 'IEC 62304', 'ISO 14971', 'SaMD regulatory roadmap', 'CE mark radiology AI', 'UKCA mark', 'SEWA AI compliance']}
+
+      />
+<PublicNav activePage="compliance" onNavigate={onNavigate} />
 
       {/* Hero */}
       <section style={{ padding:'clamp(80px, 15vh, 120px) 24px 80px', textAlign:'center', background:`linear-gradient(180deg,${C.bg1},${C.bg0})` }}>

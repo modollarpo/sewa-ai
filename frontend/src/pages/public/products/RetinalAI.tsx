@@ -3,6 +3,7 @@
 // TypeScript recheck
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../../components/public/PublicLayout';
+import { SEO } from '../../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -29,7 +30,19 @@ export function RetinalAI({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .feat-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="solutions" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="RetinalAI — Diabetic Retinopathy & Maculopathy Triage | SEWA AI"
+
+        description="RetinalAI runs lightweight INT8 EfficientNet-B0 models (4.16MB) for automated grading of diabetic retinopathy, macular edema, and retinal fundus pathology screening."
+
+        canonicalPath="/products/retinal-ai"
+
+        keywords={['RetinalAI', 'diabetic retinopathy screening AI', 'fundus image analysis', 'macular edema grading', 'retinal deep learning', 'ophthalmology AI triage']}
+
+      />
+<PublicNav activePage="solutions" onNavigate={onNavigate} />
 
       {/* Hero */}
       <section style={{ padding:'clamp(80px, 15vh, 120px) 24px 80px', textAlign:'center', background:`radial-gradient(circle at top, ${C.normal}08 0%, transparent 70%)` }}>

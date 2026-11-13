@@ -2,6 +2,7 @@
 // © 2026 SEWA XAI — a Storegrill Inc Ltd company. Registered in England & Wales (14581073). All rights reserved.
 import React from 'react';
 import { PublicLayout } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 const C = { bg0:'#050F0C', bg1:'#08160F', brand:'#408D7B', brandLight:'#52B09A', textHigh:'#D0ECE6', textMed:'#6FA898', textLow:'#3A6055', border:'#1B3028', F:"'IBM Plex Sans',system-ui,sans-serif" };
 const SECTIONS = [
   { title:'Product', links:[
@@ -46,6 +47,12 @@ const SECTIONS = [
 export function SitemapPage({ onNavigate }:{ onNavigate:(p:string)=>void }) {
   return (
     <PublicLayout activePage="sitemap" onNavigate={onNavigate}>
+      <SEO
+        title="Sitemap & Public Navigation Index | SEWA AI"
+        description="Complete overview and directory of all public pages, clinical evidence resources, regulatory documentation, and developer tools on sewaxai.health."
+        canonicalPath="/sitemap"
+        keywords={['SEWA AI sitemap', 'sewaxai.health index', 'radiology AI directory', 'clinical documentation index']}
+      />
       <section style={{ background:`linear-gradient(135deg,${C.bg0},${C.bg1})`, padding:'52px clamp(16px,5vw,80px) 44px', borderBottom:`1px solid ${C.border}` }}>
         <h1 style={{ fontSize:'clamp(26px,4vw,40px)', fontWeight:900, color:C.textHigh, fontFamily:C.F, margin:0 }}>Site Map</h1>
       </section>

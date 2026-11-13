@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { colors, typography, radius, shadows, transitions, spacing } from '../../design-system/tokens';
 import { Button, Badge, Card, Chart } from '../../design-system/components';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const REGIONS = [
   { id:'uk',     label:'🇬🇧 United Kingdom', currency:'GBP', symbol:'£' },
@@ -134,7 +135,19 @@ export function PricingPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .roi-metrics { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="pricing" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Pricing & Licensing Plans — Enterprise NHS & Private Healthcare | SEWA AI"
+
+        description="Transparent tiered pricing for NHS acute trusts, private hospital groups, and imaging networks. Per-scan volume discounts, pilot deployments, and ROI calculator."
+
+        canonicalPath="/pricing"
+
+        keywords={['radiology AI pricing', 'NHS AI software license', 'head CT triage cost', 'hospital PACS AI subscription', 'cloud radiology pricing', 'enterprise healthcare software SaaS']}
+
+      />
+<PublicNav activePage="pricing" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ textAlign:'center', padding:`clamp(${spacing[10]}, 10vh, ${spacing[20]}) ${spacing[6]} ${spacing[12]}`, background:`linear-gradient(180deg,${colors.bg1},${colors.bg0})` }}>

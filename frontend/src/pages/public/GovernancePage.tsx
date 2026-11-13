@@ -3,6 +3,7 @@ import React from 'react';
 import { colors, typography, spacing } from '../../design-system/tokens';
 import { Card, Badge } from '../../design-system/components';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const SECTIONS = [
   {
@@ -22,7 +23,19 @@ const SECTIONS = [
 export function GovernancePage({ onNavigate }: { onNavigate: (p: string) => void }) {
   return (
     <div style={{ background: colors.bg0, minHeight: '100vh', fontFamily: typography.fontBase }}>
-      <PublicNav activePage="governance" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Clinical AI Governance & Algorithmic Ethics Framework | SEWA AI"
+
+        description="Our multi-stakeholder governance structure: independent Clinical Advisory Board, Caldicott Guardian oversight, algorithmic fairness audits, and continuous safety monitoring."
+
+        canonicalPath="/governance"
+
+        keywords={['clinical AI governance', 'algorithmic ethics healthcare', 'Caldicott Guardian oversight', 'radiology AI safety board', 'demographic bias audit head CT']}
+
+      />
+<PublicNav activePage="governance" onNavigate={onNavigate} />
       <div style={{ maxWidth: 800, margin: '0 auto', padding: `clamp(${spacing[10]}, 15vh, ${spacing[20]}) ${spacing[6]} ${spacing[12]}` }}>
         <div style={{ textAlign: 'center', marginBottom: spacing[8] }}>
           <Badge variant="brand" style={{ marginBottom: spacing[5] }}>Governance & Oversight</Badge>

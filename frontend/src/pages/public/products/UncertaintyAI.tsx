@@ -2,6 +2,7 @@
 // Dedicated landing page for the Uncertainty Engine (Port 8002)
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../../components/public/PublicLayout';
+import { SEO } from '../../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -27,7 +28,19 @@ export function UncertaintyAI({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .stats-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="solutions" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="UncertaintyAI — Dual Epistemic & Aleatoric Uncertainty Estimation | SEWA AI"
+
+        description="UncertaintyAI quantifies prediction confidence via Monte Carlo dropout and noise monotonicity (rs = 0.9000), escalating degraded or noisy scans directly to human radiologists."
+
+        canonicalPath="/products/uncertainty-ai"
+
+        keywords={['UncertaintyAI', 'epistemic uncertainty medical imaging', 'aleatoric noise estimation', 'MC dropout radiology', 'CT radiation noise robustness', 'motion artifact detection', 'safe clinical AI escalation']}
+
+      />
+<PublicNav activePage="solutions" onNavigate={onNavigate} />
 
       {/* Hero */}
       <section style={{ padding:'clamp(80px, 15vh, 120px) 24px 80px', textAlign:'center', background:`radial-gradient(circle at top, ${C.amber}08 0%, transparent 70%)` }}>

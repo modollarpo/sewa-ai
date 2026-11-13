@@ -2,6 +2,7 @@
 // Dedicated landing page for the Digital Pathology Engine
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../../components/public/PublicLayout';
+import { SEO } from '../../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -28,7 +29,19 @@ export function PathologyAI({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .feat-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="solutions" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="PathologyAI — Digital Whole Slide Histopathology AI | SEWA AI"
+
+        description="PathologyAI delivers gigapixel whole slide image (WSI) analysis, cell segmentation, tumor margin delineation, and digital immunohistochemistry scoring."
+
+        canonicalPath="/products/pathology-ai"
+
+        keywords={['PathologyAI', 'digital pathology deep learning', 'whole slide image analysis', 'WSI cancer detection', 'tumor margin segmentation', 'histopathology AI']}
+
+      />
+<PublicNav activePage="solutions" onNavigate={onNavigate} />
 
       {/* Hero */}
       <section style={{ padding:'clamp(80px, 15vh, 120px) 24px 80px', textAlign:'center', background:`radial-gradient(circle at top, ${C.info}08 0%, transparent 70%)` }}>

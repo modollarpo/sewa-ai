@@ -1,6 +1,7 @@
 // SEWA XAI — SolutionsPage.tsx
 import React, { useState } from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -158,7 +159,19 @@ export function SolutionsPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .hero-btns > button { width: 100% !important; }
         }
       `}</style>
-      <PublicNav activePage="solutions" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Emergency Radiology AI Solutions & Acute Stroke Workflows | SEWA AI"
+
+        description="End-to-end emergency radiology AI solutions for acute trauma centres, district general hospitals, and teleradiology networks. Sub-5-minute head CT triage and DICOM routing."
+
+        canonicalPath="/solutions"
+
+        keywords={['emergency radiology solutions', 'acute stroke workflow AI', 'trauma centre head CT', 'teleradiology triage', 'DICOM auto-routing', 'NICE stroke guidance compliance', 'radiology turnaround time reduction']}
+
+      />
+<PublicNav activePage="solutions" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ padding:'clamp(80px, 15vh, 120px) 24px 70px', background:`linear-gradient(180deg,${C.bg1},${C.bg0})`, textAlign:'center' }}>

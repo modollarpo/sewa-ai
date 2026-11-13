@@ -4,6 +4,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C', bg1:'#08160F', bg2:'#0C1D17', bg3:'#111F1A',
@@ -185,7 +186,19 @@ export function DownloadsPage({ onNavigate }: { onNavigate: (page: string) => vo
           .hero-btns > a { width: 100% !important; box-sizing: border-box; }
         }
       `}</style>
-      <PublicNav activePage="downloads" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Downloads — Product Specifications, Whitepapers & Safety Cases | SEWA AI"
+
+        description="Download official SEWA AI documentation: DCB0129 Hazard Log, DTAC assessment summary, DICOM Conformance Statement, Clinical Evidence Compendium, and Whitepapers."
+
+        canonicalPath="/downloads"
+
+        keywords={['SEWA AI downloads', 'DCB0129 hazard log download', 'DICOM conformance statement', 'radiology AI whitepaper PDF', 'clinical evaluation report download']}
+
+      />
+<PublicNav activePage="downloads" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ background:`linear-gradient(180deg,${C.bg1} 0%,${C.bg0} 100%)`, padding:'clamp(80px, 15vh, 120px) 24px 80px', textAlign:'center' }}>

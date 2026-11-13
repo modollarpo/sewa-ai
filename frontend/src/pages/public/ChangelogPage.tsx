@@ -2,6 +2,7 @@
 // © 2026 SEWA XAI — a Storegrill Inc Ltd company. Registered in England & Wales (14581073).
 import React from 'react';
 import { PublicLayout } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 const C = { bg0:'#050F0C', bg1:'#08160F', bg2:'#0C1D17', brand:'#408D7B', brandLt:'#52B09A', textHi:'#D0ECE6', textMd:'#6FA898', textLo:'#3A6055', border:'#1B3028', F:"'IBM Plex Sans',system-ui,sans-serif", FM:"'IBM Plex Mono',monospace" };
 
 const RELEASES = [
@@ -49,6 +50,12 @@ const TYPE_COLORS = { minor:'#408D7B', patch:'#1DBF73', major:'#F59E0B' };
 export function ChangelogPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
   return (
     <PublicLayout activePage="changelog" onNavigate={onNavigate}>
+      <SEO
+        title="Product Changelog & Software Release Notes | SEWA AI"
+        description="Complete release history and changelog for SEWA AI platform updates, model releases, PACS gateway improvements, and regulatory audit notes."
+        canonicalPath="/changelog"
+        keywords={['SEWA AI changelog', 'medical software release notes', 'model versioning IEC 62304', 'PACS gateway updates']}
+      />
       <section style={{ background:`linear-gradient(135deg,${C.bg0},${C.bg1})`, padding:'52px clamp(16px,5vw,80px) 44px', borderBottom:`1px solid ${C.border}` }}>
         <h1 style={{ fontSize:'clamp(26px,4vw,40px)', fontWeight:900, color:C.textHi, fontFamily:C.F, margin:'0 0 12px' }}>Changelog</h1>
         <p style={{ fontSize:15, color:C.textMd, margin:0 }}>Every change to SEWA XAI — clinical-grade transparency.</p>

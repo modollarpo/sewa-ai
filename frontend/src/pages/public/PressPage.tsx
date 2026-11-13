@@ -2,6 +2,7 @@
 // © 2026 SEWA XAI — a Storegrill Inc Ltd company. Registered in England & Wales (14581073). All rights reserved.
 import React from 'react';
 import { PublicLayout } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 const C = { bg0:'#050F0C', bg1:'#08160F', bg2:'#0C1D17', brand:'#408D7B', brandLight:'#52B09A', textHigh:'#D0ECE6', textMed:'#6FA898', textLow:'#3A6055', border:'#1B3028', F:"'IBM Plex Sans',system-ui,sans-serif" };
 const RELEASES = [
   { date:'March 2026', headline:'SEWA XAI Opens £1.5M Seed Round to Accelerate AI-Assisted Radiology Across NHS and Africa', body:`Storegrill Inc Ltd today announced the opening of its seed round as SEWA XAI works towards its first hospital deployments. Deployment counts are published once sites are live.` },
@@ -15,6 +16,12 @@ const COVERAGE = [
 export function PressPage({ onNavigate }:{ onNavigate:(p:string)=>void }) {
   return (
     <PublicLayout activePage="press" onNavigate={onNavigate}>
+      <SEO
+        title="Press Room, News & Media Kit | SEWA AI"
+        description="Latest news, press releases, clinical trial announcements, partner releases, and official brand assets for SEWA AI."
+        canonicalPath="/press"
+        keywords={['SEWA AI press releases', 'radiology AI news', 'healthtech press kit', 'NHS AI trial media']}
+      />
       <section style={{ background:`linear-gradient(135deg,${C.bg0},${C.bg1})`, padding:'52px clamp(16px,5vw,80px) 44px', borderBottom:`1px solid ${C.border}` }}>
         <h1 style={{ fontSize:'clamp(26px,4vw,40px)', fontWeight:900, color:C.textHigh, fontFamily:C.F, margin:'0 0 12px' }}>Press & Media</h1>
         <p style={{ fontSize:15, color:C.textMed, lineHeight:1.75, margin:0 }}>Press enquiries: <a href="mailto:info@sewaxai.health" style={{ color:C.brandLight }}>info@sewaxai.health</a></p>

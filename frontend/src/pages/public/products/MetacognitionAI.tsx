@@ -2,6 +2,7 @@
 // Dedicated landing page for the Metacognition Engine
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../../components/public/PublicLayout';
+import { SEO } from '../../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -29,7 +30,19 @@ export function MetacognitionAI({ onNavigate }: { onNavigate:(p:string)=>void })
           .logic-flow > span { transform: rotate(90deg) !important; margin: 10px 0 !important; }
         }
       `}</style>
-      <PublicNav activePage="solutions" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="MetacognitionAI — 9-Layer Safety Engine & Negation Verification | SEWA AI"
+
+        description="MetacognitionAI provides secondary verification across 9 cognitive layers: report contradiction detection (95.78% recall, 1.04ms), anatomical bounds checking, and plausibility gates."
+
+        canonicalPath="/products/metacognition-ai"
+
+        keywords={['MetacognitionAI', 'metacognitive AI safety', 'clinical contradiction detection', 'radiology report NLP negation', 'medical AI guardrails', 'secondary safety gate', 'fail-safe clinical AI']}
+
+      />
+<PublicNav activePage="solutions" onNavigate={onNavigate} />
 
       {/* Hero */}
       <section style={{ padding:'clamp(80px, 15vh, 120px) 24px 80px', textAlign:'center', background:`radial-gradient(circle at top, ${C.purple}08 0%, transparent 70%)` }}>

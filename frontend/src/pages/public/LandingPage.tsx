@@ -5,6 +5,7 @@ import { ClinicalDemoModal } from '../../components/public/ClinicalDemoModal';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
 import { RemotionPlayerModal } from '../../components/shared/RemotionPlayerModal';
 import { ConfidenceIndicator, UncertaintyIndicator } from '../../design-system/components';
+import { SEO } from '../../components/shared/SEO';
 
 type EvidenceStatus = 'validated' | 'engineering' | 'research';
 
@@ -62,7 +63,25 @@ export function LandingPage({ onLogin, onNavigate }: { onLogin:()=>void, onNavig
   return (
     <div className="bg-[#05100D] text-[#D0ECE6] font-sans selection:bg-[#408D7B] selection:text-white overflow-x-hidden">
       
-      <PublicNav activePage="landing" onNavigate={onNavigate} />
+      
+      
+      <SEO
+
+      
+        title="SEWA AI — Autonomous Emergency Head CT Triage & Clinical Safety Platform"
+
+      
+        description="Autonomous non-contrast head CT triage for acute intracranial haemorrhage (ICH). Zero-label test-time domain adaptation (AdaBN), Split Conformal Risk Control, and 9-layer metacognition safety."
+
+      
+        canonicalPath="/"
+
+      
+        keywords={['autonomous head CT triage', 'intracranial haemorrhage AI', 'ICH triage', 'emergency radiology AI', 'stroke triage AI', 'traumatic brain injury CT', 'AdaBN domain adaptation', 'Split Conformal Risk Control', 'Masked HiResCAM', 'NHS emergency CT triage', 'DCB0129 clinical safety', 'SEWA AI', 'sewaxai.health']}
+
+      
+      />
+<PublicNav activePage="landing" onNavigate={onNavigate} />
 
       {/* Hero Section */}
       <main id="main-content" className="relative min-h-[95vh] flex flex-col items-center justify-center pt-32 pb-20 px-6 overflow-hidden">

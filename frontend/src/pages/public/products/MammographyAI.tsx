@@ -2,6 +2,7 @@
 // Dedicated landing page for the Mammography Engine
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../../components/public/PublicLayout';
+import { SEO } from '../../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -28,7 +29,19 @@ export function MammographyAI({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .feat-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="solutions" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="MammographyAI — Production INT8 Breast Cancer Screening Backbone | SEWA AI"
+
+        description="MammographyAI runs real EfficientNet-B0 INT8 quantized convolutional backbones (4.17MB) for ultra-low latency breast cancer detection and microcalcification screening."
+
+        canonicalPath="/products/mammography-ai"
+
+        keywords={['MammographyAI', 'breast cancer AI screening', 'mammography deep learning', 'INT8 quantized neural network', 'microcalcification detection', 'breast density classification']}
+
+      />
+<PublicNav activePage="solutions" onNavigate={onNavigate} />
 
       {/* Hero */}
       <section style={{ padding:'clamp(80px, 15vh, 120px) 24px 80px', textAlign:'center', background:`radial-gradient(circle at top, ${C.brand}08 0%, transparent 70%)` }}>

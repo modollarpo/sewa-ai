@@ -2,6 +2,7 @@
 // API documentation and integration guide
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -19,7 +20,19 @@ export function DevelopersPage({ onNavigate }: { onNavigate:(p:string)=>void }) 
           .hero-title { font-size: 36px !important; }
         }
       `}</style>
-      <PublicNav activePage="solutions" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Developer Portal & Healthcare API Ecosystem | SEWA AI"
+
+        description="Integrate SEWA AI into EHR, PACS, and teleradiology viewers. REST API, WebSockets, Python SDK, DICOMweb, and FHIR endpoints with sandbox testing environment."
+
+        canonicalPath="/developers"
+
+        keywords={['healthcare AI API', 'radiology developer portal', 'DICOMweb integration', 'FHIR API endpoints', 'Python medical AI SDK', 'PACS AI webhook']}
+
+      />
+<PublicNav activePage="solutions" onNavigate={onNavigate} />
 
       {/* Hero */}
       <section style={{ padding:'120px 24px 80px', background:`linear-gradient(180deg,${C.bg1},${C.bg0})` }}>

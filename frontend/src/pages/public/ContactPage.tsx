@@ -1,6 +1,7 @@
 // SEWA XAI — ContactPage.tsx
 import React, { useState } from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -93,7 +94,19 @@ export function ContactPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .response-time { font-size: 20px !important; }
         }
       `}</style>
-      <PublicNav activePage="contact" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Contact Us — Request Clinical Demo & Partnership Inquiries | SEWA AI"
+
+        description="Get in touch with SEWA AI clinical specialists, schedule a hospital shadow-mode pilot demonstration, or discuss commercial partnership and NHS procurement."
+
+        canonicalPath="/contact"
+
+        keywords={['contact SEWA AI', 'request radiology AI demo', 'NHS hospital partnership', 'clinical trial collaboration', 'sewaxai.health contact']}
+
+      />
+<PublicNav activePage="contact" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ padding:'clamp(80px, 15vh, 120px) 24px 60px', background:`linear-gradient(180deg,${C.bg1},${C.bg0})` }}>

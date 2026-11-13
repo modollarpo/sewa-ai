@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { colors, typography, spacing, radius, transitions } from '../../design-system/tokens';
 import { Button, Badge, Card } from '../../design-system/components';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const AFRICA_COUNTRIES = [
   { id:'ng', name:'Nigeria', currency:'NGN', symbol:'₦', rate:1500 },
@@ -100,7 +101,19 @@ export function AfricaPricingPage({ onNavigate }: { onNavigate:(p:string)=>void 
           .africa-hero-btns > button { width: 100% !important; }
         }
       `}</style>
-      <PublicNav activePage="pricing" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Global South & Africa Healthcare Equity Access Pricing | SEWA AI"
+
+        description="Equitable healthcare AI pricing for tertiary hospitals and trauma units across the Global South and Sub-Saharan Africa. Subsidized edge gateway deployments and local currency support."
+
+        canonicalPath="/africa-pricing"
+
+        keywords={['healthcare AI Global South', 'Africa radiology AI pricing', 'low resource trauma CT triage', 'subsidized medical imaging software', 'global health equity AI']}
+
+      />
+<PublicNav activePage="pricing" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ textAlign:'center', padding:`clamp(${spacing[10]}, 10vh, ${spacing[20]}) ${spacing[6]} ${spacing[12]}`, background:`linear-gradient(180deg,${colors.bg1},${colors.bg0})` }}>

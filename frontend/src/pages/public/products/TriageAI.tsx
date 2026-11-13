@@ -2,6 +2,7 @@
 // Dedicated landing page for the Triage Engine (Port 8000)
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../../components/public/PublicLayout';
+import { SEO } from '../../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -28,7 +29,19 @@ export function TriageAI({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .feat-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="solutions" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="TriageAI — Autonomous Emergency Head CT Haemorrhage Triage | SEWA AI"
+
+        description="TriageAI detects acute intracranial haemorrhage (ICH) subtypes (IPH, SDH, EDH, SAH, IVH) on non-contrast head CT in under 12 seconds with calibrated FNR <= 5%."
+
+        canonicalPath="/products/triage-ai"
+
+        keywords={['TriageAI', 'head CT haemorrhage triage', 'ICH detection software', 'acute epidural haematoma AI', 'subdural hematoma AI', 'subarachnoid haemorrhage CT', 'PACS worklist prioritization']}
+
+      />
+<PublicNav activePage="solutions" onNavigate={onNavigate} />
 
       {/* Hero */}
       <section style={{ padding:'clamp(80px, 15vh, 120px) 24px 80px', textAlign:'center', background:`radial-gradient(circle at top, ${C.critical}08 0%, transparent 70%)` }}>

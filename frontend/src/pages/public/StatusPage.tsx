@@ -3,6 +3,7 @@
 // © 2026 SEWA XAI — a Storegrill Inc Ltd company. Registered in England & Wales (14581073).
 import React, { useState, useEffect } from 'react';
 import { PublicLayout } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 const C = { bg0:'#050F0C', bg1:'#08160F', bg2:'#0C1D17', brand:'#408D7B', brandLt:'#52B09A', textHi:'#D0ECE6', textMd:'#6FA898', textLo:'#3A6055', border:'#1B3028', F:"'IBM Plex Sans',system-ui,sans-serif", FM:"'IBM Plex Mono',monospace" };
 
 const SERVICES = [
@@ -73,6 +74,12 @@ export function StatusPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
 
   return (
     <PublicLayout activePage="status" onNavigate={onNavigate}>
+      <SEO
+        title="System Status & Service Uptime Monitoring | SEWA AI"
+        description="Live real-time operational status, API uptime, DICOM gateway latency, and service incident reporting across SEWA AI sovereign cloud enclaves."
+        canonicalPath="/status"
+        keywords={['SEWA AI system status', 'healthcare API uptime', 'DICOM gateway latency', 'service operational health', 'SLA monitoring']}
+      />
       <div style={{ background: anyDown ? 'rgba(224,53,53,0.10)' : allOk ? 'rgba(29,191,115,0.08)' : 'rgba(245,158,11,0.08)', padding:'32px clamp(16px,5vw,80px)', borderBottom:`1px solid ${C.border}`, textAlign:'center' }}>
         <div style={{ fontSize:48, marginBottom:8 }}>{ anyDown ? '⚠️' : allOk ? '✅' : '⚠' }</div>
         <h1 style={{ fontSize:24, fontWeight:900, color: anyDown ? '#FF8080' : allOk ? '#1DBF73' : '#F59E0B', fontFamily:C.F, margin:'0 0 6px' }}>

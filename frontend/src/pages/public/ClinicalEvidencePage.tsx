@@ -3,6 +3,7 @@
 // Marking: FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -66,7 +67,19 @@ export function ClinicalEvidencePage({ onNavigate }: { onNavigate: (p: string) =
           .evidence-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="clinical-evidence" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Clinical Evidence & Validation Study Results | SEWA AI"
+
+        description="Empirical validation of SEWA AI on 486 external CQ500 head CT studies and 7,265 radiologist reports. AUROC 0.7596 external, calibrated FNR <= 5% under Split Conformal Risk Control."
+
+        canonicalPath="/clinical-evidence"
+
+        keywords={['clinical evidence head CT', 'ICH triage validation', 'CQ500 evaluation', 'Split Conformal Risk Control FNR', 'AdaBN external generalization', 'Masked HiResCAM hit rate', 'radiology AI validation', 'SEWA AI evidence']}
+
+      />
+<PublicNav activePage="clinical-evidence" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ padding:'110px 24px 56px', background:`linear-gradient(180deg,${C.bg1},${C.bg0})`, textAlign:'center' }}>

@@ -1,6 +1,7 @@
 // SEWA XAI — SecurityPage.tsx
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -86,7 +87,19 @@ export function SecurityPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .hero-btns > button, .hero-btns > a { width: 100% !important; box-sizing: border-box; text-align: center; }
         }
       `}</style>
-      <PublicNav activePage="security" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Security Architecture & Data Sovereignty | SEWA AI"
+
+        description="Zero-trust healthcare cloud security: AES-256 encryption at rest, TLS 1.3 in transit, UK South sovereign enclave, micro-segmentation, and zero PHI persistent retention."
+
+        canonicalPath="/security"
+
+        keywords={['healthcare AI security', 'zero trust DICOM', 'AES-256 medical data encryption', 'UK South data sovereignty', 'Caldicott 7 principles', 'NHS cybersecurity']}
+
+      />
+<PublicNav activePage="security" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ padding:'clamp(80px, 15vh, 120px) 24px 70px', background:`linear-gradient(180deg,${C.bg1},${C.bg0})`, textAlign:'center' }}>

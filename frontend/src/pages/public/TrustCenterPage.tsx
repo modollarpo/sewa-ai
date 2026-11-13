@@ -3,6 +3,7 @@ import React from 'react';
 import { colors, typography, spacing } from '../../design-system/tokens';
 import { Button, Badge, Card } from '../../design-system/components';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const COMPLIANCE_BADGES = [
   { icon:'🏥', label:'NHS Innovation Service', desc:'INN-2604-0064-2', status:'Active', color:colors.brand },
@@ -34,7 +35,19 @@ const INCIDENT_RESPONSE = [
 export function TrustCenterPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
   return (
     <div style={{ background:colors.bg0, minHeight:'100vh', fontFamily:typography.fontBase }}>
-      <PublicNav activePage="trust" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Trust Center — Security, Privacy, Governance & Clinical Safety | SEWA AI"
+
+        description="SEWA AI Trust Center: SOC 2 Type II, ISO 27001, HIPAA, GDPR, UK Data Protection Act 2018, DCB0129 safety cases, and independent penetration testing reports."
+
+        canonicalPath="/trust-center"
+
+        keywords={['healthcare AI trust center', 'SOC 2 Type II', 'ISO 27001', 'HIPAA compliance', 'GDPR radiology AI', 'DCB0129 clinical safety officer', 'NHS cyber security', 'data sovereignty UK South']}
+
+      />
+<PublicNav activePage="trust" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ textAlign:'center', padding:`clamp(${spacing[10]}, 10vh, ${spacing[20]}) ${spacing[6]} ${spacing[12]}`, background:`linear-gradient(180deg,${colors.bg1},${colors.bg0})` }}>

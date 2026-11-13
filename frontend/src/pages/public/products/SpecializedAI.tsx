@@ -4,6 +4,7 @@ import React from 'react';
 import { colors, typography, spacing, radius } from '../../../design-system/tokens';
 import { Card, Badge, Button } from '../../../design-system/components';
 import { PublicNav, PublicFooter } from '../../../components/public/PublicLayout';
+import { SEO } from '../../../components/shared/SEO';
 
 const SPECIALIZATIONS = [
   {
@@ -58,7 +59,19 @@ export function SpecializedAI({ onNavigate }: { onNavigate: (page: string) => vo
           .spec-grid { grid-template-columns: repeat(2, 1fr) !important; }
         }
       `}</style>
-      <PublicNav activePage="solutions" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="SpecializedAI — Multi-Organ Emergency Diagnostic Pipelines | SEWA AI"
+
+        description="Specialized emergency AI backbones covering Pneumothorax (PTX), Pulmonary Embolism (PE), Tuberculosis (TB), and multi-compartment acute trauma triage."
+
+        canonicalPath="/products/specialized-ai"
+
+        keywords={['SpecializedAI', 'pneumothorax detection AI', 'pulmonary embolism CT angiography', 'tuberculosis chest X-ray screening', 'multi-organ trauma AI']}
+
+      />
+<PublicNav activePage="solutions" onNavigate={onNavigate} />
 
       {/* Hero */}
       <section style={{ 

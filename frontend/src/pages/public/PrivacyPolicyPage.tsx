@@ -1,6 +1,7 @@
 // SEWA XAI — PrivacyPolicyPage.tsx
 import React, { useState } from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -78,7 +79,19 @@ const RIGHTS = [
           .hero-btns > button, .hero-btns > div { width: 100% !important; box-sizing: border-box; }
         }
       `}</style>
-      <PublicNav activePage="privacy" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Privacy Policy & GDPR/Data Protection Compliance | SEWA AI"
+
+        description="SEWA AI Privacy Policy: compliance with UK GDPR, EU GDPR, Data Protection Act 2018, and Caldicott Principles. Full patient data transparency and zero unauthorized data storage."
+
+        canonicalPath="/privacy"
+
+        keywords={['privacy policy radiology AI', 'UK GDPR compliance', 'EU GDPR medical data', 'Caldicott principles', 'patient data confidentiality', 'zero retention imaging']}
+
+      />
+<PublicNav activePage="privacy" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ background:`linear-gradient(180deg,${C.bg1},${C.bg0})`, padding:'clamp(80px, 12vh, 110px) 24px 48px', borderBottom:`1px solid ${C.border}` }}>

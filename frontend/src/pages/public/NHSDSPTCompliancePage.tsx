@@ -3,6 +3,7 @@ import React from 'react';
 import { colors, typography, radius, spacing } from '../../design-system/tokens';
 import { Card, Badge } from '../../design-system/components';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const CATEGORIES = [
   {
@@ -75,7 +76,19 @@ export function NHSDSPTCompliancePage({ onNavigate }: { onNavigate: (page: strin
           .categories-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="about" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="NHS Data Security & Protection Toolkit (DSPT) Compliance | SEWA AI"
+
+        description="SEWA AI DSPT compliance record (ODS code 8J210). Standards Exceeded status across Caldicott principles, GDPR, Cyber Essentials Plus, and UK sovereign zero-PHI architecture."
+
+        canonicalPath="/nhs-dspt-compliance"
+
+        keywords={['NHS DSPT', 'Data Security and Protection Toolkit', 'ODS 8J210', 'Standards Exceeded', 'Caldicott compliance', 'Cyber Essentials Plus', 'NHS IG toolkit', 'zero PHI cloud egress']}
+
+      />
+<PublicNav activePage="about" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ padding: `clamp(${spacing[10]}, 12vh, ${spacing[20]}) ${spacing[6]} ${spacing[12]}`, textAlign: 'center', background: `linear-gradient(180deg, ${colors.bg3}, ${colors.bg0})` }}>

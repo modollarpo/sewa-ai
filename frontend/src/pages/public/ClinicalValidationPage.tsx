@@ -3,6 +3,7 @@
 // Marking: FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.
 import React from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -40,7 +41,19 @@ export function ClinicalValidationPage({ onNavigate }: { onNavigate:(p:string)=>
   return (
     <div style={{ background:C.bg0, minHeight:'100vh', fontFamily:C.F }}>
       <style>{`@media (max-width: 700px) { .stats-bar-grid { grid-template-columns: repeat(2, 1fr) !important; } }`}</style>
-      <PublicNav activePage="clinical-validation" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Clinical Validation & Evaluation Protocol (SEWA-SHADOW-1) | SEWA AI"
+
+        description="SEWA-SHADOW-1: 1,200-patient prospective shadow-mode clinical evaluation protocol across West Midlands NHS acute hospital trusts. DCB0129/0160 clinical risk management."
+
+        canonicalPath="/clinical-validation"
+
+        keywords={['clinical validation protocol', 'SEWA-SHADOW-1', 'prospective shadow study', 'NHS clinical trial radiology', 'DCB0129 clinical safety case', 'DCB0160 deployment', 'REC IRB approval', 'acute stroke pathway']}
+
+      />
+<PublicNav activePage="clinical-validation" onNavigate={onNavigate} />
 
       <div style={{ padding:'110px 24px 70px', background:`linear-gradient(180deg,${C.bg1},${C.bg0})`, textAlign:'center' }}>
         <div style={{ maxWidth:760, margin:'0 auto' }}>

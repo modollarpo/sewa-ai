@@ -3,6 +3,7 @@ import React from 'react';
 import { colors, typography, spacing } from '../../design-system/tokens';
 import { Card, Badge, Button } from '../../design-system/components';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const METRICS = [
   { value: '—', label: 'R&D dataset scans (none claimed yet)', icon: '🩻' },
@@ -48,7 +49,19 @@ export function AboutPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
           .mission-block { padding: 32px 20px !important; }
         }
       `}</style>
-      <PublicNav activePage="about" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="About SEWA AI — Mission, Clinical Leadership & Research Heritage | SEWA AI"
+
+        description="Learn about SEWA AI: founded by AI scientists and medical researchers to eliminate diagnostic delays in acute brain injury and deliver verifiable AI safety worldwide."
+
+        canonicalPath="/about"
+
+        keywords={['about SEWA AI', 'medical AI founders', 'acute stroke AI mission', 'Coventry UK healthtech', 'clinical AI research team', 'sewaxai.health leadership']}
+
+      />
+<PublicNav activePage="about" onNavigate={onNavigate} />
 
       {/* Hero */}
       <div style={{ padding: `clamp(${spacing[10]}, 15vh, ${spacing[20]}) ${spacing[6]} ${spacing[12]}`, background: `linear-gradient(180deg,${colors.bg1},${colors.bg0})` }}>

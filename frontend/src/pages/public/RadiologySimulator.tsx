@@ -11,6 +11,7 @@ const C = {
 };
 
 import { apiClient } from '../../services/apiClient';
+import { SEO } from '../../components/shared/SEO';
 
 export function RadiologySimulator({ onClose }: { onClose: () => void }) {
   const [cases, setCases] = useState<any[]>([]);
@@ -59,6 +60,12 @@ export function RadiologySimulator({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[2000] bg-[#05100D]/98 backdrop-blur-[40px] flex items-center justify-center p-6 font-sans text-[#D0ECE6] animate-fade-in">
+      <SEO
+        title="Interactive Emergency Radiology Simulator & CT Viewer | SEWA AI"
+        description="Experience SEWA AI in an interactive clinical simulator: view real head CT slices, examine masked HiResCAM saliency heatmaps, and test epistemic uncertainty escalation."
+        canonicalPath="/simulator"
+        keywords={['head CT simulator', 'radiology viewer demo', 'ICH triage simulation', 'interactive CT explainability', 'HiResCAM demo', 'emergency radiology training']}
+      />
       
       {/* Background Lighting */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">

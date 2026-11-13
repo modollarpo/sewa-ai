@@ -2,6 +2,7 @@
 // © 2026 SEWA XAI — a Storegrill Inc Ltd company. Registered in England & Wales (14581073). All rights reserved.
 import React from 'react';
 import { PublicLayout } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 const C = { bg0:'#050F0C', bg1:'#08160F', brand:'#408D7B', brandLight:'#52B09A', textHigh:'#D0ECE6', textMed:'#6FA898', textLow:'#3A6055', border:'#1B3028', F:"'IBM Plex Sans',system-ui,sans-serif" };
 const WCAG_ITEMS = [
   { criterion:'1.1.1 Non-text Content', level:'A', status:'✓ Pass', notes:'All DICOM images have AI-generated alt descriptions' },
@@ -14,6 +15,12 @@ const WCAG_ITEMS = [
 export function AccessibilityPage({ onNavigate }: { onNavigate:(p:string)=>void }) {
   return (
     <PublicLayout activePage="accessibility" onNavigate={onNavigate}>
+      <SEO
+        title="Accessibility Statement (WCAG 2.1 AA Compliance) | SEWA AI"
+        description="SEWA AI accessibility commitment: adherence to WCAG 2.1 Level AA standards, high-contrast clinical display support, screen reader compatibility, and keyboard navigation."
+        canonicalPath="/accessibility"
+        keywords={['accessibility statement', 'WCAG 2.1 AA compliance', 'NHS accessible information standard', 'radiology viewer accessibility', 'screen reader support']}
+      />
       <section style={{ background:`linear-gradient(135deg,${C.bg0},${C.bg1})`, padding:'52px clamp(16px,5vw,80px) 44px', borderBottom:`1px solid ${C.border}` }}>
         <h1 style={{ fontSize:'clamp(26px,4vw,40px)', fontWeight:900, color:C.textHigh, fontFamily:C.F, margin:'0 0 12px' }}>Accessibility Statement</h1>
         <p style={{ fontSize:15, color:C.textMed, maxWidth:640, lineHeight:1.75 }}>SEWA XAI is committed to WCAG 2.2 Level AA. Clinical tools that are inaccessible put patients and clinicians at risk.</p>

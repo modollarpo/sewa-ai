@@ -4,6 +4,7 @@
 
 import React, { useState } from 'react';
 import { PublicNav, PublicFooter } from '../../components/public/PublicLayout';
+import { SEO } from '../../components/shared/SEO';
 
 const C = {
   bg0:'#050F0C',bg1:'#08160F',bg2:'#0C1D17',bg3:'#111F1A',
@@ -99,7 +100,19 @@ export function TechnicalWhitepaperPage({ onNavigate }: { onNavigate:(pg:string)
           .deployment-summary-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-      <PublicNav activePage="whitepaper" onNavigate={onNavigate} />
+      
+      <SEO
+
+        title="Technical Whitepaper — Metacognitive Safety & Autonomous Triage | SEWA AI"
+
+        description="In-depth engineering specification of SEWA AI: Test-Time AdaBN, Relative Mahalanobis OOD detection, Split Conformal Risk Control, Masked HiResCAM, and 9-layer metacognition engine."
+
+        canonicalPath="/technical-whitepaper"
+
+        keywords={['medical AI whitepaper', 'test-time adaptive batch normalization', 'Relative Mahalanobis distance', 'Split Conformal Risk Control', 'Masked HiResCAM', 'epistemic uncertainty MC dropout', 'UK patent application']}
+
+      />
+<PublicNav activePage="whitepaper" onNavigate={onNavigate} />
       {emailGate && (
         <div className="whitepaper-modal-overlay" style={{ position:'fixed', inset:0, background:'rgba(5,15,12,0.98)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center', backdropFilter:'blur(16px)', overflowY:'auto', padding:'20px' }}>
           <div className="whitepaper-modal-content" style={{ maxWidth:440, width:'100%', maxHeight:'calc(100vh - 40px)', background:C.bg1, border:`1px solid ${C.border}`, borderRadius:24, padding:'48px 40px', textAlign:'center', position:'relative', boxShadow:'0 32px 64px rgba(0,0,0,0.6)', overflowY:'auto' }}>

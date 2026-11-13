@@ -1,0 +1,51 @@
+# SEWA AI (sewaxai.health) — Enterprise Robots.txt
+# Sponsoring Entity: Storegrill Inc Ltd (Coventry, UK)
+# Official Website: https://sewaxai.health
+
+User-agent: *
+Allow: /
+Allow: /solutions
+Allow: /clinical-evidence
+Allow: /clinical-validation
+Allow: /regulatory
+Allow: /nhs-procurement
+Allow: /technical-whitepaper
+Allow: /publications
+Allow: /ai-safety
+Allow: /security
+Allow: /trust-center
+Allow: /nhsd-spt-compliance
+Allow: /governance
+Allow: /about
+Allow: /pricing
+Allow: /africa-pricing
+Allow: /contact
+Allow: /careers
+Allow: /press
+Allow: /changelog
+Allow: /sitemap
+Allow: /docs
+Allow: /api-docs
+Allow: /status
+Allow: /privacy
+Allow: /terms
+Allow: /cookies
+Allow: /accessibility
+Allow: /products/
+
+# Protect authenticated and internal clinical clinical portals from public indexing
+Disallow: /admin/
+Disallow: /radiologist/
+Disallow: /doctor/
+Disallow: /patient/
+Disallow: /technician/
+Disallow: /compliance/
+Disallow: /billing/
+Disallow: /onboarding/
+Disallow: /settings/
+Disallow: /auth/
+Disallow: /api/
+
+# Host and Sitemap Directives
+Host: https://sewaxai.health
+Sitemap: https://sewaxai.health/sitemap.xml
