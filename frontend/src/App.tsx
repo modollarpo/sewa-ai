@@ -588,6 +588,34 @@ function PageLoader() {
 // ── Root App ────────────────────────────────────────────────────
 import { useTenant } from './hooks/useTenant';
 
+
+// ── Raw Static File Viewer (Bypasses SPA redirect for sitemap & robots) ─
+function RawFileViewer({ file }: { file: string }) {
+  const [content, setContent] = useState('');
+  useEffect(() => {
+    fetch(file)
+      .then(res => res.text())
+      .then(text => setContent(text))
+      .catch(() => setContent(`Unable to load ${file}`));
+  }, [file]);
+
+  return (
+    <pre style={{
+      margin: 0,
+      padding: '24px',
+      background: '#050F0C',
+      color: '#D0ECE6',
+      fontFamily: "'IBM Plex Mono', monospace",
+      fontSize: '13px',
+      lineHeight: '1.5',
+      whiteSpace: 'pre-wrap',
+      minHeight: '100vh',
+    }}>
+      {content || `Loading ${file}...`}
+    </pre>
+  );
+}
+
 function AppShell() {
   const { isAuthenticated, token, user } = useAuthStore();
   const { fetchWorklist } = useScanStore();
@@ -676,6 +704,10 @@ function AppShell() {
 
         {/* Deep-linkable patient profile */}
         <Route path="/patient/:id" element={<RoleGuard roles={['radiologist','doctor','admin','superadmin']}><PatientProfileWrapper /></RoleGuard>} />
+
+        {/* Direct raw static metadata routes */}
+        <Route path="/sitemap.xml" element={<RawFileViewer file="/sitemap.xml" />} />
+        <Route path="/robots.txt" element={<RawFileViewer file="/robots.txt" />} />
 
         {/* Catch-all */}
         <Route path="*" element={<Navigate to="/" replace />} />

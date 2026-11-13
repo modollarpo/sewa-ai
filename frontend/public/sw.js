@@ -11,8 +11,23 @@ import { ExpirationPlugin } from 'workbox-expiration';
 // ── Precache (injected at build time) ─────────────────────
 precacheAndRoute(self.__WB_MANIFEST);
 
-// Navigate fallback → cached index.html for SPA routes
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
+// ── Static metadata: bypass Service Worker completely ─────
+registerRoute(
+  ({ url }) => url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt',
+  new NetworkOnly()
+);
+
+// Navigate fallback → cached index.html for SPA routes (denylist metadata, static files, and APIs)
+registerRoute(
+  new NavigationRoute(createHandlerBoundToURL('index.html'), {
+    denylist: [
+      /^\/sitemap\.xml$/,
+      /^\/robots\.txt$/,
+      /\.(?:xml|txt|pdf|dcm|json)$/,
+      /^\/api\//,
+    ],
+  })
+);
 
 // ── Runtime caching ───────────────────────────────────────
 registerRoute(
