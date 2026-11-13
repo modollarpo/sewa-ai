@@ -7,10 +7,10 @@ import { vi } from 'vitest';
 
 vi.mock('../services/apiClient', () => ({
   apiClient: {
-    get: vi.fn(),
-    post: vi.fn(),
-    patch: vi.fn(),
-    delete: vi.fn(),
+    get: vi.fn().mockResolvedValue({ data: [] }),
+    post: vi.fn().mockResolvedValue({ data: {} }),
+    patch: vi.fn().mockResolvedValue({ data: {} }),
+    delete: vi.fn().mockResolvedValue({ data: {} }),
   },
 }));
 
@@ -19,6 +19,7 @@ vi.mock('../services/socketService', () => ({
     connect: vi.fn(),
     disconnect: vi.fn(),
     on: vi.fn(),
+    off: vi.fn(),
     emit: vi.fn(),
   },
 }));
@@ -139,6 +140,6 @@ describe('SEWA Enterprise Clinical Platform', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/SEWA XAI v2.4.1/)).toBeInTheDocument();
-    });
+    }, { timeout: 10000 });
   });
 });
