@@ -63,6 +63,17 @@ data:
   UNCERTAINTY_ESCALATION_THRESHOLD:      "0.25"
   CONFIDENCE_FLOOR_CRITICAL:             "0.45"
 
+  # ── Clinical safety: never serve synthetic demo weights in production ──
+  # triage/main.py and uncertainty/main.py refuse to start when this is true and
+  # no real ONNX model is present (or when the safety gates fail to import).
+  #
+  # VERIFIED 2026-12-14 on the live `models` share: triage_v2.4.1.onnx (6.0 MB,
+  # FP32) is present, so triage resolves to onnx-fp32-cpu with demo_mode=false.
+  # NOTE: calibration/ is currently EMPTY on the share, so AdaBN/RMD stay
+  # inactive and /health reports safety_degraded=true until real fitted stats
+  # are exported from the deployed checkpoint.
+  FAIL_CLOSED_ON_MISSING_MODEL: "true"
+
   # ── Appointments / Telehealth ──────────────────────────────────
   VIDEO_PROVIDER:       "daily"
 

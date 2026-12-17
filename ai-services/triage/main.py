@@ -48,6 +48,12 @@ from utils.dicom_loader import load_dicom_from_url   # type: ignore[import-untyp
 from utils.preprocessing import preprocess_scan       # type: ignore[import-untyped]
 from utils.conditions import CONDITION_MAP             # type: ignore[import-untyped]
 
+try:
+    from study_aggregation import aggregate_study_scores
+except Exception:
+    from .study_aggregation import aggregate_study_scores  # type: ignore
+
+
 # Safety gating and explainability
 try:
     from safety_gating import safety_orchestrator
@@ -60,6 +66,14 @@ except Exception as e:
     masked_hirescam = None
     feature_extractor = None
     SAFETY_ENABLED = False
+
+try:
+    from head_mc import head_only_mc
+    _HEAD_MC_IMPORT_ERROR: Exception | None = None
+except Exception as _mc_e:
+    logger.warning("Head-only MC init failed: %s", _mc_e)
+    head_only_mc = None
+    _HEAD_MC_IMPORT_ERROR = _mc_e
 
 # Setup structured JSON logging
 logger = logging.getLogger("sewa-triage")
@@ -112,6 +126,7 @@ INPUT_SHAPE   = (1, 3, 224, 224)
 # reported onnx-int8-cpu even when demo weights were serving predictions).
 ACTIVE_BACKEND = "unknown"
 DEMO_MODE      = True
+FAIL_CLOSED_ON_MISSING_MODEL = os.getenv("FAIL_CLOSED_ON_MISSING_MODEL", "false").lower() == "true"
 
 ALLOWED_ORIGINS = os.getenv(
     "ALLOWED_ORIGINS",
@@ -134,14 +149,32 @@ async def lifespan(app: FastAPI):
     MODEL_LOADED.set(1)
     ACTIVE_BACKEND = _backend_for(model_path)
     DEMO_MODE = ACTIVE_BACKEND == "demo"
+    if FAIL_CLOSED_ON_MISSING_MODEL and DEMO_MODE:
+        raise RuntimeError(
+            "FAIL_CLOSED_ON_MISSING_MODEL=true and no real ONNX model was found; refusing to start in demo mode."
+        )
+    if FAIL_CLOSED_ON_MISSING_MODEL and not SAFETY_ENABLED:
+        raise RuntimeError(
+            "FAIL_CLOSED_ON_MISSING_MODEL=true but the safety-gating modules failed to import; "
+            "refusing to start without AdaBN/RMD/conformal gates."
+        )
 
-    # Initialize feature extractor
+    # Initialize feature extractor (real embedding only; never random)
     if SAFETY_ENABLED and feature_extractor:
         try:
-            feature_extractor.load(str(model_path))
-            logger.info("[Triage] Feature extractor loaded")
+            fe_ok = feature_extractor.load(str(model_path))
+            logger.info(f"[Triage] Feature extractor loaded={fe_ok} status={feature_extractor.status} dim={feature_extractor.feature_dim}")
+            if FAIL_CLOSED_ON_MISSING_MODEL and not fe_ok:
+                raise RuntimeError(f"FAIL_CLOSED_ON_MISSING_MODEL=true but feature extractor is unavailable: {feature_extractor.status}")
+            # Prototype-only head-only MC (non-routing). Requires real PT checkpoint; never fabricated.
+            if fe_ok and head_only_mc and getattr(head_only_mc, 'enabled', False):
+                n_classes = len(CONDITION_MAP.get('CT_Head', CONDITION_MAP['default']))
+                mc_ok = head_only_mc.load(num_classes=n_classes, embedding_dim=feature_extractor.feature_dim or 1280)
+                logger.info(f"[Triage] Head-only MC loaded={mc_ok} status={getattr(head_only_mc,'status',None)}")
         except Exception as e:
-            logger.warning(f"Feature extractor init failed: {e}")
+            logger.warning(f"Feature extractor/head-MC init failed: {e}")
+            if FAIL_CLOSED_ON_MISSING_MODEL:
+                raise
 
     # Initialize safety gates (AdaBN, RMD, Conformal)
     if SAFETY_ENABLED and safety_orchestrator:
@@ -333,6 +366,69 @@ class TriagePredictResponse(BaseModel):
     safety_gates: Optional[Dict[str, Any]] = None
     routing_decision: Optional[Dict[str, Any]] = None
 
+class StudySliceInput(BaseModel):
+    slice_id: Optional[str] = Field(None, max_length=64)
+    storage_url: Optional[str] = Field(None, pattern=r"^https?://.*")
+    image_data: Optional[str] = None
+
+class StudyTriagePrototypeRequest(BaseModel):
+    scan_id: str = Field(..., pattern=r"^[A-Z0-9\-_]{4,64}$")
+    modality: Modality
+    body_part: str = Field(..., min_length=2, max_length=50)
+    model_version: str = MODEL_VERSION
+    site_id: Optional[str] = Field(None, max_length=64)
+    scanner_profile: Optional[str] = Field(None, max_length=64)
+    mc_passes: int = Field(10, ge=1, le=64)
+    slices: List[StudySliceInput] = Field(..., min_length=1, max_length=256)
+
+class StudyTriagePrototypeResponse(BaseModel):
+    scan_id: str
+    n_slices: int
+    per_slice: List[Dict[str, Any]]
+    study_aggregation: Dict[str, Any]
+    inference_ms: int
+    model_version: str
+    backend: str
+    demo_mode: bool
+    prototype: bool = True
+    not_for_clinical_use: bool = True
+    thresholds_locked: bool = False
+    routing_decision: Optional[Dict[str, Any]] = None
+    head_only_mc: Optional[Dict[str, Any]] = None
+    adabn_profile: Optional[Dict[str, Any]] = None
+    safety_gates: Optional[Dict[str, Any]] = None
+    disclaimer: str
+
+class StudyV3LockedRequest(BaseModel):
+    scan_id: str = Field(..., pattern=r"^[A-Z0-9\-_]{4,64}$")
+    modality: Modality
+    body_part: str = Field(..., min_length=2, max_length=50)
+    model_version: str = MODEL_VERSION
+    site_id: Optional[str] = Field(None, max_length=64)
+    scanner_profile: Optional[str] = Field(None, max_length=64)
+    mc_passes: int = Field(10, ge=1, le=64)
+    slices: List[StudySliceInput] = Field(..., min_length=1, max_length=256)
+
+class StudyV3LockedResponse(BaseModel):
+    scan_id: str
+    n_slices: int
+    per_slice: List[Dict[str, Any]]
+    study_aggregation: Dict[str, Any]
+    inference_ms: int
+    model_version: str
+    backend: str
+    demo_mode: bool
+    prototype: bool = False
+    not_for_clinical_use: bool = True
+    thresholds_locked: bool = True
+    lock_manifest: Dict[str, Any]
+    routing_decision: Optional[Dict[str, Any]] = None
+    head_only_mc: Optional[Dict[str, Any]] = None
+    adabn_profile: Optional[Dict[str, Any]] = None
+    safety_gates: Optional[Dict[str, Any]] = None
+    disclaimer: str
+
+
 # ── Inference pipeline ─────────────────────────────────────────
 @app.post("/triage/predict", response_model=TriagePredictResponse)
 async def predict(req: TriagePredictRequest) -> TriagePredictResponse:
@@ -375,23 +471,49 @@ async def predict(req: TriagePredictRequest) -> TriagePredictResponse:
         # Apply safety gates (AdaBN, RMD, Conformal)
         safety_info = None
         features = None
+        feature_status = "disabled"
         if SAFETY_ENABLED and safety_orchestrator:
             try:
-                # Extract real features
+                # Extract real penultimate embedding (never random). If unavailable,
+                # safety gates remain degraded and routing fails closed to review.
                 if feature_extractor:
-                    features = feature_extractor.extract(input_arr)
+                    features, feature_status = feature_extractor.extract_with_status(input_arr)
                 else:
-                    features = np.random.randn(1, 512).astype(np.float32)
-                safety_info = safety_orchestrator.process(features, confidence)
+                    feature_status = "extractor_missing"
+
+                if features is not None:
+                    # Streaming EMA-AdaBN: update target-domain stats from real embeddings.
+                    safety_orchestrator.adabn.warmup(features_batch=features)
+                    safety_info = safety_orchestrator.process(features, confidence)
+                else:
+                    # No real embedding => do not fabricate RMD/AdaBN inputs.
+                    safety_info = {
+                        "features_adapted": False,
+                        "adabn_applied": bool(safety_orchestrator.adabn.stats_updated),
+                        "rmd": {"is_ood": None, "score": None, "threshold": safety_orchestrator.rmd.threshold, "active": safety_orchestrator.rmd.fitted},
+                        "conformal": safety_orchestrator.conformal.get_routing_decision(confidence),
+                        "safety_gates": ["adabn", "rmd", "conformal"],
+                        "feature_status": feature_status,
+                        "degraded": True,
+                    }
+                    # Fail closed when we cannot compute embedding-dependent gates.
+                    safety_info["conformal"]["route_to_review"] = True
+                    safety_info["conformal"]["auto_clear"] = False
+                    safety_info["conformal"]["escalation_reason"] = list(safety_info["conformal"].get("escalation_reason", [])) + [f"feature_extractor_unavailable:{feature_status}"]
+                    logger.warning(f"[Triage] Safety degraded for {req.scan_id}: feature extractor unavailable ({feature_status})")
+
                 # Apply routing decision
                 routing = safety_info.get("conformal", {})
                 if routing.get("route_to_review") and not routing.get("auto_clear"):
-                    # Escalate urgency if safety gates flag for review
-                    if urgency == "NORMAL" and confidence < 0.1:  # Low confidence case
+                    # Escalate urgency conservatively when safety gates flag for review.
+                    if urgency == "NORMAL":
                         urgency = "URGENT"
                     logger.info(f"[Triage] Safety gate escalation for {req.scan_id}: {routing.get('escalation_reason')}")
             except Exception as e:
                 logger.warning(f"Safety gate processing failed: {e}")
+                safety_info = {"degraded": True, "error": str(e), "conformal": {"route_to_review": True, "auto_clear": False, "escalation_reason": ["safety_processing_error"]}}
+                if urgency == "NORMAL":
+                    urgency = "URGENT" 
         
         # Apply drift monitoring adjustments
         if DRIFT_ENABLED and drift_monitor:
@@ -461,36 +583,40 @@ async def predict(req: TriagePredictRequest) -> TriagePredictResponse:
 
 
 async def _load_image(req: TriagePredictRequest) -> np.ndarray:
-    if req.storage_url:
-        parsed = urlparse(req.storage_url)
+    return await _load_image_source(req.storage_url, req.image_data, req.scan_id)
+
+
+async def _load_image_source(storage_url: Optional[str], image_data: Optional[str], scan_id: str) -> np.ndarray:
+    if storage_url:
+        parsed = urlparse(storage_url)
         if parsed.scheme != "https":
             raise HTTPException(status_code=400, detail="Invalid storage_url: Only HTTPS is allowed")
-        
+
         # SSRF protection: block internal ranges and local hostnames
         blacklist = ("localhost", "127.0.0.1", "169.254.169.254", "::1", "metadata.google.internal")
         if parsed.hostname in blacklist or (parsed.hostname and parsed.hostname.startswith("10.")) or (parsed.hostname and parsed.hostname.startswith("192.168.")):
-            logger.warning(f"[Triage] SSRF attempt blocked for scan_id {req.scan_id}: {parsed.hostname}")
+            logger.warning(f"[Triage] SSRF attempt blocked for scan_id {scan_id}: {parsed.hostname}")
             raise HTTPException(status_code=400, detail="Invalid storage_url: SSRF protection active")
-            
-        return await load_dicom_from_url(req.storage_url)
-        
-    if req.image_data:
+
+        return await load_dicom_from_url(storage_url)
+
+    if image_data:
         def decode() -> Optional[np.ndarray]:
-            raw = base64.b64decode(req.image_data)
+            raw = base64.b64decode(image_data)
             arr = np.frombuffer(raw, dtype=np.uint8)
             return cv2.imdecode(arr, cv2.IMREAD_GRAYSCALE)
-            
+
         try:
             decoded = await asyncio.to_thread(decode)
             if decoded is not None:
                 return decoded
         except Exception as e:
-            logger.error(f"[Triage] Image decode failed for scan_id {req.scan_id} (Modality: {req.modality}): {e}")
+            logger.error(f"[Triage] Image decode failed for scan_id {scan_id}: {e}")
             raise HTTPException(status_code=400, detail="Invalid base64 image data")
-            
-        logger.error(f"[Triage] cv2 failed to decode image for scan_id {req.scan_id}")
+
+        logger.error(f"[Triage] cv2 failed to decode image for scan_id {scan_id}")
         raise HTTPException(status_code=400, detail="cv2 failed to decode image data")
-        
+
     raise HTTPException(status_code=400, detail="Must provide either storage_url or image_data")
 
 
@@ -586,6 +712,318 @@ def _estimate_midline(image: np.ndarray, finding: str) -> str:
 
 
 # ── Health + metrics ───────────────────────────────────────────
+# -- Study-level 2.5D prototype (internal, non-validated) ---------------------
+async def _run_study_prototype(req: StudyTriagePrototypeRequest) -> Dict[str, Any]:
+    start_t = time.perf_counter()
+    per_slice: List[Dict[str, Any]] = []
+    slice_scores: List[float] = []
+    embeddings: List[np.ndarray] = []
+
+    # Per-site/scanner AdaBN profile selection (prototype, non-routing). Never contaminates other profiles.
+    adabn_profile = None
+    if SAFETY_ENABLED and safety_orchestrator and req.site_id:
+        safety_orchestrator.adabn.set_profile(req.site_id, req.scanner_profile)
+        adabn_profile = safety_orchestrator.adabn.info()
+
+    for idx, sl in enumerate(req.slices):
+        image_array = await _load_image_source(sl.storage_url, sl.image_data, req.scan_id)
+        input_arr = preprocess_scan(image_array, req.modality, req.body_part)
+        input_arr = input_arr[np.newaxis, ...]
+
+        if _batch_queue is not None:
+            QUEUE_SIZE.set(_batch_queue._queue.qsize())
+            logits = await _batch_queue.infer(input_arr[0])
+        else:
+            session = registry._sessions.get(MODEL_ID) or registry.load(MODEL_ID, str(_resolve_model()))
+            input_name = session.get_inputs()[0].name
+            outputs = await run_async(MODEL_ID, {input_name: input_arr})
+            logits = outputs[0][0]
+
+        probs = _softmax(logits)
+        conditions = CONDITION_MAP.get(f"{req.modality}_{req.body_part}", CONDITION_MAP["default"])
+        k = min(len(conditions), len(probs))
+        results = sorted(
+            [{"condition": c, "probability": round(float(p), 4)} for c, p in zip(conditions[:k], probs[:k])],
+            key=lambda x: x["probability"],
+            reverse=True,
+        )
+        primary = results[0]
+        score = float(primary["probability"]) if primary.get("condition") != "Normal" else float(max((r["probability"] for r in results if r["condition"] != "Normal"), default=0.0))
+        slice_scores.append(score)
+
+        emb = None
+        emb_status = "feature_extractor_missing"
+        if feature_extractor:
+            emb, emb_status = feature_extractor.extract_with_status(input_arr)
+            if emb is not None:
+                embeddings.append(np.asarray(emb, dtype=np.float32).reshape(-1))
+
+        per_slice.append({
+            "slice_index": idx,
+            "slice_id": sl.slice_id or f"{req.scan_id}-slice-{idx:03d}",
+            "primary_finding": primary["condition"],
+            "positive_score_proxy": round(score, 6),
+            "confidence": round(float(primary["probability"]), 4),
+            "embedding_status": emb_status,
+        })
+
+    agg = aggregate_study_scores(slice_scores)
+
+    # Study-level embedding: mean of valid slice embeddings (prototype only).
+    study_embedding = None
+    embedding_status = "no_valid_embeddings"
+    if embeddings:
+        study_embedding = np.mean(np.stack(embeddings, axis=0), axis=0, keepdims=True).astype(np.float32)
+        embedding_status = "ok"
+
+    # Head-only MC on study embedding (prototype-only, never routing).
+    head_mc = None
+    if head_only_mc is not None:
+        if study_embedding is None:
+            head_mc = {"status": "no_embedding", "measured": False, "passes": int(req.mc_passes), "prototype_only": True, "not_for_routing": True}
+        else:
+            head_mc = head_only_mc.predict(study_embedding, passes=int(req.mc_passes))
+            head_mc["prototype_only"] = True
+            head_mc["not_for_routing"] = True
+
+    # Warm per-profile AdaBN state from valid study embeddings (non-transductive batch state update only).
+    adabn_state = None
+    adapted_embedding = study_embedding
+    if SAFETY_ENABLED and safety_orchestrator and study_embedding is not None:
+        try:
+            safety_orchestrator.adabn.warmup(features_batch=study_embedding)
+            adabn_state = safety_orchestrator.adabn.info()
+            # Adapt only when source stats are loaded; if target stats are inactive, adapt() returns input.
+            if safety_orchestrator.adabn.source_mean is not None:
+                adapted_embedding = safety_orchestrator.adabn.adapt(study_embedding)
+        except Exception as e:
+            adabn_state = {"status": "warmup_failed", "error": str(e)}
+            adapted_embedding = study_embedding
+
+    # RMD score (measured only when fitted reference + valid matching embedding).
+    rmd = {"status": "unavailable", "measured": False}
+    if SAFETY_ENABLED and safety_orchestrator:
+        if study_embedding is None:
+            rmd = {"status": "no_embedding", "measured": False, "active": bool(safety_orchestrator.rmd.fitted)}
+        elif not safety_orchestrator.rmd.fitted:
+            rmd = {"status": "not_fitted", "measured": False, "active": False}
+        else:
+            try:
+                # Fail closed on dim mismatch.
+                emb_for_rmd = adapted_embedding if adapted_embedding is not None else study_embedding
+                if safety_orchestrator.rmd.mean_bg is not None and emb_for_rmd.shape[1] != int(safety_orchestrator.rmd.mean_bg.shape[0]):
+                    rmd = {
+                        "status": "feature_dim_mismatch",
+                        "measured": False,
+                        "active": False,
+                        "expected_dim": int(safety_orchestrator.rmd.mean_bg.shape[0]),
+                        "got_dim": int(emb_for_rmd.shape[1]),
+                    }
+                else:
+                    _, rel = safety_orchestrator.rmd.score(emb_for_rmd)
+                    rmd_score = float(np.max(rel))
+                    rmd = {
+                        "status": "ok",
+                        "measured": True,
+                        "active": True,
+                        "rmd_score": round(rmd_score, 6),
+                        "threshold_runtime_default": float(safety_orchestrator.rmd.threshold),
+                        "adabn_adapted_input": bool(safety_orchestrator.adabn.stats_updated),
+                        "not_for_routing": True,
+                    }
+            except Exception as e:
+                rmd = {"status": "error", "measured": False, "active": False, "error": str(e)}
+
+    safety_gates = None
+    if SAFETY_ENABLED and safety_orchestrator:
+        safety_gates = {
+            "adabn": (adabn_state or (adabn_profile or safety_orchestrator.adabn.info())),
+            "rmd_active": bool(safety_orchestrator.rmd.fitted),
+            "rmd": rmd,
+            "conformal_calibrated": bool(safety_orchestrator.conformal.calibrated),
+            "lock": safety_orchestrator.load_lock_manifest(),
+            "embedding_status": embedding_status,
+            "prototype_only": True,
+            "not_for_routing": True,
+        }
+
+    inference_ms = int((time.perf_counter() - start_t) * 1000)
+    return {
+        "scan_id": req.scan_id,
+        "n_slices": len(per_slice),
+        "per_slice": per_slice,
+        "study_aggregation": agg,
+        "inference_ms": inference_ms,
+        "model_version": req.model_version,
+        "backend": ACTIVE_BACKEND,
+        "demo_mode": DEMO_MODE,
+        "prototype": True,
+        "not_for_clinical_use": True,
+        "thresholds_locked": False,
+        "routing_decision": None,
+        "head_only_mc": head_mc,
+        "adabn_profile": adabn_state or adabn_profile,
+        "safety_gates": safety_gates,
+        "disclaimer": (
+            "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE. "
+            "Prototype 2.5D study aggregation only; no v3 threshold is locked and "
+            "this endpoint must not be used for clinical routing or auto-clearance."
+        ),
+    }
+
+
+@app.post("/triage/study-prototype", response_model=StudyTriagePrototypeResponse)
+async def study_triage_prototype(req: StudyTriagePrototypeRequest) -> StudyTriagePrototypeResponse:
+    """Internal 2.5D study-aggregation prototype.
+
+    FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.
+    NOT VALIDATED FOR CLINICAL USE. NOT FOR ROUTING.
+    v3 thresholds (lambda_v3/T_v3/tau_ood_v3/tau_epi_v3) are intentionally not applied.
+    """
+    try:
+        result = await _run_study_prototype(req)
+        return StudyTriagePrototypeResponse(**result)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"[Triage] Study prototype failed for {req.scan_id}: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+
+
+@app.post("/triage/study-v3-locked", response_model=StudyV3LockedResponse)
+async def study_triage_v3_locked(req: StudyV3LockedRequest) -> StudyV3LockedResponse:
+    """Locked v3 study endpoint. Refuses to emit routing unless a valid lock manifest exists.
+
+    FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.
+    NOT VALIDATED FOR CLINICAL USE.
+    Fail-closed: missing/TBD/invalid lock manifest or unavailable measured gates => no auto-clear.
+    """
+    if not (SAFETY_ENABLED and safety_orchestrator):
+        raise HTTPException(status_code=503, detail="Safety gates unavailable; locked v3 endpoint cannot operate.")
+
+    lock = safety_orchestrator.load_lock_manifest()
+    if not lock.get("locked"):
+        return StudyV3LockedResponse(
+            scan_id=req.scan_id,
+            n_slices=0,
+            per_slice=[],
+            study_aggregation={"n_slices": 0, "methods": {}, "note": "Blocked: v3 lock manifest missing/invalid/TBD."},
+            inference_ms=0,
+            model_version=req.model_version,
+            backend=ACTIVE_BACKEND,
+            demo_mode=DEMO_MODE,
+            prototype=False,
+            not_for_clinical_use=True,
+            thresholds_locked=False,
+            lock_manifest=lock,
+            routing_decision={
+                "status": "blocked",
+                "route_to_review": True,
+                "auto_clear": False,
+                "reason": lock.get("reason", "no_lock_manifest"),
+                "not_for_clinical_use": True,
+            },
+            head_only_mc=None,
+            adabn_profile=safety_orchestrator.adabn.info() if safety_orchestrator else None,
+            safety_gates={"lock": lock, "prototype_only": False, "not_for_routing_until_locked": True},
+            disclaimer=(
+                "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE. "
+                "Locked v3 endpoint blocked because gate_v3_lock.json is missing, pending, or invalid. "
+                "No v3 threshold is active and no routing decision is emitted."
+            ),
+        )
+
+    # Manifest exists and is structurally locked. Still fail-closed.
+    base = await _run_study_prototype(StudyTriagePrototypeRequest(**req.model_dump()))
+    thresholds = (lock.get("thresholds") or {})
+    lambda_v3 = float(thresholds["lambda_v3"])
+    tau_ood_v3 = float(thresholds["tau_ood_v3"])
+    tau_epi_v3 = float(thresholds["tau_epi_v3"])
+
+    max_slice = float(((base.get("study_aggregation") or {}).get("methods") or {}).get("max_slice", {}).get("score", 1.0))
+    score = max_slice
+
+    safety = base.get("safety_gates") or {}
+    rmd = (safety.get("rmd") or {})
+    rmd_score = rmd.get("rmd_score") if rmd.get("measured") else None
+    rmd_measured = bool(rmd.get("measured")) and rmd_score is not None
+    rmd_active = bool(safety.get("rmd_active")) and rmd_measured
+
+    head_mc = base.get("head_only_mc") or {}
+    epi = head_mc.get("epistemic_variance_proxy")
+    epi_measured = bool(head_mc.get("measured")) and epi is not None
+
+    reasons = []
+    degraded = False
+    if (safety.get("embedding_status") != "ok"):
+        reasons.append("missing_study_embedding"); degraded = True
+    if not rmd_active:
+        reasons.append(f"rmd_not_measured:{rmd.get('status')}"); degraded = True
+    if not bool(safety.get("conformal_calibrated")):
+        reasons.append("conformal_not_calibrated_runtime"); degraded = True
+    adabn = (safety.get("adabn") or {})
+    if not bool(adabn.get("stats_updated")):
+        reasons.append("adabn_not_active"); degraded = True
+    if not epi_measured:
+        reasons.append(f"head_only_mc_not_measured:{head_mc.get('status')}"); degraded = True
+
+    if score >= lambda_v3:
+        reasons.append("above_lambda_v3")
+    if epi_measured and float(epi) > tau_epi_v3:
+        reasons.append("above_tau_epi_v3")
+    if rmd_active and rmd_score is not None and float(rmd_score) > tau_ood_v3:
+        reasons.append("above_tau_ood_v3")
+
+    # Fail-closed: only non-escalated when all gates measured+active and all below/equal thresholds.
+    can_auto_clear = (
+        (not degraded)
+        and score < lambda_v3
+        and (epi_measured and float(epi) <= tau_epi_v3)
+        and (rmd_active and rmd_score is not None and float(rmd_score) <= tau_ood_v3)
+    )
+    route_to_review = not can_auto_clear
+    if not can_auto_clear and not reasons:
+        reasons.append("fail_closed_default")
+
+    return StudyV3LockedResponse(
+        scan_id=req.scan_id,
+        n_slices=base["n_slices"],
+        per_slice=base["per_slice"],
+        study_aggregation=base["study_aggregation"],
+        inference_ms=base["inference_ms"],
+        model_version=req.model_version,
+        backend=ACTIVE_BACKEND,
+        demo_mode=DEMO_MODE,
+        prototype=False,
+        not_for_clinical_use=True,
+        thresholds_locked=True,
+        lock_manifest=lock,
+        routing_decision={
+            "status": "review_required" if route_to_review else "standard_pathway_candidate",
+            "route_to_review": route_to_review,
+            "auto_clear": False,  # never autonomous clearance; workflow still requires consultant sign-off
+            "reasons": reasons,
+            "score_max_slice": score,
+            "lambda_v3": lambda_v3,
+            "tau_ood_v3": tau_ood_v3,
+            "tau_epi_v3": tau_epi_v3,
+            "rmd_score": rmd_score,
+            "epistemic_variance_proxy": epi,
+            "not_for_clinical_use": True,
+            "requires_consultant_signoff": True,
+        },
+        head_only_mc=base.get("head_only_mc"),
+        adabn_profile=base.get("adabn_profile"),
+        safety_gates=base.get("safety_gates"),
+        disclaimer=(
+            "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE. "
+            "Locked v3 endpoint is fail-closed and not validated for clinical use; "
+            "no autonomous clearance. Any non-escalated output still requires consultant radiologist sign-off."
+        ),
+    )
+
 @app.get("/health")
 async def health() -> JSONResponse:
     model_loaded = MODEL_ID in registry.loaded_models
@@ -612,12 +1050,45 @@ async def health() -> JSONResponse:
             "model_loaded": model_loaded,
             "models_loaded": registry.loaded_models,
             "latency_stats": registry.get_latency_stats(MODEL_ID) if model_loaded else {},
+            # Truthful gate state: *_enabled is configuration, *_active is the
+            # measured runtime state. RMD and conformal become active once the
+            # exported calibration artefacts (calibration/site_calibration.json,
+            # calibration/ood_reference.npz) are present — the orchestrator
+            # restores the fitted statistics at startup. AdaBN additionally needs
+            # target-domain feature batches, so it stays inactive until a target
+            # stream is warmed; `adabn_source_loaded` shows whether the source
+            # moments needed for that alignment were restored.
             "safety_gates": {
-                "adabn": os.getenv("ENABLE_ADABN", "true"),
-                "rmd": os.getenv("ENABLE_RMD", "true"),
-                "conformal": os.getenv("ENABLE_CONFORMAL", "true"),
+                "adabn_enabled": os.getenv("ENABLE_ADABN", "true"),
+                "adabn_source_loaded": bool(safety_orchestrator and safety_orchestrator.adabn.source_mean is not None),
+                "adabn_active": bool(safety_orchestrator and safety_orchestrator.adabn.stats_updated),
+                "adabn_profile": (safety_orchestrator.adabn.info() if safety_orchestrator else None),
+                "rmd_enabled": os.getenv("ENABLE_RMD", "true"),
+                "rmd_active": bool(safety_orchestrator and safety_orchestrator.rmd.fitted),
+                "conformal_enabled": os.getenv("ENABLE_CONFORMAL", "true"),
+                "conformal_calibrated": bool(safety_orchestrator and safety_orchestrator.conformal.calibrated),
                 "masked_hirescam": os.getenv("ENABLE_MASKED_HIRESCAM", "true"),
-                "conformal_threshold": float(os.getenv("CONFORMAL_THRESHOLD", "0.0298"))
+                "conformal_threshold": (
+                    float(safety_orchestrator.conformal.threshold)
+                    if safety_orchestrator
+                    else float(os.getenv("CONFORMAL_THRESHOLD", "0.0298"))
+                ),
+                "feature_extractor": feature_extractor.info() if feature_extractor else {"status": "missing"},
+                "head_only_mc": (head_only_mc.info() if head_only_mc else {"status": "missing"}),
+                "v3_lock": (safety_orchestrator.load_lock_manifest() if safety_orchestrator else {"status": "missing"}),
+            },
+            "safety_degraded": bool(
+                not SAFETY_ENABLED
+                or not safety_orchestrator
+                or not safety_orchestrator.adabn.stats_updated
+                or not safety_orchestrator.rmd.fitted
+                or not (feature_extractor and feature_extractor.status == "ready")
+            ),
+            "deployment_readiness": {
+                "shadow_mode_runtime_ready": bool(model_loaded and SAFETY_ENABLED and safety_orchestrator and safety_orchestrator.rmd.fitted and safety_orchestrator.conformal.calibrated and safety_orchestrator.adabn.stats_updated and feature_extractor and feature_extractor.status == "ready"),
+                "v3_locked_routing_ready": bool(model_loaded and SAFETY_ENABLED and safety_orchestrator and (safety_orchestrator.load_lock_manifest() or {}).get("locked") and safety_orchestrator.rmd.fitted and safety_orchestrator.conformal.calibrated and safety_orchestrator.adabn.stats_updated and feature_extractor and feature_extractor.status == "ready"),
+                "v3_lock_status": ((safety_orchestrator.load_lock_manifest() or {}).get("status") if safety_orchestrator else "missing"),
+                "not_for_clinical_use": True,
             },
             "model_registry": {
                 "active_version": os.getenv("MODEL_VERSION", "v2.4.1"),
