@@ -116,6 +116,7 @@ MODEL_CACHE   = Path(os.getenv("MODEL_CACHE", "/models"))
 MODEL_VERSION = os.getenv("MODEL_VERSION", "v2.4.1")
 # INT8 model preferred; fallback to FP32 ONNX; fallback to PT for export
 INT8_MODEL    = MODEL_CACHE / f"triage_{MODEL_VERSION}_int8.onnx"
+EMB_MODEL     = MODEL_CACHE / f"triage_{MODEL_VERSION}_emb.onnx"
 FP32_MODEL    = MODEL_CACHE / f"triage_{MODEL_VERSION}.onnx"
 PT_MODEL      = MODEL_CACHE / f"triage_{MODEL_VERSION}.pt"
 DEMO_MODEL    = MODEL_CACHE / "triage_demo.onnx"
@@ -204,7 +205,7 @@ def _backend_for(model_path: Path) -> str:
     """Truthful backend label for the model file that was actually loaded."""
     if model_path == INT8_MODEL:
         return "onnx-int8-cpu"
-    if model_path == FP32_MODEL:
+    if model_path in (FP32_MODEL, EMB_MODEL):
         return "onnx-fp32-cpu"
     if model_path == DEMO_MODEL or model_path.name == "triage_demo.onnx":
         return "demo"
@@ -226,6 +227,10 @@ def _resolve_model() -> Path:
     if INT8_MODEL.exists():
         logger.info(f"[Triage] Using INT8 ONNX model: {INT8_MODEL}")
         return INT8_MODEL
+
+    if EMB_MODEL.exists():
+        logger.info(f"[Triage] Using embedding-bearing FP32 ONNX model: {EMB_MODEL}")
+        return EMB_MODEL
 
     if FP32_MODEL.exists():
         logger.info(f"[Triage] Using FP32 ONNX model (INT8 not found): {FP32_MODEL}")
