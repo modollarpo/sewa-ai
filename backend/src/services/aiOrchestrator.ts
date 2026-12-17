@@ -1083,17 +1083,31 @@ export async function runAIPipeline(scanId: string, tenantId: string): Promise<v
       },
     });
 
+    const promotedPriority =
+      finalUrgency === 'CRITICAL'
+        ? 'STAT'
+        : finalUrgency === 'URGENT' && scan.priority === 'ROUTINE'
+        ? 'URGENT'
+        : undefined;
+
     await prisma.scan.update({
       where: { id: scanId },
       data: {
         status: 'ai_complete',
         urgency: finalUrgency,
+        ...(promotedPriority ? { priority: promotedPriority } : {}),
         requiresHumanReview: !metacog.passed || uncertainty.highUncertaintyFlag,
         humanReviewReason: uncertainty.highUncertaintyFlag
           ? 'HIGH_UNCERTAINTY'
           : (!metacog.passed ? 'METACOGNITION_FAIL' : null),
       },
     });
+
+    // Invalidate worklist cache so re-prioritized order is visible immediately
+    try {
+      const keys = await redisClient.keys(`worklist:${tenantId}:*`);
+      if (keys.length > 0) await redisClient.del(...keys);
+    } catch { /* non-fatal */ }
 
     await auditLog({
       tenantId,

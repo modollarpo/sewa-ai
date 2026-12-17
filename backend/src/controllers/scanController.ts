@@ -149,10 +149,36 @@ export async function uploadScan(req: Request, res: Response, next: NextFunction
   } catch (err) { next(err); }
 }
 
+const PRIORITY_RANK: Record<string, number> = {
+  CRITICAL: 0,
+  STAT: 0,
+  URGENT: 1,
+  NORMAL: 2,
+  ROUTINE: 2,
+};
+
+export function worklistRank(scan: { priority?: string | null; urgency?: string | null; aiResult?: { urgency?: string | null } | null }): number {
+  const aiUrg = (scan.aiResult?.urgency || scan.urgency || '').toUpperCase();
+  const clinPri = (scan.priority || '').toUpperCase();
+  const rAi = aiUrg in PRIORITY_RANK ? PRIORITY_RANK[aiUrg] : 99;
+  const rCli = clinPri in PRIORITY_RANK ? PRIORITY_RANK[clinPri] : 99;
+  return Math.min(rAi, rCli);
+}
+
+export function sortWorklistScans<T extends { priority?: string | null; urgency?: string | null; receivedAt?: Date | string | null; aiResult?: { urgency?: string | null } | null }>(scans: T[]): T[] {
+  return [...scans].sort((a, b) => {
+    const rankDiff = worklistRank(a) - worklistRank(b);
+    if (rankDiff !== 0) return rankDiff;
+    const tA = a.receivedAt ? new Date(a.receivedAt).getTime() : 0;
+    const tB = b.receivedAt ? new Date(b.receivedAt).getTime() : 0;
+    return tA - tB;
+  });
+}
+
 // GET /api/v1/scans — Worklist
 export async function getWorklist(req: Request, res: Response, next: NextFunction) {
   try {
-    const { tenantId, role } = req.user!;
+    const { tenantId } = req.user!;
     const { status, priority, modality, page = '1', limit = '50', search } = req.query as Record<string, string>;
 
     const cacheKey = `worklist:${tenantId}:${status}:${priority}:${page}:${limit}:${search}`;
@@ -171,13 +197,13 @@ export async function getWorklist(req: Request, res: Response, next: NextFunctio
       ];
     }
 
-    const [scans, total] = await Promise.all([
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.max(1, parseInt(limit, 10) || 50);
+
+    const [allMatching, total] = await Promise.all([
       prisma.scan.findMany({
-        where, take: parseInt(limit), skip: (parseInt(page) - 1) * parseInt(limit),
-        orderBy: [
-          { priority: 'asc' }, // STAT first
-          { receivedAt: 'asc' },
-        ],
+        where,
+        orderBy: [{ receivedAt: 'asc' }],
         include: {
           patient: { include: { user: { select: { firstName: true, lastName: true, email: true } } } },
           aiResult: true,
@@ -188,7 +214,10 @@ export async function getWorklist(req: Request, res: Response, next: NextFunctio
       prisma.scan.count({ where }),
     ]);
 
-    const result = { scans, total, page: parseInt(page), limit: parseInt(limit), pages: Math.ceil(total / parseInt(limit)) };
+    const sorted = sortWorklistScans(allMatching);
+    const scans = sorted.slice((pageNum - 1) * limitNum, pageNum * limitNum);
+
+    const result = { scans, total, page: pageNum, limit: limitNum, pages: Math.ceil(total / limitNum) };
     await redisClient.setex(cacheKey, 30, JSON.stringify(result)); // 30s cache
 
     res.json(result);
