@@ -22,15 +22,23 @@ class TestSafetyGatingE2E:
     """End-to-end tests for the complete safety gating pipeline."""
     
     def test_health_shows_safety_gates(self):
-        """Health endpoint should report all safety gates."""
+        """Health endpoint should report every gate as both config and measured state."""
         response = client.get("/health")
         assert response.status_code == 200
         data = response.json()
         assert "safety_gates" in data
-        assert "adabn" in data["safety_gates"]
-        assert "rmd" in data["safety_gates"]
-        assert "conformal" in data["safety_gates"]
-        assert "masked_hirescam" in data["safety_gates"]
+        for key in (
+            "adabn_enabled",
+            "adabn_active",
+            "rmd_enabled",
+            "rmd_active",
+            "conformal_enabled",
+            "conformal_calibrated",
+            "masked_hirescam",
+            "conformal_threshold",
+        ):
+            assert key in data["safety_gates"], key
+        assert "safety_degraded" in data
         assert data["safety_gates"]["conformal_threshold"] == 0.0298
     
     def test_calibration_status_endpoint(self):
@@ -104,10 +112,11 @@ class TestSafetyGatingE2E:
     def test_safety_gating_flow_integration(self):
         """Test the full flow components are integrated."""
         from safety_gating import safety_orchestrator, AdaptiveBatchNorm, RelativeMahalanobis, ConformalRiskControl
-        
+    
         # Test AdaBN
         adabn = AdaptiveBatchNorm()
-        adabn.warmup(None)
+        dummy_batch = np.random.randn(10, 32).astype(np.float32)
+        adabn.warmup(None, dummy_batch)
         assert adabn.stats_updated == True
         
         # Test RMD
@@ -122,11 +131,11 @@ class TestSafetyGatingE2E:
         
         # Test Conformal
         conformal = ConformalRiskControl()
-        scores = np.random.rand(100)
-        labels_cal = np.random.randint(0, 2, 100)
+        scores = np.linspace(0.0, 1.0, 100)
+        labels_cal = np.ones(100, dtype=int)
         conformal.calibrate(scores, labels_cal)
         assert conformal.calibrated == True
-        auto_clear, reason = conformal.should_auto_clear(0.01)  # Below threshold
+        auto_clear, reason = conformal.should_auto_clear(0.001)  # Very low score
         assert auto_clear == True
         auto_clear2, reason2 = conformal.should_auto_clear(0.5)  # Above threshold
         assert auto_clear2 == False

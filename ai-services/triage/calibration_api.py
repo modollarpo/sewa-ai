@@ -9,7 +9,7 @@ import json
 import logging
 from pathlib import Path
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 import numpy as np
 
 from fastapi import APIRouter, HTTPException, UploadFile, File
@@ -78,7 +78,7 @@ async def calibrate_site(req: CalibrationRequest):
         # Save calibration
         calib_data = {
             "site_id": req.site_id,
-            "calibrated_at": datetime.utcnow().isoformat(),
+            "calibrated_at": datetime.now(timezone.utc).isoformat(),
             "n_cases": len(req.cases),
             "n_positive": n_pos,
             "target_alpha": req.target_alpha,

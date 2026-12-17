@@ -12,3 +12,5 @@ pydicom==2.4.4
 python-jose[cryptography]==3.3.0
 prometheus-client==0.21.0
 python-json-logger==2.0.7
+opencv-python-headless==4.10.0.84
+pyserial==3.5

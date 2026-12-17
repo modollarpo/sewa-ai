@@ -63,23 +63,29 @@ export class FHIRSyncWorker {
         }
       }
 
-      // 2. Sync Reports without fhirDiagnosticReportId
-      // Note: Re-calculating based on available fields since schema is simplified
+      // 2. Sync signed Reports without fhirDiagnosticReportId
       const pendingReports = await prisma.report.findMany({
-        where: { status: 'final' }, 
-        include: { scan: { include: { patient: true } }, tenant: true },
+        where: { status: 'approved', fhirDiagnosticReportId: null },
+        include: { scan: { include: { patient: { include: { user: true } }, aiResult: true } }, tenant: true },
         take: 10
       });
 
       for (const report of pendingReports) {
-        // Only sync if not already synced (we'd need a field or metadata check)
-        // Since schema is simplified, we might rely on Scan.fhirImagingStudyId presence
-        if (report.scan.fhirImagingStudyId) {
-          const fhirId = await createFHIRDiagnosticReport(report, report.scan);
-          if (fhirId) {
-             logger.info(`[FHIR Sync] Report ${report.id} synced as ${fhirId}`);
-             // We'd ideally save this fhirId back to the record if the schema allowed
-          }
+        const fhirId = await createFHIRDiagnosticReport(report, report.scan);
+        if (fhirId) {
+          await prisma.report.update({
+            where: { id: report.id },
+            data: { fhirDiagnosticReportId: fhirId },
+          });
+          logger.info(`[FHIR Sync] Report ${report.id} synced as ${fhirId}`);
+          await auditLog({
+            tenantId: report.tenantId,
+            userId: 'SYSTEM',
+            action: 'FHIR_SYNC_REPORT',
+            entity: 'Report',
+            entityId: report.id,
+            metadata: { fhirId },
+          });
         }
       }
 

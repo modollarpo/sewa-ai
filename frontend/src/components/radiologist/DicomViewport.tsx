@@ -14,6 +14,7 @@ type DicomViewportProps = {
 
 export function DicomViewport({ scanId, storageUrl, modality, showGradcam, findings }: DicomViewportProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const engineRef = useRef<RenderingEngine | null>(null);
   const [tool, setTool] = useState<'wl' | 'pan' | 'zoom' | 'measure'>('wl');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -50,6 +51,7 @@ export function DicomViewport({ scanId, storageUrl, modality, showGradcam, findi
         if (destroyed || !containerRef.current) return;
 
         const engine = new RenderingEngine('sewa-dicom-engine');
+        engineRef.current = engine;
         const viewportInput: any = {
           viewportId: 'sewa-viewport',
           type: Enums.ViewportType.STACK,
@@ -96,8 +98,14 @@ export function DicomViewport({ scanId, storageUrl, modality, showGradcam, findi
 
     return () => {
       destroyed = true;
-      const engine = new RenderingEngine('sewa-dicom-engine');
-      engine.destroy();
+      if (engineRef.current) {
+        try {
+          engineRef.current.destroy();
+        } catch {
+          // ignore destroy errors during unmount
+        }
+        engineRef.current = null;
+      }
     };
   }, [storageUrl, activateTool]);
 

@@ -9,7 +9,7 @@ import json
 import logging
 from pathlib import Path
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 
 logger = logging.getLogger("sewa-triage-registry")
@@ -37,15 +37,21 @@ class ModelRegistry:
             self._save_registry()
     
     def _default_registry(self):
+        # Record only facts. The previous default hard-coded `onnx-int8-cpu` and
+        # `auroc 0.807` before anything was measured, which overstated the
+        # deployed artefact (the service actually serves FP32 triage_v2.4.x.onnx).
+        # Metrics are populated by an explicit register_version() call that
+        # carries provenance.
+        version = os.getenv("MODEL_VERSION", "v2.4.1")
         return {
-            "active_version": "v2.4.1",
+            "active_version": version,
             "versions": {
-                "v2.4.1": {
+                version: {
                     "status": "active",
-                    "backend": "onnx-int8-cpu",
-                    "deployed_at": datetime.utcnow().isoformat(),
+                    "backend": "unknown",
+                    "deployed_at": datetime.now(timezone.utc).isoformat(),
                     "traffic_percentage": 100,
-                    "metrics": {"accuracy": 0.807, "auroc": 0.807}
+                    "metrics": None,
                 }
             },
             "ab_tests": [],
@@ -75,7 +81,7 @@ class ModelRegistry:
             "status": "registered",
             "model_path": model_path,
             "checksum": checksum,
-            "registered_at": datetime.utcnow().isoformat(),
+            "registered_at": datetime.now(timezone.utc).isoformat(),
             "traffic_percentage": 0,
             "metadata": metadata or {}
         }
@@ -100,7 +106,7 @@ class ModelRegistry:
             self.registry["versions"][version]["status"] = "canary"
         
         self.registry["versions"][version]["traffic_percentage"] = traffic_percentage
-        self.registry["versions"][version]["promoted_at"] = datetime.utcnow().isoformat()
+        self.registry["versions"][version]["promoted_at"] = datetime.now(timezone.utc).isoformat()
         self._save_registry()
         logger.info(f"Promoted {version} to {traffic_percentage}% traffic")
         return True
@@ -129,7 +135,7 @@ class ModelRegistry:
         self.registry["active_version"] = to_version
         self.registry["versions"][to_version]["status"] = "active"
         self.registry["versions"][to_version]["traffic_percentage"] = 100
-        self.registry["versions"][to_version]["rolled_back_at"] = datetime.utcnow().isoformat()
+        self.registry["versions"][to_version]["rolled_back_at"] = datetime.now(timezone.utc).isoformat()
         
         self._save_registry()
         logger.info(f"Rolled back from {current} to {to_version}")
@@ -141,11 +147,11 @@ class ModelRegistry:
             raise ValueError("Both versions must be registered")
         
         ab_test = {
-            "id": f"ab_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}",
+            "id": f"ab_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}",
             "champion": champion,
             "challenger": challenger,
             "traffic_split": traffic_split,  # % to challenger
-            "started_at": datetime.utcnow().isoformat(),
+            "started_at": datetime.now(timezone.utc).isoformat(),
             "status": "running",
             "metrics": {"champion": {}, "challenger": {}}
         }

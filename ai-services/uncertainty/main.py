@@ -100,7 +100,24 @@ ALEATORIC_THRESHOLD = float(os.getenv("ALEATORIC_THRESHOLD", "0.40"))
 # covariance of in-distribution embeddings). Disabled until such stats exist.
 OOD_ENABLED   = os.getenv("OOD_ENABLED", "false").lower() == "true"
 OOD_THRESHOLD = float(os.getenv("OOD_THRESHOLD", "25.0"))
-OOD_REFERENCE = Path(os.getenv("OOD_REFERENCE_PATH", str(MODEL_CACHE / "ood_reference.npz")))
+# The calibration export writes to /models/calibration/ood_reference.npz; older
+# deployments used /models/ood_reference.npz. Honour the explicit env override,
+# then check both locations so the fitted reference actually activates.
+OOD_REFERENCE_CANDIDATES = [
+    Path(p) for p in (
+        os.getenv("OOD_REFERENCE_PATH"),
+        str(MODEL_CACHE / "calibration" / "ood_reference.npz"),
+        str(MODEL_CACHE / "ood_reference.npz"),
+    ) if p
+]
+
+
+def resolve_ood_reference() -> Path:
+    """Return the first existing OOD reference path, else the configured default."""
+    for p in OOD_REFERENCE_CANDIDATES:
+        if p.exists():
+            return p
+    return OOD_REFERENCE_CANDIDATES[-1] if OOD_REFERENCE_CANDIDATES else MODEL_CACHE / "ood_reference.npz"
 
 # ── Window-specific coherence (NEW, off by default, NOT validated) ───────────
 # Computes per-channel (brain/subdural/bone) input attribution and measures how
@@ -157,14 +174,15 @@ def _load_ood_reference() -> None:
     global OOD_MEAN, OOD_PREC
     if not OOD_ENABLED:
         return
-    if not OOD_REFERENCE.exists():
+    ref_path = resolve_ood_reference()
+    if not ref_path.exists():
         logger.warning(
-            f"[Uncertainty] OOD_ENABLED but no reference stats at {OOD_REFERENCE} "
+            f"[Uncertainty] OOD_ENABLED but no reference stats at {ref_path} "
             "— OOD scoring stays off until stats are fitted."
         )
         return
     try:
-        data = np.load(str(OOD_REFERENCE))
+        data = np.load(str(ref_path))
         OOD_MEAN = data["mean"].astype(np.float32)
         OOD_PREC = data["precision"].astype(np.float32)
         logger.info(f"[Uncertainty] OOD reference loaded: {OOD_MEAN.shape[0]}-dim")
@@ -203,6 +221,10 @@ async def lifespan(app: FastAPI):
     else:
         ACTIVE_BACKEND = "demo"
     DEMO_MODE = ACTIVE_BACKEND == "demo"
+    if os.getenv("FAIL_CLOSED_ON_MISSING_MODEL", "false").lower() == "true" and DEMO_MODE:
+        raise RuntimeError(
+            "FAIL_CLOSED_ON_MISSING_MODEL=true and no real ONNX model was found; refusing to start in demo mode."
+        )
     ATTRIBUTION_METHOD = (
         "demo-random-attribution" if DEMO_MODE else "onnx-occlusion-finite-difference"
     )
@@ -766,6 +788,7 @@ async def health() -> Dict[str, Any]:
             "epistemic_threshold": EPISTEMIC_THRESHOLD,
             "aleatoric_threshold": ALEATORIC_THRESHOLD,
             "ood_enabled": OOD_ENABLED and OOD_MEAN is not None,
+            "ood_reference_path": str(resolve_ood_reference()) if OOD_ENABLED else None,
             "window_coherence_enabled": WINDOW_COHERENCE_ENABLED,
             "model_loaded": model_loaded,
             "models_loaded": registry.loaded_models,

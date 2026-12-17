@@ -45,23 +45,26 @@ class SEWATriageModel:
     Import torch lazily so this file can be parsed by IDE without torch installed.
 
     Backbone: EfficientNet-B0 (pretrained on ImageNet)
-    Head:     Dropout(0.3) → Linear(1280, 512) → ReLU → Dropout(0.2) → Linear(512, num_classes)
+    Head:     Dropout(0.3) + Linear(1280, 512) + ReLU + Dropout(0.2) + Linear(512, num_classes)
+
+    Export note: forward() returns logits (backward compatible). forward_with_embedding()
+    returns (logits, embedding) where embedding is the 1280-d pooled penultimate vector
+    used by RMD/AdaBN calibration.
     """
 
     def __new__(cls, num_classes: int = 14, backbone: str = "efficientnet_b0", pretrained: bool = True):
-        torch = _get_torch()
+        _torch = _get_torch()
         models, nn = _get_torchvision()
 
-        class _Model(torch.nn.Module):
+        class _Model(_torch.nn.Module):
             def __init__(self):
                 super().__init__()
                 weights = models.EfficientNet_B0_Weights.IMAGENET1K_V1 if pretrained else None
                 self.backbone = models.efficientnet_b0(weights=weights)
-                # classifier[1] is a Linear layer — cast in_features to int explicitly
-                # (type checkers can't infer Sequential index types)
                 last_linear = self.backbone.classifier[-1]  # type: ignore[index]
                 in_features = int(getattr(last_linear, "in_features", 1280))
-                # Replace classifier with clinical head
+                self.embedding_dim = in_features
+                # Preserve original key names (backbone.classifier.*) for checkpoint compatibility.
                 self.backbone.classifier = nn.Sequential(
                     nn.Dropout(p=0.3, inplace=True),
                     nn.Linear(in_features, 512),
@@ -70,6 +73,16 @@ class SEWATriageModel:
                     nn.Linear(512, num_classes),
                 )
                 self.num_classes = num_classes
+
+            def forward_features(self, x):
+                x = self.backbone.features(x)
+                x = self.backbone.avgpool(x)
+                return _torch.flatten(x, 1)
+
+            def forward_with_embedding(self, x):
+                emb = self.forward_features(x)
+                logits = self.backbone.classifier(emb)
+                return logits, emb
 
             def forward(self, x):
                 return self.backbone(x)

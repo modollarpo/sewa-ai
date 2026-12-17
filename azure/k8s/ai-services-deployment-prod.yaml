@@ -41,6 +41,8 @@ spec:
           secretName: azure-model-file-secret
           shareName: models
           readOnly: true
+      - name: calibration-state
+        emptyDir: {}
       nodeSelector:
         nodepool: ai
       tolerations:
@@ -60,6 +62,9 @@ spec:
           mountPath: /tmp
         - name: models
           mountPath: /models
+          readOnly: true
+        - name: calibration-state
+          mountPath: /tmp/sewa-state
         image: "sewaaieuprodacr.azurecr.io/sewa-ai-triage:main-c61bf1a9"
         imagePullPolicy: Always
         ports:
@@ -71,6 +76,11 @@ spec:
           requests:
             memory: "2Gi"
             cpu: "1000m"
+        env:
+        - name: ADABN_STATE_DIR
+          value: /tmp/sewa-state
+        - name: GATE_V3_LOCK_PATH
+          value: /models/calibration/gate_v3_lock.json
         envFrom:
         - configMapRef:
             name: sewa-config
