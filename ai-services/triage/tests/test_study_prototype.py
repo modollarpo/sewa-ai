@@ -12,20 +12,11 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from fastapi.testclient import TestClient
 from PIL import Image
 
 TRIAGE_DIR = Path(__file__).resolve().parents[1]
 if str(TRIAGE_DIR) not in sys.path:
     sys.path.insert(0, str(TRIAGE_DIR))
-
-if "sewa_triage_main" in sys.modules:
-    app = sys.modules["sewa_triage_main"].app
-else:
-    from main import app
-
-
-client = TestClient(app)
 
 
 def _img_b64(value: int) -> str:
@@ -48,7 +39,7 @@ def test_study_aggregation_math() -> None:
     assert out["methods"]["consecutive_3slice_window_25d"]["window_start_index"] == 1
 
 
-def test_study_prototype_endpoint_is_explicitly_non_routing() -> None:
+def test_study_prototype_endpoint_is_explicitly_non_routing(client) -> None:
     resp = client.post(
         "/triage/study-prototype",
         json={
@@ -83,7 +74,7 @@ def test_study_prototype_endpoint_is_explicitly_non_routing() -> None:
         assert data["safety_gates"].get("not_for_routing") is True
 
 
-def test_study_v3_locked_endpoint_blocks_without_manifest(tmp_path, monkeypatch) -> None:
+def test_study_v3_locked_endpoint_blocks_without_manifest(client, tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("GATE_V3_LOCK_PATH", str(tmp_path / "missing_gate_v3_lock.json"))
     # reset orchestrator lock cache for test isolation
     if "sewa_triage_main" in sys.modules:
@@ -111,7 +102,7 @@ def test_study_v3_locked_endpoint_blocks_without_manifest(tmp_path, monkeypatch)
     assert "no_lock_manifest" in data["routing_decision"]["reason"]
     assert "NOT CLINICAL EVIDENCE" in data["disclaimer"]
 
-def test_study_v3_locked_endpoint_fails_closed_when_manifest_locked_but_gates_unmeasured(tmp_path, monkeypatch) -> None:
+def test_study_v3_locked_endpoint_fails_closed_when_manifest_locked_but_gates_unmeasured(client, tmp_path, monkeypatch) -> None:
     # A structurally valid lock manifest must still NOT auto-clear when measured gates are unavailable.
     lock = tmp_path / "gate_v3_lock.json"
     lock.write_text(
