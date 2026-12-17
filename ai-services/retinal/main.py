@@ -132,7 +132,23 @@ async def lifespan(app: FastAPI):
     DEMO_MODE = ACTIVE_BACKEND == "demo"
     logger.info(f"[Retinal] backend={ACTIVE_BACKEND} demo_mode={DEMO_MODE}")
     logger.info(f"[Retinal] Loading ONNX model: {model_path}")
-    registry.load(MODEL_ID, str(model_path))
+    try:
+        registry.load(MODEL_ID, str(model_path))
+    except Exception as exc:
+        fp32_fallback = FP32_MODEL if FP32_MODEL.exists() else (
+            local_models / f"retinal_{MODEL_VERSION}.onnx"
+            if (local_models / f"retinal_{MODEL_VERSION}.onnx").exists()
+            else None
+        )
+        if ACTIVE_BACKEND == "onnx-int8" and fp32_fallback is not None:
+            logger.warning(
+                f"[Retinal] INT8 ONNX failed to load ({exc}); falling back to FP32: {fp32_fallback}"
+            )
+            model_path = fp32_fallback
+            ACTIVE_BACKEND = "onnx-fp32"
+            registry.load(MODEL_ID, str(model_path))
+        else:
+            raise
     registry.warmup(MODEL_ID, INPUT_SHAPE, n=3)
     MODEL_LOADED.set(1)
 
