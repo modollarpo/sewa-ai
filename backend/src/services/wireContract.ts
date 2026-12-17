@@ -146,6 +146,8 @@ export interface RawTriageResult {
   all_findings?: Array<{ condition: string; probability: number }>;
   safety_gates?: Record<string, unknown> | null;
   routing_decision?: Record<string, unknown> | null;
+  in_evaluated_scope?: boolean;
+  scope_status?: string;
 }
 
 export interface TriageResult {

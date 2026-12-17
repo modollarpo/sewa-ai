@@ -75,7 +75,9 @@
           "demo_mode": "boolean",
           "all_findings": "array",
           "safety_gates": "object|null",
-          "routing_decision": "object|null"
+          "routing_decision": "object|null",
+          "in_evaluated_scope": "boolean",
+          "scope_status": "string"
         }
       },
       "orchestratorReads": [
