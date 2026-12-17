@@ -4,6 +4,7 @@ import { prisma } from '../utils/prismaClient';
 import { generateVLMReport } from '../services/aiService';
 import { createFHIRDiagnosticReport, createFHIRObservation } from '../services/fhirService';
 import { sendHL7ORU } from '../services/hl7Service';
+import { sendDicomSRToPacs } from '../services/pacsService';
 import { auditLog } from '../utils/audit';
 import { AppError } from '../utils/AppError';
 import { io } from '../index';
@@ -154,8 +155,11 @@ export async function signReport(req: Request, res: Response, next: NextFunction
     if (fhirId) await prisma.report.update({ where: { id }, data: { fhirDiagnosticReportId: fhirId } });
 
     // HL7v2 ORU dispatch (Feature 9)
-    const hl7Id = await sendHL7ORU({ ...report.scan, ...signed }).catch((e: any): null => { logger.warn(`HL7 ORU failed: ${e.message}`); return null; });
+    const hl7Id = await sendHL7ORU({ ...report.scan, ...signed, endpoint: report.scan.tenant?.hl7Endpoint }).catch((e: any): null => { logger.warn(`HL7 ORU failed: ${e.message}`); return null; });
     if (hl7Id) await prisma.report.update({ where: { id }, data: { hl7OruMessageId: hl7Id } });
+
+    // PACS DICOMweb STOW-RS Structured Report write-back (non-blocking)
+    const pacsSrSopUid = await sendDicomSRToPacs(signed, report.scan).catch((e: any): null => { logger.warn(`PACS SR write-back failed: ${e.message}`); return null; });
 
     // Notify patient (Feature 6)
     io.to(`tenant:${tenantId}`).emit('report:signed', { reportId: id, scanId: report.scanId });
@@ -171,8 +175,8 @@ export async function signReport(req: Request, res: Response, next: NextFunction
       }).catch(e => logger.warn(`[Notify] Patient alert failed: ${e.message}`));
     }
 
-    await auditLog({ tenantId, userId, action: 'REPORT_SIGNED', entity: 'Report', entityId: id, metadata: { fhirId, hl7Id } });
-    res.json({ report: signed, fhirDiagnosticReportId: fhirId, hl7OruMessageId: hl7Id });
+    await auditLog({ tenantId, userId, action: 'REPORT_SIGNED', entity: 'Report', entityId: id, metadata: { fhirId, hl7Id, pacsSrSopUid } });
+    res.json({ report: signed, fhirDiagnosticReportId: fhirId, hl7OruMessageId: hl7Id, pacsSrSopUid });
   } catch (err) { next(err); }
 }
 

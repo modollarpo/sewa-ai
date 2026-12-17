@@ -219,6 +219,9 @@ class AdaptiveBatchNorm:
         if squeeze:
             arr = arr[None, :]
 
+        if arr.shape[1] != int(self.target_mean.shape[0]):
+            return arr[0] if squeeze else arr
+
         normed = (arr - self.target_mean) / np.sqrt(self.target_var + self.eps)
         if self.source_mean is not None and self.source_std is not None:
             adapted = normed * self.source_std + self.source_mean

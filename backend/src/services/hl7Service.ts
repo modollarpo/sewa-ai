@@ -67,15 +67,27 @@ class HL7Service {
    * Send a pre-built HL7 message over MLLP TCP
    * Used by strokeCodeService after building messages
    */
-  async send(message: string, tenantId: string): Promise<string | null> {
+  async send(message: string, tenantId: string, endpoint?: string | null): Promise<string | null> {
     const id = msgId();
-    const result = await sendOverMLLP(message, id);
+    const result = await sendOverMLLP(message, id, endpoint);
     if (result) logger.info(`[HL7] Message sent for tenant=${tenantId} msgId=${id}`);
     return result;
   }
 }
 
 export const hl7Service = new HL7Service();
+
+export function resolveMllpTarget(endpoint?: string | null): { host: string; port: number } {
+  if (!endpoint || !endpoint.trim()) {
+    return { host: config.HL7_HOST, port: config.HL7_PORT };
+  }
+  const cleaned = endpoint.trim().replace(/^mllp:\/\//i, '');
+  const parts = cleaned.split(':');
+  const host = parts[0]?.trim() || config.HL7_HOST;
+  const parsedPort = parts[1] ? Number.parseInt(parts[1], 10) : config.HL7_PORT;
+  const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : config.HL7_PORT;
+  return { host, port };
+}
 
 // ── Standalone functions — used by scanController & reportController ──
 
@@ -90,7 +102,7 @@ export async function sendHL7ORM(scan: any): Promise<string | null> {
     `ORC|NW|${scan.id}||${scan.hl7OrderId || ''}|SC||^^^${now}|||||RAD`,
     `OBR|1|${scan.id}||${scan.modality}^${scan.bodyPart}^SEWA|||${now}|||||||||RAD|||${scan.priority === 'STAT' ? 'S' : scan.priority === 'URGENT' ? 'A' : 'R'}`,
   ].join('\r');
-  return sendOverMLLP(msg, id);
+  return sendOverMLLP(msg, id, scan.endpoint || scan.tenant?.hl7Endpoint);
 }
 
 /** ORU^R01 — called after report is signed OR on AI triage alert */
@@ -112,7 +124,7 @@ export async function sendHL7ORU(data: any): Promise<string | null> {
     `OBX|2|TX|AI_FINDING^AI Primary Finding^SEWA||${finding}||||||F`,
     `OBX|3|NM|AI_CONFIDENCE^AI Confidence^SEWA||${(confidence * 100).toFixed(1)}|%|||||F`,
   ].join('\r');
-  return sendOverMLLP(msg, id);
+  return sendOverMLLP(msg, id, data.endpoint || data.tenant?.hl7Endpoint);
 }
 
 /** ADT^A02 — called during stroke code activation */
@@ -125,16 +137,17 @@ export async function sendHL7ADT(data: any): Promise<string | null> {
     `PID|1||${data.patient?.mrn || 'UNKNOWN'}^^^SEWA^MR||${data.patient?.user?.lastName || 'UNKNOWN'}^${data.patient?.user?.firstName || ''}||${formatDate(data.patient?.dateOfBirth)}|${data.patient?.sex || 'U'}`,
     `PV1|1|E|${data.destinationUnit || 'STROKE_UNIT'}^^^||||||||||||||`,
   ].join('\r');
-  return sendOverMLLP(msg, id);
+  return sendOverMLLP(msg, id, data.endpoint || data.tenant?.hl7Endpoint);
 }
 
 // ── Internal TCP/MLLP transport ───────────────────────────────
-async function sendOverMLLP(message: string, id: string): Promise<string | null> {
+async function sendOverMLLP(message: string, id: string, endpoint?: string | null): Promise<string | null> {
+  const target = resolveMllpTarget(endpoint);
   return new Promise((resolve) => {
     const socket = new net.Socket();
     socket.setTimeout(10_000);
 
-    socket.connect(config.HL7_PORT, config.HL7_HOST, () => {
+    socket.connect(target.port, target.host, () => {
       socket.write(wrapMLLP(message));
     });
 

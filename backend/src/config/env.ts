@@ -137,6 +137,7 @@ export const config = {
   PACS_HOST:     optional('PACS_HOST', 'localhost'),
   PACS_PORT:     optionalInt('PACS_PORT', 104),
   PACS_AE_TITLE: optional('PACS_AE_TITLE', 'SEWA_PACS'),
+  PACS_STOW_URL: optional('PACS_STOW_URL'),
 
   // ── Storage ───────────────────────────────────────────────────
   // Both local (Azurite emulator) and Azure use the same connection string key.

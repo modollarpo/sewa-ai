@@ -8,6 +8,7 @@ import { prisma } from '../utils/prismaClient';
 import { generateClinicalPDF } from '../services/reportGenerationService';
 import { createFHIRDiagnosticReport, createFHIRObservation } from '../services/fhirService';
 import { sendHL7ORU } from '../services/hl7Service';
+import { sendDicomSRToPacs } from '../services/pacsService';
 import { auditLog } from '../utils/audit';
 import { io } from '../index';
 
@@ -47,6 +48,10 @@ jest.mock('../services/fhirService', () => ({
 
 jest.mock('../services/hl7Service', () => ({
   sendHL7ORU: jest.fn().mockResolvedValue('hl7-oru-789'),
+}));
+
+jest.mock('../services/pacsService', () => ({
+  sendDicomSRToPacs: jest.fn().mockResolvedValue('2.25.123456'),
 }));
 
 jest.mock('../utils/audit', () => ({
@@ -107,6 +112,7 @@ describe('Sign-Off Enforcement Negative Automated Testing', () => {
         expect(generateClinicalPDF).not.toHaveBeenCalled();
         expect(createFHIRDiagnosticReport).not.toHaveBeenCalled();
         expect(sendHL7ORU).not.toHaveBeenCalled();
+        expect(sendDicomSRToPacs).not.toHaveBeenCalled();
         expect(prisma.report.update).not.toHaveBeenCalled();
         expect(prisma.scan.update).not.toHaveBeenCalled();
       });
@@ -423,9 +429,11 @@ describe('Sign-Off Enforcement Negative Automated Testing', () => {
       expect(generateClinicalPDF).toHaveBeenCalledWith('rep-valid');
       expect(createFHIRDiagnosticReport).toHaveBeenCalled();
       expect(sendHL7ORU).toHaveBeenCalled();
+      expect(sendDicomSRToPacs).toHaveBeenCalled();
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
           report: expect.objectContaining({ status: 'approved' }),
+          pacsSrSopUid: '2.25.123456',
         })
       );
     });

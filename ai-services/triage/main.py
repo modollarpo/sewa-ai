@@ -365,6 +365,26 @@ class TriagePredictResponse(BaseModel):
     all_findings: List[Dict[str, Any]]
     safety_gates: Optional[Dict[str, Any]] = None
     routing_decision: Optional[Dict[str, Any]] = None
+    in_evaluated_scope: bool = True
+    scope_status: str = "retrospective_public_ich_only"
+
+
+EVALUATED_SCOPE_KEYS = {("CT", "HEAD")}
+
+
+def _evaluate_modality_scope(modality: str, body_part: str) -> Dict[str, Any]:
+    key = (str(modality).strip().upper(), str(body_part).strip().upper())
+    if key in EVALUATED_SCOPE_KEYS:
+        return {
+            "in_evaluated_scope": True,
+            "scope_status": "retrospective_public_ich_only",
+            "evaluated_pathology": "ICH",
+        }
+    return {
+        "in_evaluated_scope": False,
+        "scope_status": "unevaluated_modality_scope",
+        "evaluated_pathology": "ICH_CT_HEAD_ONLY",
+    }
 
 class StudySliceInput(BaseModel):
     slice_id: Optional[str] = Field(None, max_length=64)
@@ -550,6 +570,24 @@ async def predict(req: TriagePredictRequest) -> TriagePredictResponse:
         INFERENCE_DURATION.labels(modality=req.modality, body_part=req.body_part).observe(inference_ms / 1000)
         status = "success"
 
+        scope_meta = _evaluate_modality_scope(req.modality.value, req.body_part)
+        routing_decision = dict(safety_info.get("conformal") or {}) if safety_info else {
+            "route_to_review": False,
+            "auto_clear": False,
+            "escalation_reason": [],
+        }
+        if not scope_meta["in_evaluated_scope"]:
+            routing_decision["route_to_review"] = True
+            routing_decision["auto_clear"] = False
+            reasons = list(routing_decision.get("escalation_reason") or [])
+            if "unevaluated_modality_scope" not in reasons:
+                reasons.append("unevaluated_modality_scope")
+            routing_decision["escalation_reason"] = reasons
+            if urgency == "NORMAL":
+                urgency = "URGENT"
+            if safety_info is not None:
+                safety_info["scope"] = scope_meta
+
         response = TriagePredictResponse(
             scan_id=req.scan_id,
             primary_finding=finding,
@@ -565,7 +603,9 @@ async def predict(req: TriagePredictRequest) -> TriagePredictResponse:
             demo_mode=DEMO_MODE,
             all_findings=results[:5],
             safety_gates=safety_info,
-            routing_decision=safety_info.get("conformal") if safety_info else None,
+            routing_decision=routing_decision if safety_info or not scope_meta["in_evaluated_scope"] else None,
+            in_evaluated_scope=scope_meta["in_evaluated_scope"],
+            scope_status=scope_meta["scope_status"],
         )
         return response
 
