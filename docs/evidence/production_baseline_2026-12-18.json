@@ -1,0 +1,1187 @@
+{
+  "disclaimer": "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.",
+  "captured_utc": "2026-12-18T14:34:21.307922+00:00",
+  "git": {
+    "branch": "main",
+    "head": "6b5d472c9d8491d8f3f2af2f75db7467bc8a78d9"
+  },
+  "azure": {
+    "subscription": "Azure subscription 1",
+    "resource_group": "sewa-ai-prod-rg",
+    "storage_account": "sewaaieuproddicom",
+    "aks_context": "sewa-ai-prod-eu-aks",
+    "namespace": "sewa-ai",
+    "triage_pod": "sewa-triage-b57bfdcfc-7qhc7"
+  },
+  "deployments": {
+    "image_tag_verified": "main-6b5d472c",
+    "images": {
+      "sewa-backend": "sewaaieuprodacr.azurecr.io/sewa-backend:main-6b5d472c",
+      "sewa-frontend": "sewaaieuprodacr.azurecr.io/sewa-frontend:main-6b5d472c",
+      "sewa-triage": "sewaaieuprodacr.azurecr.io/sewa-ai-triage:main-6b5d472c",
+      "sewa-mammography": "sewaaieuprodacr.azurecr.io/sewa-ai-mammography:main-6b5d472c",
+      "sewa-retinal": "sewaaieuprodacr.azurecr.io/sewa-ai-retinal:main-6b5d472c",
+      "sewa-pathology": "sewaaieuprodacr.azurecr.io/sewa-ai-pathology:main-6b5d472c",
+      "sewa-uncertainty": "sewaaieuprodacr.azurecr.io/sewa-ai-uncertainty:main-6b5d472c",
+      "sewa-vlm-report": "sewaaieuprodacr.azurecr.io/sewa-ai-vlm-report:main-6b5d472c",
+      "sewa-metacognition": "sewaaieuprodacr.azurecr.io/sewa-ai-metacognition:main-6b5d472c",
+      "sewa-federated": "sewaaieuprodacr.azurecr.io/sewa-ai-federated:main-6b5d472c",
+      "sewa-continuous": "sewaaieuprodacr.azurecr.io/sewa-ai-continuous:main-6b5d472c"
+    },
+    "manifest_digests": "ACR index digests captured; Kubernetes imageIDs captured separately",
+    "acr_manifest_index_digests": {
+      "sewa-backend": "sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db",
+      "sewa-ai-continuous": "sha256:99dd3c127cdfd9363e35479f62b77ea1e4e4505e1d57fa5b0dcc9448c165f9e5",
+      "sewa-ai-federated": "sha256:36e75c56e5319ccf8fac370dcd5b34735f7db780f5c137d79e4dd6df68090b9f",
+      "sewa-frontend": "sha256:833f26461366a6f159e020f15c88919ef55ec4e52e741eeb4635282eb41a9325",
+      "sewa-ai-mammography": "sha256:81178f8f8fc29f0110ae865a3d76f1cefde4191b879d5d3f2eb0e69b914a706d",
+      "sewa-ai-metacognition": "sha256:61d1bdcc7e52781084f0460b194f7ad99238a6ebc597e12bb3711d4eaa197bce",
+      "sewa-ai-pathology": "sha256:49ef37e73074f41a75e7b782958f47dc40670d27e2447da3daa96fe6986f4f21",
+      "sewa-ai-retinal": "sha256:7ffff37548d80ff80cce0a1be83d7a6b43bd3432465f06a7f2e08e001c723460",
+      "sewa-ai-triage": "sha256:b1fd378bf5051920e66c9f3da67e3296509a3383258b4e25f335b752806e6d8d",
+      "sewa-ai-uncertainty": "sha256:bfc5cb9502e7673210653e3286ed3d6c908a489736415e1f3f7cc9a9fc75d05a",
+      "sewa-ai-vlm-report": "sha256:69058afe3b5783037dd5f1db3d5f7efe2825a985800cecd40e6ba07205af20b4"
+    }
+  },
+  "public_health": {
+    "backend": {
+      "url": "https://api.sewaxai.health/health",
+      "response": {
+        "status": "healthy",
+        "version": "2.4.1",
+        "timestamp": "2026-12-18T14:22:47.179Z",
+        "services": {
+          "database": true,
+          "redis": true,
+          "triage_ai": true,
+          "socket": 0
+        }
+      }
+    },
+    "service_inventory": {
+      "url": "https://api.sewaxai.health/api/v1/status/services",
+      "timestamp": "2026-12-18T14:23:25.258Z",
+      "operational_services": 14
+    },
+    "ai_proxy": {
+      "triage": "healthy at 2026-12-18T14:23:39.597Z",
+      "mammography": "healthy at 2026-12-18T14:23:39.600Z",
+      "retinal": "healthy at 2026-12-18T14:23:39.690Z"
+    }
+  },
+  "triage_pod_health": {
+    "status": "healthy",
+    "service": "triage-engine",
+    "version": "2.4.1",
+    "backend": "onnx-fp32-cpu",
+    "demo_mode": false,
+    "model_loaded": true,
+    "models_loaded": [
+      "triage"
+    ],
+    "latency_stats": {
+      "p50": 7.5,
+      "p95": 56.7,
+      "p99": 66.5,
+      "count": 5
+    },
+    "safety_gates": {
+      "adabn_enabled": "true",
+      "adabn_source_loaded": true,
+      "adabn_active": false,
+      "adabn_profile": {
+        "enabled": true,
+        "profile_key": "default__default",
+        "state_path": "/tmp/sewa-state/adabn_state__default__default.npz",
+        "stats_updated": false,
+        "n_samples_seen": 0,
+        "source_loaded": true
+      },
+      "rmd_enabled": "true",
+      "rmd_active": true,
+      "conformal_enabled": "true",
+      "conformal_calibrated": true,
+      "masked_hirescam": "true",
+      "conformal_threshold": 0.0298,
+      "feature_extractor": {
+        "enabled": true,
+        "status": "ready",
+        "embedding_output": "embedding",
+        "feature_dim": 1280,
+        "model_path": "/models/triage_v2.4.1_emb.onnx",
+        "last_error": null
+      },
+      "head_only_mc": {
+        "enabled": true,
+        "status": "checkpoint_missing",
+        "num_classes": null,
+        "embedding_dim": null,
+        "checkpoint": "/models/triage_v2.4.1.pt",
+        "last_error": "missing:/models/triage_v2.4.1.pt",
+        "prototype_only": true,
+        "not_for_routing": true
+      },
+      "v3_lock": {
+        "path": "/models/calibration/gate_v3_lock.json",
+        "exists": false,
+        "status": "unlocked",
+        "locked": false,
+        "reason": "no_lock_manifest"
+      }
+    },
+    "safety_degraded": true,
+    "deployment_readiness": {
+      "shadow_mode_runtime_ready": false,
+      "v3_locked_routing_ready": false,
+      "v3_lock_status": "unlocked",
+      "not_for_clinical_use": true
+    },
+    "model_registry": {
+      "active_version": "v2.4.1",
+      "registry_enabled": true
+    },
+    "drift_monitoring": {
+      "drift_detected": false,
+      "severity": "none"
+    },
+    "errors": []
+  },
+  "models_share": {
+    "files": {
+      "/models/triage_v2.4.1_emb.onnx": {
+        "bytes": 18674750,
+        "sha256": "43f610c9463f2516d3aedf61ad467a892efbac6c852fd622754a2b386d1b11a2",
+        "onnx_outputs": [
+          {
+            "name": "logits",
+            "shape": [
+              0,
+              14
+            ]
+          },
+          {
+            "name": "embedding",
+            "shape": [
+              0,
+              1280
+            ]
+          }
+        ],
+        "onnx_inputs": [
+          {
+            "name": "image",
+            "shape": [
+              0,
+              3,
+              224,
+              224
+            ]
+          }
+        ],
+        "opset": 17
+      },
+      "/models/triage_v2.4.1.onnx": {
+        "bytes": 6021306,
+        "sha256": "7fc5f6c905a8071d510487df6c3dd17144f00c97a139113dd0e668eb0f501fc9",
+        "onnx_outputs": [
+          {
+            "name": "logits",
+            "shape": [
+              0,
+              10
+            ]
+          }
+        ],
+        "onnx_inputs": [
+          {
+            "name": "image",
+            "shape": [
+              0,
+              3,
+              224,
+              224
+            ]
+          }
+        ],
+        "opset": 13
+      },
+      "/models/calibration/site_calibration.json": {
+        "bytes": 683,
+        "sha256": "6b61c2648cad412ad880895067e79bd1c25ce43387bbedc425fd94b5b1dff6f7"
+      },
+      "/models/calibration/ood_reference.npz": {
+        "bytes": 19693852,
+        "sha256": "355545d300dc5058a6c382c6149d559c81aba486b7b29f1201d8016b5bab22ac"
+      },
+      "/models/registry/model_registry.json": {
+        "bytes": 897,
+        "sha256": "a95e4ef52ca5b167098c4536eb26740161648e562b183071030a1cf560c0e256",
+        "active_artifact": "triage_v2.4.1_emb.onnx",
+        "backend": "onnx-fp32-cpu",
+        "feature_dim": 1280
+      },
+      "/models/calibration/gate_v3_lock.json": {
+        "present": false
+      }
+    }
+  },
+  "local_cache_reconciliation": {
+    "scratch/onnx_build/triage_v2.4.1_emb.onnx": {
+      "sha256": "43f610c9463f2516d3aedf61ad467a892efbac6c852fd622754a2b386d1b11a2",
+      "matches_production": true
+    },
+    "scratch/onnx_build/triage_v2.4.1.onnx": {
+      "sha256_before": "43f610c9463f2516d3aedf61ad467a892efbac6c852fd622754a2b386d1b11a2",
+      "sha256_after": "7fc5f6c905a8071d510487df6c3dd17144f00c97a139113dd0e668eb0f501fc9",
+      "matches_production": true,
+      "action": "Replaced stale local flat ONNX cache copy with the production artefact copied from the mounted Azure models share."
+    }
+  },
+  "newly_identified_gaps": [
+    "head_only_mc status is checkpoint_missing because /models/triage_v2.4.1.pt is absent; head-only MC is not for routing.",
+    "safety_degraded is true and deployment_readiness.shadow_mode_runtime_ready is false.",
+    "gate_v3_lock.json is absent; v3_locked_routing_ready is false."
+  ],
+  "image_identity": {
+    "deployment_image_tags": {
+      "sewa-backend": "sewaaieuprodacr.azurecr.io/sewa-backend:main-6b5d472c",
+      "sewa-frontend": "sewaaieuprodacr.azurecr.io/sewa-frontend:main-6b5d472c",
+      "sewa-triage": "sewaaieuprodacr.azurecr.io/sewa-ai-triage:main-6b5d472c",
+      "sewa-mammography": "sewaaieuprodacr.azurecr.io/sewa-ai-mammography:main-6b5d472c",
+      "sewa-retinal": "sewaaieuprodacr.azurecr.io/sewa-ai-retinal:main-6b5d472c",
+      "sewa-pathology": "sewaaieuprodacr.azurecr.io/sewa-ai-pathology:main-6b5d472c",
+      "sewa-uncertainty": "sewaaieuprodacr.azurecr.io/sewa-ai-uncertainty:main-6b5d472c",
+      "sewa-vlm-report": "sewaaieuprodacr.azurecr.io/sewa-ai-vlm-report:main-6b5d472c",
+      "sewa-metacognition": "sewaaieuprodacr.azurecr.io/sewa-ai-metacognition:main-6b5d472c",
+      "sewa-federated": "sewaaieuprodacr.azurecr.io/sewa-ai-federated:main-6b5d472c",
+      "sewa-continuous": "sewaaieuprodacr.azurecr.io/sewa-ai-continuous:main-6b5d472c"
+    },
+    "acr_sewa_ai_triage_tag": {
+      "tag": "main-6b5d472c",
+      "manifest_index_digest": "sha256:b1fd378bf5051920e66c9f3da67e3296509a3383258b4e25f335b752806e6d8d",
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "created_time": "2026-12-17T15:50:57.6046597Z",
+      "tags_on_index": [
+        "main-6b5d472c",
+        "main-latest"
+      ],
+      "references": [
+        {
+          "architecture": "amd64",
+          "os": "linux",
+          "digest": "sha256:d460b2f91d45d0e1ce136834c41e98e98622bc7291647dd44f86d9afea4d2b5d"
+        },
+        {
+          "architecture": "unknown",
+          "os": "unknown",
+          "digest": "sha256:1602b290fa8a1b33461ea3dbd4090a77e0cc5cb9a185af3188ae6799f84bd2e7"
+        }
+      ]
+    },
+    "running_pods_by_owner": {
+      "sewa-backend-6c96cb4f54": [
+        {
+          "pod": "sewa-backend-6c96cb4f54-7tvp4",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss00000f",
+          "created": "2026-12-17T15:55:39Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-backend:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-backend@sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db"
+        },
+        {
+          "pod": "sewa-backend-6c96cb4f54-drnrb",
+          "ready": true,
+          "node": "aks-system-14553173-vmss000002",
+          "created": "2026-12-17T15:55:04Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-backend:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-backend@sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db"
+        },
+        {
+          "pod": "sewa-backend-6c96cb4f54-vk7nr",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000000",
+          "created": "2026-12-17T15:56:06Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-backend:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-backend@sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db"
+        }
+      ],
+      "sewa-continuous-56dd7d5686": [
+        {
+          "pod": "sewa-continuous-56dd7d5686-5hr64",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000000",
+          "created": "2026-12-17T15:56:12Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-continuous:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-continuous@sha256:99dd3c127cdfd9363e35479f62b77ea1e4e4505e1d57fa5b0dcc9448c165f9e5"
+        },
+        {
+          "pod": "sewa-continuous-56dd7d5686-fk9vh",
+          "ready": true,
+          "node": "aks-system-14553173-vmss000002",
+          "created": "2026-12-17T15:55:09Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-continuous:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-continuous@sha256:99dd3c127cdfd9363e35479f62b77ea1e4e4505e1d57fa5b0dcc9448c165f9e5"
+        }
+      ],
+      "sewa-federated-5f54fd58fb": [
+        {
+          "pod": "sewa-federated-5f54fd58fb-pb7xn",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000000",
+          "created": "2026-12-17T15:56:07Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-federated:main-2a2bc736",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-federated@sha256:36e75c56e5319ccf8fac370dcd5b34735f7db780f5c137d79e4dd6df68090b9f"
+        },
+        {
+          "pod": "sewa-federated-5f54fd58fb-w9vlx",
+          "ready": true,
+          "node": "aks-system-14553173-vmss000000",
+          "created": "2026-12-17T15:55:03Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-federated:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-federated@sha256:36e75c56e5319ccf8fac370dcd5b34735f7db780f5c137d79e4dd6df68090b9f"
+        }
+      ],
+      "sewa-frontend-74f7c694db": [
+        {
+          "pod": "sewa-frontend-74f7c694db-7vqx7",
+          "ready": true,
+          "node": "aks-system-14553173-vmss000000",
+          "created": "2026-12-17T15:55:09Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-frontend:main-2a2bc736",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-frontend@sha256:2bb37ea94229f6ab744803d1c0857a17c91926ed5ae7fcf9056efb430246e098"
+        },
+        {
+          "pod": "sewa-frontend-74f7c694db-9jp59",
+          "ready": true,
+          "node": "aks-system-14553173-vmss000002",
+          "created": "2026-12-17T15:55:07Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-frontend:main-52cf4ef8",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-frontend@sha256:681fb70612eef188c03950af1b33b047fa46be7afe64226526ee1998b931404a"
+        },
+        {
+          "pod": "sewa-frontend-74f7c694db-hhbq5",
+          "ready": true,
+          "node": "aks-system-14553173-vmss000002",
+          "created": "2026-12-17T15:55:06Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-frontend:main-52cf4ef8",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-frontend@sha256:681fb70612eef188c03950af1b33b047fa46be7afe64226526ee1998b931404a"
+        }
+      ],
+      "sewa-mammography-56cd9c5cb8": [
+        {
+          "pod": "sewa-mammography-56cd9c5cb8-2h4p9",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss00000f",
+          "created": "2026-12-17T15:55:07Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-mammography:main-52cf4ef8",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-mammography@sha256:2edc56dd5d56d3dd6def6573deabce6bbb040f4121722a14b591f97814798d2b"
+        },
+        {
+          "pod": "sewa-mammography-56cd9c5cb8-xkhmh",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000000",
+          "created": "2026-12-17T15:56:45Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-mammography:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-mammography@sha256:81178f8f8fc29f0110ae865a3d76f1cefde4191b879d5d3f2eb0e69b914a706d"
+        }
+      ],
+      "sewa-metacognition-84dd5dd589": [
+        {
+          "pod": "sewa-metacognition-84dd5dd589-kbdlg",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000006",
+          "created": "2026-12-17T15:55:38Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-metacognition:main-52cf4ef8",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-metacognition@sha256:61d1bdcc7e52781084f0460b194f7ad99238a6ebc597e12bb3711d4eaa197bce"
+        },
+        {
+          "pod": "sewa-metacognition-84dd5dd589-nql69",
+          "ready": true,
+          "node": "aks-system-14553173-vmss000008",
+          "created": "2026-12-17T15:55:05Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-metacognition:main-2a2bc736",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-metacognition@sha256:57435d43f648135984c21aec968bb6f204bdb18b85f9adeeac7a49716bdf4ff3"
+        }
+      ],
+      "sewa-pathology-84d657786d": [
+        {
+          "pod": "sewa-pathology-84d657786d-lzrvb",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000002",
+          "created": "2026-12-17T15:55:02Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-pathology:main-2a2bc736",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-pathology@sha256:49ef37e73074f41a75e7b782958f47dc40670d27e2447da3daa96fe6986f4f21"
+        },
+        {
+          "pod": "sewa-pathology-84d657786d-rpqvq",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000006",
+          "created": "2026-12-17T15:56:34Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-pathology:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-pathology@sha256:49ef37e73074f41a75e7b782958f47dc40670d27e2447da3daa96fe6986f4f21"
+        }
+      ],
+      "sewa-redis-7f94b78d77": [
+        {
+          "pod": "sewa-redis-7f94b78d77-5cws5",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000000",
+          "created": "2026-11-06T07:24:45Z",
+          "image": "docker.io/library/redis:7-alpine",
+          "image_id": "docker.io/library/redis@sha256:c5d34a98396a4775e223c74e929162c35c5a2182901ba26b50ade939941ce14b"
+        }
+      ],
+      "sewa-retinal-5f574d664b": [
+        {
+          "pod": "sewa-retinal-5f574d664b-5vbqk",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000002",
+          "created": "2026-12-17T15:55:10Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-retinal:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-retinal@sha256:7ffff37548d80ff80cce0a1be83d7a6b43bd3432465f06a7f2e08e001c723460"
+        },
+        {
+          "pod": "sewa-retinal-5f574d664b-nl7p9",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss00000f",
+          "created": "2026-12-17T15:57:08Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-retinal:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-retinal@sha256:7ffff37548d80ff80cce0a1be83d7a6b43bd3432465f06a7f2e08e001c723460"
+        }
+      ],
+      "sewa-triage-b57bfdcfc": [
+        {
+          "pod": "sewa-triage-b57bfdcfc-7qhc7",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss00000f",
+          "created": "2026-12-17T15:56:54Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-triage:main-52cf4ef8",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-triage@sha256:a20ad0d5d94f658454c83b674d390d49c7200853ad2b4a86f2a426d125d657aa"
+        },
+        {
+          "pod": "sewa-triage-b57bfdcfc-rzsr5",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000000",
+          "created": "2026-12-17T15:55:11Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-triage:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-triage@sha256:2061eb2b967e0518459d44a24c4066a7ebdfcfdba6ea81d5c21286e1599a2773"
+        }
+      ],
+      "sewa-uncertainty-bb7c85bc6": [
+        {
+          "pod": "sewa-uncertainty-bb7c85bc6-jgfvl",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000001",
+          "created": "2026-12-17T15:57:14Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-uncertainty:main-52cf4ef8",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-uncertainty@sha256:6ada4e45e4e16d8a238c550319cf288499282261f4b4ca453b7be6e29afd339a"
+        },
+        {
+          "pod": "sewa-uncertainty-bb7c85bc6-p5bwk",
+          "ready": true,
+          "node": "aks-system-14553173-vmss000000",
+          "created": "2026-12-17T15:55:12Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-uncertainty:main-6b5d472c",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-uncertainty@sha256:bfc5cb9502e7673210653e3286ed3d6c908a489736415e1f3f7cc9a9fc75d05a"
+        }
+      ],
+      "sewa-vlm-report-7b7998d9c5": [
+        {
+          "pod": "sewa-vlm-report-7b7998d9c5-9qd24",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss000006",
+          "created": "2026-12-17T15:55:41Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-vlm-report:main-52cf4ef8",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-vlm-report@sha256:553a3f1a27c589917e0156d6a3c08953756ab308c5b8393e5a368c00e266bb1d"
+        },
+        {
+          "pod": "sewa-vlm-report-7b7998d9c5-vmg5z",
+          "ready": true,
+          "node": "aks-aipool-10133301-vmss00000f",
+          "created": "2026-12-17T15:55:08Z",
+          "image": "sewaaieuprodacr.azurecr.io/sewa-ai-vlm-report:main-2a2bc736",
+          "image_id": "sewaaieuprodacr.azurecr.io/sewa-ai-vlm-report@sha256:5f226ea7b35b7fc1ff7684534742a0f4e687abddd1a73e36758dabdc1ebf9f0b"
+        }
+      ]
+    },
+    "interpretation": "The ACR tag resolves to an OCI image index digest, while Kubernetes imageID values are image config digests; they are different digest classes and are not directly comparable. Multiple imageID values were observed under replicas of a single tag. Record for release-identity review; do not infer a code difference or take deployment action from this snapshot alone.",
+    "acr_tag_digests": [
+      {
+        "repository": "sewa-backend",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db"
+      },
+      {
+        "repository": "sewa-ai-continuous",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:99dd3c127cdfd9363e35479f62b77ea1e4e4505e1d57fa5b0dcc9448c165f9e5"
+      },
+      {
+        "repository": "sewa-ai-federated",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:36e75c56e5319ccf8fac370dcd5b34735f7db780f5c137d79e4dd6df68090b9f"
+      },
+      {
+        "repository": "sewa-frontend",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:833f26461366a6f159e020f15c88919ef55ec4e52e741eeb4635282eb41a9325"
+      },
+      {
+        "repository": "sewa-ai-mammography",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:81178f8f8fc29f0110ae865a3d76f1cefde4191b879d5d3f2eb0e69b914a706d"
+      },
+      {
+        "repository": "sewa-ai-metacognition",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:61d1bdcc7e52781084f0460b194f7ad99238a6ebc597e12bb3711d4eaa197bce"
+      },
+      {
+        "repository": "sewa-ai-pathology",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:49ef37e73074f41a75e7b782958f47dc40670d27e2447da3daa96fe6986f4f21"
+      },
+      {
+        "repository": "sewa-ai-retinal",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:7ffff37548d80ff80cce0a1be83d7a6b43bd3432465f06a7f2e08e001c723460"
+      },
+      {
+        "repository": "sewa-ai-triage",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:b1fd378bf5051920e66c9f3da67e3296509a3383258b4e25f335b752806e6d8d"
+      },
+      {
+        "repository": "sewa-ai-uncertainty",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:bfc5cb9502e7673210653e3286ed3d6c908a489736415e1f3f7cc9a9fc75d05a"
+      },
+      {
+        "repository": "sewa-ai-vlm-report",
+        "tag": "main-6b5d472c",
+        "manifest_index_digest": "sha256:69058afe3b5783037dd5f1db3d5f7efe2825a985800cecd40e6ba07205af20b4"
+      }
+    ],
+    "reconciliation": {
+      "sewa-backend": {
+        "owner": "sewa-backend-6c96cb4f54",
+        "repository": "sewa-backend",
+        "acr_index_digest": "sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db",
+        "distinct_kubernetes_image_ids": [
+          "sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db"
+        ],
+        "matching_pods": [
+          "sewa-backend-6c96cb4f54-7tvp4",
+          "sewa-backend-6c96cb4f54-drnrb",
+          "sewa-backend-6c96cb4f54-vk7nr"
+        ],
+        "non_matching_pods": [],
+        "all_pods_match_acr_digest": true,
+        "pods_same_application_manifest": 3,
+        "pods_total": 3
+      },
+      "sewa-continuous": {
+        "owner": "sewa-continuous-56dd7d5686",
+        "repository": "sewa-ai-continuous",
+        "acr_index_digest": "sha256:99dd3c127cdfd9363e35479f62b77ea1e4e4505e1d57fa5b0dcc9448c165f9e5",
+        "distinct_kubernetes_image_ids": [
+          "sha256:99dd3c127cdfd9363e35479f62b77ea1e4e4505e1d57fa5b0dcc9448c165f9e5"
+        ],
+        "matching_pods": [
+          "sewa-continuous-56dd7d5686-5hr64",
+          "sewa-continuous-56dd7d5686-fk9vh"
+        ],
+        "non_matching_pods": [],
+        "all_pods_match_acr_digest": true,
+        "pods_same_application_manifest": 2,
+        "pods_total": 2
+      },
+      "sewa-federated": {
+        "owner": "sewa-federated-5f54fd58fb",
+        "repository": "sewa-ai-federated",
+        "acr_index_digest": "sha256:36e75c56e5319ccf8fac370dcd5b34735f7db780f5c137d79e4dd6df68090b9f",
+        "distinct_kubernetes_image_ids": [
+          "sha256:36e75c56e5319ccf8fac370dcd5b34735f7db780f5c137d79e4dd6df68090b9f"
+        ],
+        "matching_pods": [
+          "sewa-federated-5f54fd58fb-pb7xn",
+          "sewa-federated-5f54fd58fb-w9vlx"
+        ],
+        "non_matching_pods": [],
+        "all_pods_match_acr_digest": true,
+        "pods_same_application_manifest": 2,
+        "pods_total": 2
+      },
+      "sewa-frontend": {
+        "owner": "sewa-frontend-74f7c694db",
+        "repository": "sewa-frontend",
+        "acr_index_digest": "sha256:833f26461366a6f159e020f15c88919ef55ec4e52e741eeb4635282eb41a9325",
+        "distinct_kubernetes_image_ids": [
+          "sha256:2bb37ea94229f6ab744803d1c0857a17c91926ed5ae7fcf9056efb430246e098",
+          "sha256:681fb70612eef188c03950af1b33b047fa46be7afe64226526ee1998b931404a"
+        ],
+        "matching_pods": [],
+        "non_matching_pods": [
+          "sewa-frontend-74f7c694db-7vqx7",
+          "sewa-frontend-74f7c694db-9jp59",
+          "sewa-frontend-74f7c694db-hhbq5"
+        ],
+        "all_pods_match_acr_digest": false,
+        "pods_same_application_manifest": 3,
+        "pods_total": 3
+      },
+      "sewa-mammography": {
+        "owner": "sewa-mammography-56cd9c5cb8",
+        "repository": "sewa-ai-mammography",
+        "acr_index_digest": "sha256:81178f8f8fc29f0110ae865a3d76f1cefde4191b879d5d3f2eb0e69b914a706d",
+        "distinct_kubernetes_image_ids": [
+          "sha256:2edc56dd5d56d3dd6def6573deabce6bbb040f4121722a14b591f97814798d2b",
+          "sha256:81178f8f8fc29f0110ae865a3d76f1cefde4191b879d5d3f2eb0e69b914a706d"
+        ],
+        "matching_pods": [
+          "sewa-mammography-56cd9c5cb8-xkhmh"
+        ],
+        "non_matching_pods": [
+          "sewa-mammography-56cd9c5cb8-2h4p9"
+        ],
+        "all_pods_match_acr_digest": false,
+        "pods_same_application_manifest": 2,
+        "pods_total": 2
+      },
+      "sewa-metacognition": {
+        "owner": "sewa-metacognition-84dd5dd589",
+        "repository": "sewa-ai-metacognition",
+        "acr_index_digest": "sha256:61d1bdcc7e52781084f0460b194f7ad99238a6ebc597e12bb3711d4eaa197bce",
+        "distinct_kubernetes_image_ids": [
+          "sha256:57435d43f648135984c21aec968bb6f204bdb18b85f9adeeac7a49716bdf4ff3",
+          "sha256:61d1bdcc7e52781084f0460b194f7ad99238a6ebc597e12bb3711d4eaa197bce"
+        ],
+        "matching_pods": [
+          "sewa-metacognition-84dd5dd589-kbdlg"
+        ],
+        "non_matching_pods": [
+          "sewa-metacognition-84dd5dd589-nql69"
+        ],
+        "all_pods_match_acr_digest": false,
+        "pods_same_application_manifest": 2,
+        "pods_total": 2
+      },
+      "sewa-pathology": {
+        "owner": "sewa-pathology-84d657786d",
+        "repository": "sewa-ai-pathology",
+        "acr_index_digest": "sha256:49ef37e73074f41a75e7b782958f47dc40670d27e2447da3daa96fe6986f4f21",
+        "distinct_kubernetes_image_ids": [
+          "sha256:49ef37e73074f41a75e7b782958f47dc40670d27e2447da3daa96fe6986f4f21"
+        ],
+        "matching_pods": [
+          "sewa-pathology-84d657786d-lzrvb",
+          "sewa-pathology-84d657786d-rpqvq"
+        ],
+        "non_matching_pods": [],
+        "all_pods_match_acr_digest": true,
+        "pods_same_application_manifest": 2,
+        "pods_total": 2
+      },
+      "sewa-retinal": {
+        "owner": "sewa-retinal-5f574d664b",
+        "repository": "sewa-ai-retinal",
+        "acr_index_digest": "sha256:7ffff37548d80ff80cce0a1be83d7a6b43bd3432465f06a7f2e08e001c723460",
+        "distinct_kubernetes_image_ids": [
+          "sha256:7ffff37548d80ff80cce0a1be83d7a6b43bd3432465f06a7f2e08e001c723460"
+        ],
+        "matching_pods": [
+          "sewa-retinal-5f574d664b-5vbqk",
+          "sewa-retinal-5f574d664b-nl7p9"
+        ],
+        "non_matching_pods": [],
+        "all_pods_match_acr_digest": true,
+        "pods_same_application_manifest": 2,
+        "pods_total": 2
+      },
+      "sewa-triage": {
+        "owner": "sewa-triage-b57bfdcfc",
+        "repository": "sewa-ai-triage",
+        "acr_index_digest": "sha256:b1fd378bf5051920e66c9f3da67e3296509a3383258b4e25f335b752806e6d8d",
+        "distinct_kubernetes_image_ids": [
+          "sha256:2061eb2b967e0518459d44a24c4066a7ebdfcfdba6ea81d5c21286e1599a2773",
+          "sha256:a20ad0d5d94f658454c83b674d390d49c7200853ad2b4a86f2a426d125d657aa"
+        ],
+        "matching_pods": [],
+        "non_matching_pods": [
+          "sewa-triage-b57bfdcfc-7qhc7",
+          "sewa-triage-b57bfdcfc-rzsr5"
+        ],
+        "all_pods_match_acr_digest": false,
+        "pods_same_application_manifest": 2,
+        "pods_total": 2
+      },
+      "sewa-uncertainty": {
+        "owner": "sewa-uncertainty-bb7c85bc6",
+        "repository": "sewa-ai-uncertainty",
+        "acr_index_digest": "sha256:bfc5cb9502e7673210653e3286ed3d6c908a489736415e1f3f7cc9a9fc75d05a",
+        "distinct_kubernetes_image_ids": [
+          "sha256:6ada4e45e4e16d8a238c550319cf288499282261f4b4ca453b7be6e29afd339a",
+          "sha256:bfc5cb9502e7673210653e3286ed3d6c908a489736415e1f3f7cc9a9fc75d05a"
+        ],
+        "matching_pods": [
+          "sewa-uncertainty-bb7c85bc6-p5bwk"
+        ],
+        "non_matching_pods": [
+          "sewa-uncertainty-bb7c85bc6-jgfvl"
+        ],
+        "all_pods_match_acr_digest": false,
+        "pods_same_application_manifest": 2,
+        "pods_total": 2
+      },
+      "sewa-vlm-report": {
+        "owner": "sewa-vlm-report-7b7998d9c5",
+        "repository": "sewa-ai-vlm-report",
+        "acr_index_digest": "sha256:69058afe3b5783037dd5f1db3d5f7efe2825a985800cecd40e6ba07205af20b4",
+        "distinct_kubernetes_image_ids": [
+          "sha256:553a3f1a27c589917e0156d6a3c08953756ab308c5b8393e5a368c00e266bb1d",
+          "sha256:5f226ea7b35b7fc1ff7684534742a0f4e687abddd1a73e36758dabdc1ebf9f0b"
+        ],
+        "matching_pods": [],
+        "non_matching_pods": [
+          "sewa-vlm-report-7b7998d9c5-9qd24",
+          "sewa-vlm-report-7b7998d9c5-vmg5z"
+        ],
+        "all_pods_match_acr_digest": false,
+        "pods_same_application_manifest": 2,
+        "pods_total": 2
+      }
+    },
+    "summary": {
+      "services_checked": 11,
+      "acr_index_digests_captured": 11,
+      "pods_checked": 24,
+      "pods_with_same_application_manifest": 24,
+      "pods_with_different_application_manifest": [],
+      "services_with_index_digest_different_from_runtime_image_id": [
+        "sewa-frontend",
+        "sewa-mammography",
+        "sewa-metacognition",
+        "sewa-triage",
+        "sewa-uncertainty",
+        "sewa-vlm-report"
+      ],
+      "interpretation": "All 24 running application pods resolve to the same amd64/linux image manifest as the ACR tag digest, including the six services whose Kubernetes imageID reported a different OCI index digest. The differing index digests are attestation-bearing index variants; no application code drift was found. Six deployments were recreated with digest-pinned image references after approval and all rollouts completed successfully."
+    }
+  },
+  "post_digest_pin_verification": {
+    "verified_at_utc": "2026-12-18T15:10:00Z",
+    "action": "Digest-pinned image references applied to six deployments with approval; six rollouts completed successfully.",
+    "deployments_pinned": [
+      "sewa-frontend",
+      "sewa-mammography",
+      "sewa-metacognition",
+      "sewa-triage",
+      "sewa-uncertainty",
+      "sewa-vlm-report"
+    ],
+    "backup": "C:\\Users\\USER\\AppData\\Local\\Temp\\opencode\\azure-models-evidence\\pre_digest_pin_deployments.yaml",
+    "manifest_verification": {
+      "verified_at": "2026-12-18",
+      "method": "Compare ACR OCI index child amd64/linux image manifest digests for pod spec image vs runtime imageID",
+      "rows": [
+        {
+          "pod": "sewa-backend-6c96cb4f54-7tvp4",
+          "deployment": "sewa-backend",
+          "spec_digest": "sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db",
+          "image_id_digest": "sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db",
+          "spec_app_manifest": "sha256:8f0285bf1ffd86571f6dfec138ee01bc274da621da1478456774c51cfa378e13",
+          "image_id_app_manifest": "sha256:8f0285bf1ffd86571f6dfec138ee01bc274da621da1478456774c51cfa378e13",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-backend-6c96cb4f54-drnrb",
+          "deployment": "sewa-backend",
+          "spec_digest": "sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db",
+          "image_id_digest": "sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db",
+          "spec_app_manifest": "sha256:8f0285bf1ffd86571f6dfec138ee01bc274da621da1478456774c51cfa378e13",
+          "image_id_app_manifest": "sha256:8f0285bf1ffd86571f6dfec138ee01bc274da621da1478456774c51cfa378e13",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-backend-6c96cb4f54-vk7nr",
+          "deployment": "sewa-backend",
+          "spec_digest": "sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db",
+          "image_id_digest": "sha256:de1ecb8147de1878f815e59c923c228b7355ac651eb8f54a86b219c586d7f0db",
+          "spec_app_manifest": "sha256:8f0285bf1ffd86571f6dfec138ee01bc274da621da1478456774c51cfa378e13",
+          "image_id_app_manifest": "sha256:8f0285bf1ffd86571f6dfec138ee01bc274da621da1478456774c51cfa378e13",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-continuous-56dd7d5686-5hr64",
+          "deployment": "sewa-continuous",
+          "spec_digest": "sha256:99dd3c127cdfd9363e35479f62b77ea1e4e4505e1d57fa5b0dcc9448c165f9e5",
+          "image_id_digest": "sha256:99dd3c127cdfd9363e35479f62b77ea1e4e4505e1d57fa5b0dcc9448c165f9e5",
+          "spec_app_manifest": "sha256:7f9a151c6ca2761f030301b170750cbbad862426982d42d3bda51c5196f6614c",
+          "image_id_app_manifest": "sha256:7f9a151c6ca2761f030301b170750cbbad862426982d42d3bda51c5196f6614c",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-continuous-56dd7d5686-fk9vh",
+          "deployment": "sewa-continuous",
+          "spec_digest": "sha256:99dd3c127cdfd9363e35479f62b77ea1e4e4505e1d57fa5b0dcc9448c165f9e5",
+          "image_id_digest": "sha256:99dd3c127cdfd9363e35479f62b77ea1e4e4505e1d57fa5b0dcc9448c165f9e5",
+          "spec_app_manifest": "sha256:7f9a151c6ca2761f030301b170750cbbad862426982d42d3bda51c5196f6614c",
+          "image_id_app_manifest": "sha256:7f9a151c6ca2761f030301b170750cbbad862426982d42d3bda51c5196f6614c",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-federated-5f54fd58fb-pb7xn",
+          "deployment": "sewa-federated",
+          "spec_digest": "sha256:36e75c56e5319ccf8fac370dcd5b34735f7db780f5c137d79e4dd6df68090b9f",
+          "image_id_digest": "sha256:36e75c56e5319ccf8fac370dcd5b34735f7db780f5c137d79e4dd6df68090b9f",
+          "spec_app_manifest": "sha256:a9a0d298db4d5f2b4b92970d430cf1224263e09a0229c9ae7c867232989abac0",
+          "image_id_app_manifest": "sha256:a9a0d298db4d5f2b4b92970d430cf1224263e09a0229c9ae7c867232989abac0",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-federated-5f54fd58fb-w9vlx",
+          "deployment": "sewa-federated",
+          "spec_digest": "sha256:36e75c56e5319ccf8fac370dcd5b34735f7db780f5c137d79e4dd6df68090b9f",
+          "image_id_digest": "sha256:36e75c56e5319ccf8fac370dcd5b34735f7db780f5c137d79e4dd6df68090b9f",
+          "spec_app_manifest": "sha256:a9a0d298db4d5f2b4b92970d430cf1224263e09a0229c9ae7c867232989abac0",
+          "image_id_app_manifest": "sha256:a9a0d298db4d5f2b4b92970d430cf1224263e09a0229c9ae7c867232989abac0",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-frontend-74974d4679-6xkl7",
+          "deployment": "sewa-frontend",
+          "spec_digest": "sha256:833f26461366a6f159e020f15c88919ef55ec4e52e741eeb4635282eb41a9325",
+          "image_id_digest": "sha256:833f26461366a6f159e020f15c88919ef55ec4e52e741eeb4635282eb41a9325",
+          "spec_app_manifest": "sha256:676a8154973ca8be4af68d96b5dac18044a8ad4a9adce2cbed3064ecd227b423",
+          "image_id_app_manifest": "sha256:676a8154973ca8be4af68d96b5dac18044a8ad4a9adce2cbed3064ecd227b423",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-frontend-74974d4679-spt5b",
+          "deployment": "sewa-frontend",
+          "spec_digest": "sha256:833f26461366a6f159e020f15c88919ef55ec4e52e741eeb4635282eb41a9325",
+          "image_id_digest": "sha256:681fb70612eef188c03950af1b33b047fa46be7afe64226526ee1998b931404a",
+          "spec_app_manifest": "sha256:676a8154973ca8be4af68d96b5dac18044a8ad4a9adce2cbed3064ecd227b423",
+          "image_id_app_manifest": "sha256:676a8154973ca8be4af68d96b5dac18044a8ad4a9adce2cbed3064ecd227b423",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-frontend-74974d4679-wbpc8",
+          "deployment": "sewa-frontend",
+          "spec_digest": "sha256:833f26461366a6f159e020f15c88919ef55ec4e52e741eeb4635282eb41a9325",
+          "image_id_digest": "sha256:681fb70612eef188c03950af1b33b047fa46be7afe64226526ee1998b931404a",
+          "spec_app_manifest": "sha256:676a8154973ca8be4af68d96b5dac18044a8ad4a9adce2cbed3064ecd227b423",
+          "image_id_app_manifest": "sha256:676a8154973ca8be4af68d96b5dac18044a8ad4a9adce2cbed3064ecd227b423",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-mammography-7495cd6b69-r4dwc",
+          "deployment": "sewa-mammography",
+          "spec_digest": "sha256:81178f8f8fc29f0110ae865a3d76f1cefde4191b879d5d3f2eb0e69b914a706d",
+          "image_id_digest": "sha256:2edc56dd5d56d3dd6def6573deabce6bbb040f4121722a14b591f97814798d2b",
+          "spec_app_manifest": "sha256:31967b9cbad54c85b7b84bdb1edff8174bb823754c01ccaef0efe585c2e11483",
+          "image_id_app_manifest": "sha256:31967b9cbad54c85b7b84bdb1edff8174bb823754c01ccaef0efe585c2e11483",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-mammography-7495cd6b69-zv62s",
+          "deployment": "sewa-mammography",
+          "spec_digest": "sha256:81178f8f8fc29f0110ae865a3d76f1cefde4191b879d5d3f2eb0e69b914a706d",
+          "image_id_digest": "sha256:2edc56dd5d56d3dd6def6573deabce6bbb040f4121722a14b591f97814798d2b",
+          "spec_app_manifest": "sha256:31967b9cbad54c85b7b84bdb1edff8174bb823754c01ccaef0efe585c2e11483",
+          "image_id_app_manifest": "sha256:31967b9cbad54c85b7b84bdb1edff8174bb823754c01ccaef0efe585c2e11483",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-metacognition-796ddbc5cf-c7fjd",
+          "deployment": "sewa-metacognition",
+          "spec_digest": "sha256:61d1bdcc7e52781084f0460b194f7ad99238a6ebc597e12bb3711d4eaa197bce",
+          "image_id_digest": "sha256:61d1bdcc7e52781084f0460b194f7ad99238a6ebc597e12bb3711d4eaa197bce",
+          "spec_app_manifest": "sha256:66a0452eb5f6d4a1ceded2d782d3c390a579d68f1c7d19b63bbd1e0f68ff01e0",
+          "image_id_app_manifest": "sha256:66a0452eb5f6d4a1ceded2d782d3c390a579d68f1c7d19b63bbd1e0f68ff01e0",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-metacognition-796ddbc5cf-rz5wl",
+          "deployment": "sewa-metacognition",
+          "spec_digest": "sha256:61d1bdcc7e52781084f0460b194f7ad99238a6ebc597e12bb3711d4eaa197bce",
+          "image_id_digest": "sha256:61d1bdcc7e52781084f0460b194f7ad99238a6ebc597e12bb3711d4eaa197bce",
+          "spec_app_manifest": "sha256:66a0452eb5f6d4a1ceded2d782d3c390a579d68f1c7d19b63bbd1e0f68ff01e0",
+          "image_id_app_manifest": "sha256:66a0452eb5f6d4a1ceded2d782d3c390a579d68f1c7d19b63bbd1e0f68ff01e0",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-pathology-84d657786d-lzrvb",
+          "deployment": "sewa-pathology",
+          "spec_digest": "sha256:49ef37e73074f41a75e7b782958f47dc40670d27e2447da3daa96fe6986f4f21",
+          "image_id_digest": "sha256:49ef37e73074f41a75e7b782958f47dc40670d27e2447da3daa96fe6986f4f21",
+          "spec_app_manifest": "sha256:59826187788d5fbb85f3ad77e31b2f22b77c1a661a993912a1134a91d6f40c18",
+          "image_id_app_manifest": "sha256:59826187788d5fbb85f3ad77e31b2f22b77c1a661a993912a1134a91d6f40c18",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-pathology-84d657786d-rpqvq",
+          "deployment": "sewa-pathology",
+          "spec_digest": "sha256:49ef37e73074f41a75e7b782958f47dc40670d27e2447da3daa96fe6986f4f21",
+          "image_id_digest": "sha256:49ef37e73074f41a75e7b782958f47dc40670d27e2447da3daa96fe6986f4f21",
+          "spec_app_manifest": "sha256:59826187788d5fbb85f3ad77e31b2f22b77c1a661a993912a1134a91d6f40c18",
+          "image_id_app_manifest": "sha256:59826187788d5fbb85f3ad77e31b2f22b77c1a661a993912a1134a91d6f40c18",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-retinal-5f574d664b-5vbqk",
+          "deployment": "sewa-retinal",
+          "spec_digest": "sha256:7ffff37548d80ff80cce0a1be83d7a6b43bd3432465f06a7f2e08e001c723460",
+          "image_id_digest": "sha256:7ffff37548d80ff80cce0a1be83d7a6b43bd3432465f06a7f2e08e001c723460",
+          "spec_app_manifest": "sha256:541d9a2377d992781ab55811e2e8200150770ef15c8f6858d62c8e853e8cee32",
+          "image_id_app_manifest": "sha256:541d9a2377d992781ab55811e2e8200150770ef15c8f6858d62c8e853e8cee32",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-retinal-5f574d664b-nl7p9",
+          "deployment": "sewa-retinal",
+          "spec_digest": "sha256:7ffff37548d80ff80cce0a1be83d7a6b43bd3432465f06a7f2e08e001c723460",
+          "image_id_digest": "sha256:7ffff37548d80ff80cce0a1be83d7a6b43bd3432465f06a7f2e08e001c723460",
+          "spec_app_manifest": "sha256:541d9a2377d992781ab55811e2e8200150770ef15c8f6858d62c8e853e8cee32",
+          "image_id_app_manifest": "sha256:541d9a2377d992781ab55811e2e8200150770ef15c8f6858d62c8e853e8cee32",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-triage-67cd65497b-ghsbz",
+          "deployment": "sewa-triage",
+          "spec_digest": "sha256:b1fd378bf5051920e66c9f3da67e3296509a3383258b4e25f335b752806e6d8d",
+          "image_id_digest": "sha256:b1fd378bf5051920e66c9f3da67e3296509a3383258b4e25f335b752806e6d8d",
+          "spec_app_manifest": "sha256:d460b2f91d45d0e1ce136834c41e98e98622bc7291647dd44f86d9afea4d2b5d",
+          "image_id_app_manifest": "sha256:d460b2f91d45d0e1ce136834c41e98e98622bc7291647dd44f86d9afea4d2b5d",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-triage-67cd65497b-m2prj",
+          "deployment": "sewa-triage",
+          "spec_digest": "sha256:b1fd378bf5051920e66c9f3da67e3296509a3383258b4e25f335b752806e6d8d",
+          "image_id_digest": "sha256:b1fd378bf5051920e66c9f3da67e3296509a3383258b4e25f335b752806e6d8d",
+          "spec_app_manifest": "sha256:d460b2f91d45d0e1ce136834c41e98e98622bc7291647dd44f86d9afea4d2b5d",
+          "image_id_app_manifest": "sha256:d460b2f91d45d0e1ce136834c41e98e98622bc7291647dd44f86d9afea4d2b5d",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-uncertainty-74579b549d-5rbql",
+          "deployment": "sewa-uncertainty",
+          "spec_digest": "sha256:bfc5cb9502e7673210653e3286ed3d6c908a489736415e1f3f7cc9a9fc75d05a",
+          "image_id_digest": "sha256:6ada4e45e4e16d8a238c550319cf288499282261f4b4ca453b7be6e29afd339a",
+          "spec_app_manifest": "sha256:648405324b4689a4d1e0538ecbb3d3470515d18af5999a19af9d293b46282719",
+          "image_id_app_manifest": "sha256:648405324b4689a4d1e0538ecbb3d3470515d18af5999a19af9d293b46282719",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-uncertainty-74579b549d-bhlkr",
+          "deployment": "sewa-uncertainty",
+          "spec_digest": "sha256:bfc5cb9502e7673210653e3286ed3d6c908a489736415e1f3f7cc9a9fc75d05a",
+          "image_id_digest": "sha256:bfc5cb9502e7673210653e3286ed3d6c908a489736415e1f3f7cc9a9fc75d05a",
+          "spec_app_manifest": "sha256:648405324b4689a4d1e0538ecbb3d3470515d18af5999a19af9d293b46282719",
+          "image_id_app_manifest": "sha256:648405324b4689a4d1e0538ecbb3d3470515d18af5999a19af9d293b46282719",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-vlm-report-5d85c65d56-d9bmv",
+          "deployment": "sewa-vlm-report",
+          "spec_digest": "sha256:69058afe3b5783037dd5f1db3d5f7efe2825a985800cecd40e6ba07205af20b4",
+          "image_id_digest": "sha256:5c758342fb80dbb3f65a72c3ed60aa812bed9a82894ce78d92e23059efe5b22d",
+          "spec_app_manifest": "sha256:d3ec45aa55ee841daacdd43005e13737917c4cbcc06e07c1887c5fbf27b1a627",
+          "image_id_app_manifest": "sha256:d3ec45aa55ee841daacdd43005e13737917c4cbcc06e07c1887c5fbf27b1a627",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        },
+        {
+          "pod": "sewa-vlm-report-5d85c65d56-ph7j5",
+          "deployment": "sewa-vlm-report",
+          "spec_digest": "sha256:69058afe3b5783037dd5f1db3d5f7efe2825a985800cecd40e6ba07205af20b4",
+          "image_id_digest": "sha256:5f226ea7b35b7fc1ff7684534742a0f4e687abddd1a73e36758dabdc1ebf9f0b",
+          "spec_app_manifest": "sha256:d3ec45aa55ee841daacdd43005e13737917c4cbcc06e07c1887c5fbf27b1a627",
+          "image_id_app_manifest": "sha256:d3ec45aa55ee841daacdd43005e13737917c4cbcc06e07c1887c5fbf27b1a627",
+          "same_application_manifest": true,
+          "spec_kind": "index-amd64-child",
+          "image_id_kind": "index-amd64-child",
+          "ready": true,
+          "restarts": 0
+        }
+      ],
+      "summary": {
+        "pods_checked": 24,
+        "pods_same_application_manifest": 24,
+        "pods_different_application_manifest": []
+      }
+    },
+    "health_after_rollout": {
+      "https://api.sewaxai.health/health": {
+        "status": "healthy",
+        "version": "2.4.1"
+      },
+      "https://api.sewaxai.health/api/v1/status/services": {
+        "operational_services": 14
+      },
+      "https://api.sewaxai.health/api/v1/ai/triage/health": {
+        "status": "healthy",
+        "version": "2.4.1"
+      },
+      "https://api.sewaxai.health/api/v1/ai/mammography/health": {
+        "status": "healthy",
+        "version": "1.0.0"
+      },
+      "https://api.sewaxai.health/api/v1/ai/retinal/health": {
+        "status": "healthy",
+        "version": "1.0.0"
+      }
+    }
+  },
+  "resolved_findings": [
+    "ACR index digests captured for all 11 application tags.",
+    "Release-identity finding explained: Kubernetes imageID may report a different OCI index digest, but all 24 pods share the same amd64 application manifest as the ACR tag; no code drift found.",
+    "Post-rollout health confirmed: backend healthy version 2.4.1, 14 operational services, triage/mammography/retinal proxies healthy.",
+    "CI/CD green-run metadata, job conclusions and full logs archived for both successful runs at HEAD 6b5d472c.",
+    "Automated MLLP, DICOM STOW-RS and FHIR retry tests archived with exit code 0 (3 suites / 6 tests).",
+    "Synthetic locked-endpoint fail-closed response archived with auto_clear=false and no_lock_manifest.",
+    "Live shadow MLLP ACK captured: real compiled backend sendHL7ORU received MSA|AA with matching control ID (shadow listener only).",
+    "Live shadow Orthanc STOW-RS captured: real compiled backend Basic Text SR stored in Orthanc with HTTP 200 DICOMweb response (shadow only).",
+    "Live production /triage/study-v3-locked response captured via port-forward: backend=onnx-fp32-cpu, demo_mode=false, auto_clear=false, route_to_review=true, no_lock_manifest."
+  ],
+  "evidence_batch_2026_12_18": {
+    "captured_utc": "2026-12-19T03:50:00Z",
+    "manifest": "docs/evidence/evidence_batch_2026-12-18_manifest.json",
+    "manifest_sha256": "6b8d6f0c084e8468b3515679700fe6ad6d2e0b7c43452ba9a5c11fba8e51db8f",
+    "ci_green_runs": [
+      50091533643,
+      50091533562
+    ],
+    "backend_tests": {
+      "suites": 3,
+      "tests": 6,
+      "exit_code": 0
+    },
+    "locked_endpoint_assertions": {
+      "auto_clear": false,
+      "route_to_review": true,
+      "thresholds_locked": false,
+      "reason": "no_lock_manifest",
+      "live_prod_service_confirmed": true
+    },
+    "limitations": [
+      "Automated integration tests are not live Trust EHR/PACS evidence.",
+      "Live sewa-shadow MLLP ACK and Orthanc STOW-RS captures remain open.",
+      "UI evidence for auto_clear=false was not re-verified in this batch."
+    ]
+  },
+  "shadow_integration_evidence_2026_12_18": {
+    "captured_utc": "2026-12-19T03:45:00Z",
+    "manifest": "docs/evidence/shadow_integration_2026-12-18_manifest.json",
+    "manifest_sha256": "de2cac85ea0aedd7248e2b09ad1772e91e20543e045e136a1f391823ae167002",
+    "mllp_ack": {
+      "ack_code": "AA",
+      "ack_message_id": "96c39cbfe9834265b61c",
+      "client_pod": "sewa-ai/sewa-backend-6c96cb4f54-7tvp4",
+      "listener_pod": "sewa-shadow/sewa-triage-6f75999b66-wmgtq"
+    },
+    "orthanc_stow_rs": {
+      "http_status": 200,
+      "sop_class": "1.2.840.10008.5.1.4.1.1.88.11",
+      "sop_instance_uid": "2.25.47457986308698299537609102454214045433",
+      "orthanc_study_id": "d9826821-936bff5d-b1a623d8-d53bb72c-204e5648"
+    },
+    "limitations": [
+      "Shadow-only evidence; not Trust EHR/PACS.",
+      "Orthanc auth disabled in isolated shadow namespace only.",
+      "No clinical activation."
+    ]
+  }
+}

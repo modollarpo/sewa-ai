@@ -1,0 +1,6 @@
+﻿{
+    "captured_utc":  "2026-12-18T15:26:01Z",
+    "command":  "npm --prefix backend test -- --runInBand src/__tests__/hl7MllpRouting.test.ts src/__tests__/pacsService.test.ts src/__tests__/fhirSyncWorker.test.ts",
+    "exit_code":  0,
+    "log":  "backend_integration_tests.log"
+}

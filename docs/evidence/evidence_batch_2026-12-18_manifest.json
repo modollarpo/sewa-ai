@@ -1,0 +1,72 @@
+{
+  "disclaimer": "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.",
+  "captured_utc": "2026-12-19T03:50:00Z",
+  "scope": "Evidence batch: CI green logs, backend integration tests, locked endpoint fail-closed responses (synthetic TestClient + live prod service)",
+  "files": [
+    {
+      "path": "docs/evidence/ci_green_2026-12-18/README.md",
+      "bytes": 1277,
+      "sha256": "2603ce75c8436e5f9819a10c8ef3a9ffb78f859abd0a3feef44cd58566d0bc91"
+    },
+    {
+      "path": "docs/evidence/ci_green_2026-12-18/run_50091533562.jobs.jsonl",
+      "bytes": 5631,
+      "sha256": "86d60a16e4462c33dccd737a354fffd7e32c44b1952e64169bc1a17ccd03cf93"
+    },
+    {
+      "path": "docs/evidence/ci_green_2026-12-18/run_50091533562.json",
+      "bytes": 370,
+      "sha256": "b867bf3d7b6d559cce86a77c1a19b3215668f7818aa04c566ccff1cf43e69ead"
+    },
+    {
+      "path": "docs/evidence/ci_green_2026-12-18/run_50091533562.log",
+      "bytes": 6197778,
+      "sha256": "e315f67aba1bb9ea6b62898697192252955d47bc4da3db591144451b7f1364af"
+    },
+    {
+      "path": "docs/evidence/ci_green_2026-12-18/run_50091533643.jobs.jsonl",
+      "bytes": 1137,
+      "sha256": "72f26b724e9e62236ec817bb7e00ca9fa3c4c71345e4f7eea78b85ba2b1df3b8"
+    },
+    {
+      "path": "docs/evidence/ci_green_2026-12-18/run_50091533643.json",
+      "bytes": 356,
+      "sha256": "2ac3da69aaca63b5cb1a3d9b984360bcf21e361053e01341f247a82522a2fda2"
+    },
+    {
+      "path": "docs/evidence/ci_green_2026-12-18/run_50091533643.log",
+      "bytes": 547687,
+      "sha256": "e0569a4f561024407c581497b2a682bb8d947f8a7cd36a253ec9e27961c23930"
+    },
+    {
+      "path": "docs/evidence/integration_tests_2026-12-18/backend_integration_tests.log",
+      "bytes": 44176,
+      "sha256": "37cf2fb2b44828bf5a319cc18f5d716306a1f50309f949be5923dd0b912ec752"
+    },
+    {
+      "path": "docs/evidence/integration_tests_2026-12-18/backend_integration_tests_result.json",
+      "bytes": 291,
+      "sha256": "93800739b542aee58ed5308942ac857e5d99ab00d5ea92533d2f8c398cb460fd"
+    },
+    {
+      "path": "docs/evidence/integration_tests_2026-12-18/README.md",
+      "bytes": 1058,
+      "sha256": "5309319e3223c5bf27a2c410e0a0f0924c7ba63767bef6aeb75aa3ead7eec8f3"
+    },
+    {
+      "path": "docs/evidence/locked_endpoint_2026-12-18/live_prod_study_v3_locked_blocked_response.json",
+      "bytes": 2680,
+      "sha256": "460ccf0c0086d3d2275d84c45073d40f43eb7b6a9ce2a3c89078fd0c17afe4b2"
+    },
+    {
+      "path": "docs/evidence/locked_endpoint_2026-12-18/README.md",
+      "bytes": 930,
+      "sha256": "2d6cbe597992f2a1b755e41f97e5ece7442e6e4bdf8456dc237c2b701a57ca8c"
+    },
+    {
+      "path": "docs/evidence/locked_endpoint_2026-12-18/study_v3_locked_blocked_response.json",
+      "bytes": 2585,
+      "sha256": "87486fde4cb44408f891e4c6c383c1e7dd864fc3ce508564f568c059ce5fd15f"
+    }
+  ]
+}

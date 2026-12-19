@@ -1,0 +1,38 @@
+{
+  "disclaimer": "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.",
+  "captured_utc": "2026-12-19T03:38:52Z",
+  "method": "Live TCP MLLP capture inside sewa-shadow (listener on sewa-triage pod 10.10.1.114:2580). Client was the real compiled backend sendHL7ORU from /app/dist/services/hl7Service.js running in sewa-ai pod sewa-backend-6c96cb4f54-7tvp4.",
+  "scope": "Live shadow integration evidence only. No Trust EHR endpoint was used. No patient data. No clinical activation.",
+  "listener_pod": "sewa-shadow/sewa-triage-6f75999b66-wmgtq (10.10.1.114)",
+  "client_pod": "sewa-ai/sewa-backend-6c96cb4f54-7tvp4 (10.10.1.222)",
+  "request": {
+    "scan_id": "SHADOW-LIVE-MLLP-001",
+    "patient_mrn": "SHADOW-LIVE-001",
+    "endpoint": "10.10.1.114:2580",
+    "resolved_target": {
+      "host": "10.10.1.114",
+      "port": 2580
+    }
+  },
+  "result": {
+    "ack_received": true,
+    "ack_code": "AA",
+    "ack_message_id": "96c39cbfe9834265b61c",
+    "peer": "10.10.1.222:54504",
+    "received_utc": "2026-12-19T03:38:52.601370+00:00"
+  },
+  "hl7_oru_r01_message": "MSH|^~\\&|SEWA_AI|SEWA_AI|EHR|HOSPITAL|202612190338||ORU^R01|96c39cbfe9834265b61c|P|2.5\rPID|1||SHADOW-LIVE-001^^^SEWA^MR||Patient^Test\rOBR|1|SHADOW-LIVE-MLLP-001||CT^Head^SEWA|||202612190338|||||||||||F\rOBX|1|TX|RAD_REPORT^Radiology Report^SEWA||Live shadow MLLP verification - acute right basal ganglia haemorrhage.||||||F\rOBX|2|TX|AI_FINDING^AI Primary Finding^SEWA||ICH||||||F\rOBX|3|NM|AI_CONFIDENCE^AI Confidence^SEWA||94.0|%|||||F",
+  "hl7_ack_message": "MSH|^~\\&|EHR|HOSPITAL|SEWA_AI|SEWA_AI|20261219033852||ACK|1|P|2.5\rMSA|AA|96c39cbfe9834265b61c",
+  "request_mllp_framed_hex": "0b4d53487c5e7e5c267c534557415f41497c534557415f41497c4548527c484f53504954414c7c3230323631323139303333387c7c4f52555e5230317c39366333396362666539383334323635623631637c507c322e350d5049447c317c7c534841444f572d4c4956452d3030315e5e5e534557415e4d527c7c50617469656e745e546573740d4f42527c317c534841444f572d4c4956452d4d4c4c502d3030317c7c43545e486561645e534557417c7c7c3230323631323139303333387c7c7c7c7c7c7c7c7c7c7c460d4f42587c317c54587c5241445f5245504f52545e526164696f6c6f6779205265706f72745e534557417c7c4c69766520736861646f77204d4c4c5020766572696669636174696f6e202d20616375746520726967687420626173616c2067616e676c6961206861656d6f7272686167652e7c7c7c7c7c7c460d4f42587c327c54587c41495f46494e44494e475e4149205072696d6172792046696e64696e675e534557417c7c4943487c7c7c7c7c7c460d4f42587c337c4e4d7c41495f434f4e464944454e43455e414920436f6e666964656e63655e534557417c7c39342e307c257c7c7c7c7c461c0d",
+  "response_mllp_framed_hex": "0b4d53487c5e7e5c267c4548527c484f53504954414c7c534557415f41497c534557415f41497c32303236313231393033333835327c7c41434b7c317c507c322e350d4d53417c41417c39366333396362666539383334323635623631631c0d",
+  "assertions": {
+    "mllp_vt_start": true,
+    "mllp_fs_cr_end": true,
+    "contains_oru_r01": true,
+    "contains_patient_mrn": true,
+    "contains_ai_finding": true,
+    "contains_impression": true,
+    "ack_is_AA": true,
+    "ack_message_id_matches": true
+  }
+}

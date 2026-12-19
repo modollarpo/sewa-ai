@@ -1,0 +1,22 @@
+{
+  "disclaimer": "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.",
+  "captured_utc": "2026-12-19T03:45:00Z",
+  "scope": "Live sewa-shadow MLLP ACK and Orthanc STOW-RS captures before namespace cleanup",
+  "files": [
+    {
+      "path": "docs/evidence/shadow_integration_2026-12-18/live_mllp_ack_capture.json",
+      "bytes": 3071,
+      "sha256": "0b379bef949c2e8b4ff3b3ca28a0d816a10912c9369c4241e0a1412dd5219117"
+    },
+    {
+      "path": "docs/evidence/shadow_integration_2026-12-18/live_orthanc_stow_rs_capture.json",
+      "bytes": 3392,
+      "sha256": "88ad8fce1af51f3041864ec3fc034c0434e8b1c0157c5900aae746a481580d1b"
+    },
+    {
+      "path": "docs/evidence/shadow_integration_2026-12-18/README.md",
+      "bytes": 1547,
+      "sha256": "6e8575b1d57a4e71c24fbbcb096baf27ec9b1ae41af4a6a76d365b2d2f184e99"
+    }
+  ]
+}

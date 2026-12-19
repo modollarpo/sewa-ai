@@ -1,0 +1,28 @@
+﻿{"completed_at":"2026-12-17T15:41:55Z","conclusion":"success","id":154438719163,"name":"Secret Scan (TruffleHog)","started_at":"2026-12-17T15:41:25Z","status":"completed"}
+{"completed_at":"2026-12-17T15:43:33Z","conclusion":"success","id":154438719847,"name":"Frontend Build \u0026 Lint","started_at":"2026-12-17T15:41:31Z","status":"completed"}
+{"completed_at":"2026-12-17T15:44:31Z","conclusion":"success","id":154438720057,"name":"Backend Tests","started_at":"2026-12-17T15:41:31Z","status":"completed"}
+{"completed_at":"2026-12-17T15:41:46Z","conclusion":"success","id":154438720137,"name":"AI Services Tests (metacognition)","started_at":"2026-12-17T15:41:25Z","status":"completed"}
+{"completed_at":"2026-12-17T15:44:56Z","conclusion":"success","id":154438720241,"name":"AI Services Tests (retinal)","started_at":"2026-12-17T15:41:25Z","status":"completed"}
+{"completed_at":"2026-12-17T15:44:12Z","conclusion":"success","id":154438720253,"name":"AI Services Tests (triage)","started_at":"2026-12-17T15:41:41Z","status":"completed"}
+{"completed_at":"2026-12-17T15:41:42Z","conclusion":"success","id":154438720530,"name":"AI Services Tests (vlm-report)","started_at":"2026-12-17T15:41:25Z","status":"completed"}
+{"completed_at":"2026-12-17T15:44:27Z","conclusion":"success","id":154438720568,"name":"AI Services Tests (uncertainty)","started_at":"2026-12-17T15:41:25Z","status":"completed"}
+{"completed_at":"2026-12-17T15:44:49Z","conclusion":"success","id":154438720699,"name":"AI Services Tests (mammography)","started_at":"2026-12-17T15:41:31Z","status":"completed"}
+{"completed_at":"2026-12-17T15:46:27Z","conclusion":"success","id":154439142827,"name":"Live Wire Contract Test","started_at":"2026-12-17T15:42:18Z","status":"completed"}
+{"completed_at":"2026-12-17T15:43:15Z","conclusion":"success","id":154439142869,"name":"Vulnerability Scan","started_at":"2026-12-17T15:41:58Z","status":"completed"}
+{"completed_at":"2026-12-17T15:49:55Z","conclusion":"success","id":154442574225,"name":"Safety Validation Gate","started_at":"2026-12-17T15:46:30Z","status":"completed"}
+{"completed_at":"2026-12-17T15:53:54Z","conclusion":"success","id":154445242625,"name":"Build \u0026 Push Images (backend, backend/Dockerfile, backend)","started_at":"2026-12-17T15:50:00Z","status":"completed"}
+{"completed_at":"2026-12-17T15:51:03Z","conclusion":"success","id":154445242781,"name":"Build \u0026 Push Images (ai-triage, ai-services/triage/Dockerfile, ai-services/triage)","started_at":"2026-12-17T15:50:21Z","status":"completed"}
+{"completed_at":"2026-12-17T15:50:41Z","conclusion":"success","id":154445242823,"name":"Build \u0026 Push Images (ai-vlm-report, ai-services/vlm-report/Dockerfile, ai-services/vlm-report)","started_at":"2026-12-17T15:50:05Z","status":"completed"}
+{"completed_at":"2026-12-17T15:50:25Z","conclusion":"success","id":154445242914,"name":"Build \u0026 Push Images (ai-uncertainty, ai-services/uncertainty/Dockerfile, ai-services/uncertainty)","started_at":"2026-12-17T15:50:00Z","status":"completed"}
+{"completed_at":"2026-12-17T15:50:30Z","conclusion":"success","id":154445242940,"name":"Build \u0026 Push Images (ai-continuous, ai-services/continuous-learning/Dockerfile, ai-services/conti...","started_at":"2026-12-17T15:50:00Z","status":"completed"}
+{"completed_at":"2026-12-17T15:50:36Z","conclusion":"success","id":154445242961,"name":"Build \u0026 Push Images (ai-mammography, ai-services/mammography/Dockerfile, ai-services/mammography)","started_at":"2026-12-17T15:50:00Z","status":"completed"}
+{"completed_at":"2026-12-17T15:50:30Z","conclusion":"success","id":154445242983,"name":"Build \u0026 Push Images (ai-pathology, ai-services/pathology/Dockerfile, ai-services/pathology)","started_at":"2026-12-17T15:50:00Z","status":"completed"}
+{"completed_at":"2026-12-17T15:50:32Z","conclusion":"success","id":154445243008,"name":"Build \u0026 Push Images (ai-metacognition, ai-services/metacognition/Dockerfile, ai-services/metacogn...","started_at":"2026-12-17T15:50:00Z","status":"completed"}
+{"completed_at":"2026-12-17T15:50:31Z","conclusion":"success","id":154445243172,"name":"Build \u0026 Push Images (ai-federated, ai-services/federated-learning/Dockerfile, ai-services/federat...","started_at":"2026-12-17T15:50:00Z","status":"completed"}
+{"completed_at":"2026-12-17T15:50:30Z","conclusion":"success","id":154445243266,"name":"Build \u0026 Push Images (frontend, frontend/Dockerfile, frontend)","started_at":"2026-12-17T15:50:00Z","status":"completed"}
+{"completed_at":"2026-12-17T15:50:25Z","conclusion":"success","id":154445243383,"name":"Build \u0026 Push Images (ai-retinal, ai-services/retinal/Dockerfile, ai-services/retinal)","started_at":"2026-12-17T15:50:00Z","status":"completed"}
+{"completed_at":"2026-12-17T15:57:12Z","conclusion":"success","id":154448296314,"name":"Deploy to Production (Azure AKS)","started_at":"2026-12-17T15:53:58Z","status":"completed"}
+{"completed_at":"2026-12-17T15:53:55Z","conclusion":"skipped","id":154448298072,"name":"Deploy to Production (GCP GKE)","started_at":"2026-12-17T15:53:55Z","status":"completed"}
+{"completed_at":"2026-12-17T15:53:55Z","conclusion":"skipped","id":154448299303,"name":"Deploy to Production (AWS EKS)","started_at":"2026-12-17T15:53:55Z","status":"completed"}
+{"completed_at":"2026-12-17T15:53:55Z","conclusion":"skipped","id":154448300150,"name":"Deploy to Staging (AKS)","started_at":"2026-12-17T15:53:55Z","status":"completed"}
+{"completed_at":"2026-12-17T15:57:37Z","conclusion":"success","id":154450771019,"name":"Run DB Migrations","started_at":"2026-12-17T15:57:15Z","status":"completed"}

@@ -1,0 +1,90 @@
+{
+  "disclaimer": "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.",
+  "captured_utc": "2026-12-19T03:40:12Z",
+  "method": "Real compiled backend /app/dist/services/pacsService.js buildDicomBasicTextSR + STOW-RS POST executed in sewa-ai pod sewa-backend-6c96cb4f54-7tvp4 against live Orthanc in sewa-shadow.",
+  "scope": "Live shadow integration evidence only. No Trust PACS endpoint was used. No patient data. No clinical activation.",
+  "client_pod": "sewa-ai/sewa-backend-6c96cb4f54-7tvp4",
+  "orthanc_pod": "sewa-shadow/sewa-shadow-orthanc (10.10.1.201, orthancteam/orthanc:24.12.0, /dicom-web/ enabled, auth disabled for shadow test only)",
+  "request": {
+    "endpoint": "http://sewa-shadow-orthanc.sewa-shadow.svc.cluster.local:8042/dicom-web",
+    "resolved_stow_base": "http://sewa-shadow-orthanc.sewa-shadow.svc.cluster.local:8042/dicom-web",
+    "request_url": "http://sewa-shadow-orthanc.sewa-shadow.svc.cluster.local:8042/dicom-web/studies",
+    "content_type": "multipart/related; type=\"application/dicom\"; boundary=sewa_stow_live_shadow",
+    "boundary": "sewa_stow_live_shadow",
+    "sop_instance_uid": "2.25.47457986308698299537609102454214045433",
+    "study_instance_uid": "2.25.111222333444555",
+    "patient_id": "SHADOW-STOW-001",
+    "patient_name": "Shadow^Jane",
+    "primary_finding": "NO_ACUTE_ICH",
+    "confidence": 0.12,
+    "dicom_buffer_bytes": 810,
+    "multipart_body_bytes": 899,
+    "has_dicm_prefix": true
+  },
+  "response": {
+    "status": 200,
+    "status_message": "OK",
+    "content_type": "application/dicom+json",
+    "x_content_type_options": "nosniff",
+    "content_length": "885",
+    "body": {
+      "00080005": {
+        "Value": [
+          "ISO_IR 100"
+        ],
+        "vr": "CS"
+      },
+      "00081190": {
+        "Value": [
+          "http://sewa-shadow-orthanc.sewa-shadow.svc.cluster.local:8042/dicom-web/studies/2.25.111222333444555"
+        ],
+        "vr": "UR"
+      },
+      "00081198": {
+        "vr": "SQ"
+      },
+      "00081199": {
+        "Value": [
+          {
+            "00081150": {
+              "Value": [
+                "1.2.840.10008.5.1.4.1.1.88.11"
+              ],
+              "vr": "UI"
+            },
+            "00081155": {
+              "Value": [
+                "2.25.47457986308698299537609102454214045433"
+              ],
+              "vr": "UI"
+            },
+            "00081190": {
+              "Value": [
+                "http://sewa-shadow-orthanc.sewa-shadow.svc.cluster.local:8042/dicom-web/studies/2.25.111222333444555/series/2.25.84368838562834876405649155759667566362/instances/2.25.47457986308698299537609102454214045433"
+              ],
+              "vr": "UR"
+            }
+          }
+        ],
+        "vr": "SQ"
+      }
+    }
+  },
+  "orthanc_study_confirmation": {
+    "orthanc_study_id": "d9826821-936bff5d-b1a623d8-d53bb72c-204e5648",
+    "StudyInstanceUID": "2.25.111222333444555",
+    "PatientID": "SHADOW-STOW-001",
+    "PatientName": "Shadow^Jane",
+    "SeriesCount": 1,
+    "LastUpdate": "20261219T034012"
+  },
+  "assertions": {
+    "http_200": true,
+    "dicom_json_response": true,
+    "sop_class_basic_text_sr": true,
+    "sop_instance_uid_matches": true,
+    "study_instance_uid_matches": true,
+    "orthanc_study_created": true,
+    "no_trust_pacs_used": true
+  }
+}

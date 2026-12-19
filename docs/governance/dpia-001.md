@@ -2,6 +2,8 @@
 
 ![SEWA AI](../assets/logo-horizontal.svg)
 
+**Marking:** **FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.**
+
 <div class="cover">
   <img src="../assets/logo-horizontal.svg" alt="SEWA AI" />
   <h1>Data Protection Impact Assessment</h1>
@@ -13,7 +15,7 @@
 **Version:** v1.0  
 **Date:** March 2026 (Revised July 2026)  
 **Controller:** Storegrill Inc Ltd t/a SEWA AI  
-**DPO:** dpo@sewaxai.health
+**DPO / IG Contact:** `support@sewaxai.health` | `sewaxai@gmail.com` | `+44 7459 025990`
 
 ---
 

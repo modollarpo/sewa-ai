@@ -1,0 +1,75 @@
+{
+  "disclaimer": "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE. NOT FOR ROUTING.",
+  "captured_utc": "2026-12-18T15:26:35.247106+00:00",
+  "method": "FastAPI TestClient against ai-services/triage/main.py with a missing GATE_V3_LOCK_PATH",
+  "request": {
+    "endpoint": "/triage/study-v3-locked",
+    "scan_id": "SYNTHETIC-LOCKED-001",
+    "modality": "CT",
+    "body_part": "Head",
+    "n_slices": 3,
+    "image_description": "Synthetic 32x32 grayscale PNG slices; raw base64 omitted from this archive"
+  },
+  "http_status_code": 200,
+  "response": {
+    "scan_id": "SYNTHETIC-LOCKED-001",
+    "n_slices": 0,
+    "per_slice": [],
+    "study_aggregation": {
+      "n_slices": 0,
+      "methods": {},
+      "note": "Blocked: v3 lock manifest missing/invalid/TBD."
+    },
+    "inference_ms": 0,
+    "model_version": "v2.4.1",
+    "backend": "demo",
+    "demo_mode": true,
+    "prototype": false,
+    "not_for_clinical_use": true,
+    "thresholds_locked": false,
+    "lock_manifest": {
+      "path": "C:\\Users\\USER\\AppData\\Local\\Temp\\sewa_locked_endpoint_qolimhd4\\gate_v3_lock.json",
+      "exists": false,
+      "status": "unlocked",
+      "locked": false,
+      "reason": "no_lock_manifest"
+    },
+    "routing_decision": {
+      "status": "blocked",
+      "route_to_review": true,
+      "auto_clear": false,
+      "reason": "no_lock_manifest",
+      "not_for_clinical_use": true
+    },
+    "head_only_mc": null,
+    "adabn_profile": {
+      "enabled": true,
+      "profile_key": "default__default",
+      "state_path": "\\tmp\\sewa-state\\adabn_state__default__default.npz",
+      "stats_updated": false,
+      "n_samples_seen": 0,
+      "source_loaded": false
+    },
+    "safety_gates": {
+      "lock": {
+        "path": "C:\\Users\\USER\\AppData\\Local\\Temp\\sewa_locked_endpoint_qolimhd4\\gate_v3_lock.json",
+        "exists": false,
+        "status": "unlocked",
+        "locked": false,
+        "reason": "no_lock_manifest"
+      },
+      "prototype_only": false,
+      "not_for_routing_until_locked": true
+    },
+    "disclaimer": "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE. Locked v3 endpoint blocked because gate_v3_lock.json is missing, pending, or invalid. No v3 threshold is active and no routing decision is emitted."
+  },
+  "assertions": {
+    "http_200": true,
+    "thresholds_locked_false": true,
+    "routing_status_blocked": true,
+    "route_to_review_true": true,
+    "auto_clear_false": true,
+    "not_for_clinical_use_true": true,
+    "disclaimer_present": true
+  }
+}

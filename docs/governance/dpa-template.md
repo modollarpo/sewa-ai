@@ -2,6 +2,8 @@
 
 ![SEWA AI](../assets/logo-horizontal.svg)
 
+**Marking:** **FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.**
+
 <div class="cover">
   <img src="../assets/logo-horizontal.svg" alt="SEWA AI" />
   <h1>Data Processing Agreement</h1>
@@ -21,7 +23,7 @@
 | Role | Organisation | Contact |
 |------|-------------|---------|
 | **Data Controller** | [NHS Trust Name] | [Trust DPO email] |
-| **Data Processor** | Storegrill Inc Ltd t/a SEWA AI | dpo@sewaxai.health |
+| **Data Processor** | Storegrill Inc Ltd t/a SEWA AI | `support@sewaxai.health` / `sewaxai@gmail.com` / `+44 7459 025990` |
 | **Sub-Processor(s)** | Microsoft Azure UK (West/South) — HSCN/PDN connected | — |
 
 ---
