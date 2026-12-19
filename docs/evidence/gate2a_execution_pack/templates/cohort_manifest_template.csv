@@ -1,0 +1,3 @@
+# FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.
+study_uid_hash,patient_uid_hash,site_code,scanner_code,modality,is_adult_ncct_head,study_date_bucket_utc,slice_count,ich_positive,ich_subtype_iph,ich_subtype_sdh,ich_subtype_sah,ich_subtype_edh,ich_subtype_ivh,label_source,reader_1_id,reader_2_id,adjudication_required,adjudication_reader_id,final_label_status,split_candidate,excluded,exclusion_reason,provenance_source_id,non_cq500_non_rsna_attested,notes
+TBD_SHA256,TBD_SHA256,SITE_TBD,SCANNER_TBD,CT,yes,YYYY-MM,TBD,yes/no,0/1,0/1,0/1,0/1,0/1,blinded_read|report|other,READER_TBD,READER_TBD,no,no,TBD,calibration|evaluation|excluded,no,,SOURCE_TBD,no,

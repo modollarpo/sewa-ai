@@ -210,11 +210,14 @@ Release naming rule: use immutable `${IMAGE_NAME}:${GITHUB_SHA}` or digest-pinne
 
 | Item | Observation | Required action / status |
 |---|---|---|
-| `azure/k8s/configmap.yaml` comment | The stale comment said `triage_v2.4.1.onnx` was 6.0 MB and `calibration/` was empty. | **Corrected locally on 2026-12-18** after live share verification. Operational flag `FAIL_CLOSED_ON_MISSING_MODEL: "true"` is unchanged. No deployment action taken for this comment-only change. |
+| zure/k8s/configmap.yaml comment | The stale comment said 	riage_v2.4.1.onnx was 6.0 MB and calibration/ was empty. | **Corrected locally on 2026-12-18** after live share verification. Operational flag FAIL_CLOSED_ON_MISSING_MODEL: "true" is unchanged. No deployment action taken for this comment-only change. |
 | Local ONNX cache | The flat local ONNX was a stale duplicate of the embedding model. | **Resolved.** Replaced from the live share; local flat hash now matches production. |
-| Detailed triage `/health` | Public backend proxy does not expose detailed safety fields. | **Captured.** Exact pod `/health` response is archived in `production_baseline_2026-12-18.json`. |
-| Gate lock | Template is pending; no signed manifest. | Keep `/triage/study-v3-locked` fail-closed until valid signed lock exists. |
-| Image identity | ACR index digests captured for all 11 app tags; per-pod Kubernetes imageIDs captured. 6 deployments digest-pinned with approval; all rollouts completed. | **Resolved.** All 24 pods resolve to the same amd64 application manifest as their ACR tag; differing index digests are attestation artifacts, not code drift. Evidence archived. |
+| Detailed triage /health | Public backend proxy does not expose detailed safety fields. | **Captured.** Exact pod /health response is archived in production_baseline_2026-12-18.json. |
+| Gate lock | Template is pending; no signed manifest. | Keep /triage/study-v3-locked fail-closed until valid signed lock exists. |
+| Image identity | ACR index digests captured for all 11 app tags; per-pod Kubernetes imageIDs captured. 6 deployments digest-pinned with approval; all rollouts completed. | **Resolved.** All 24 pods resolve to the same amd64 application manifest as the ACR tag; differing index digests are attestation artifacts, not code drift. Evidence archived. |
+| CI/CD + integration evidence | CI green runs and backend integration tests were not archived at pack creation. | **Archived 2026-12-19.** CI runs 50091533643/50091533562 (HEAD 6b5d472c) and backend MLLP/STOW-RS/FHIR retry tests archived in docs/evidence/. Shadow MLLP ACK and Orthanc STOW-RS archived before namespace cleanup. Live-prod locked-endpoint fail-closed response archived. |
+| Production UI capture | Production intentionally has no test/demo user accounts pre-commercial (prod DB: specialists tenant only, 0 users). No live-prod UI fail-closed screenshot was captured and no production auth data was mutated. | Do not create prod test users. Runtime fail-closed evidence is archived live-prod locked-endpoint response (docs/evidence/locked_endpoint_2026-12-18/live_prod_study_v3_locked_blocked_response.json). Any future UI capture must use an explicitly approved local/isolated test environment. |
+| sewa-shadow namespace | Shadow MLLP/STOW-RS evidence was needed before cleanup. | **Deleted 2026-12-19** with explicit approval after evidence was hash-manifested. Do not recreate unless new shadow evidence is needed; shadow evidence is not Trust EHR/PACS evidence. |
 
 ---
 

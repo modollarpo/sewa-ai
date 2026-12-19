@@ -1,0 +1,3 @@
+# FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.
+study_uid_hash,reader_1_id,reader_1_ich_present,reader_2_id,reader_2_ich_present,disagreement,adjudicator_id,adjudicator_role,adjudication_utc,final_ich_present,final_ich_subtype_iph,final_ich_subtype_sdh,final_ich_subtype_sah,final_ich_subtype_edh,final_ich_subtype_ivh,final_label_basis,notes
+TBD_SHA256,READER_1,yes/no,READER_2,yes/no,yes/no,READER_3,consultant_radiologist_frcr,YYYY-MM-DDTHH:MM:SSZ,yes/no,0/1,0/1,0/1,0/1,0/1,consensus|adjudication,

@@ -1183,5 +1183,19 @@
       "Orthanc auth disabled in isolated shadow namespace only.",
       "No clinical activation."
     ]
+  },
+  "prod_ui_capture": {
+    "status": "not_captured_by_design",
+    "captured_utc": "2026-12-19T03:50:00Z",
+    "reason": "Production intentionally has no test/demo user accounts pre-commercial (prod DB: specialists tenant only, 0 users). No production auth data was mutated.",
+    "evidence_used_instead": "docs/evidence/locked_endpoint_2026-12-18/live_prod_study_v3_locked_blocked_response.json",
+    "future_capture_rule": "Any future UI capture must use an explicitly approved local/isolated test environment; do not create prod test users without explicit approval."
+  },
+  "shadow_namespace": {
+    "name": "sewa-shadow",
+    "status": "deleted",
+    "deleted_utc": "2026-12-19T00:00:00Z",
+    "reason": "Deleted with explicit user approval after shadow MLLP/STOW-RS evidence was archived and hash-manifested.",
+    "evidence": "docs/evidence/shadow_integration_2026-12-18_manifest.json"
   }
 }

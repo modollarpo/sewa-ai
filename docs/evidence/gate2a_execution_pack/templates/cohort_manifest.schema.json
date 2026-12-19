@@ -1,0 +1,31 @@
+{
+  "disclaimer": "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.",
+  "description": "Schema/check rules for Gate 2A cohort manifest (working template).",
+  "required_columns": [
+    "study_uid_hash",
+    "patient_uid_hash",
+    "site_code",
+    "scanner_code",
+    "modality",
+    "is_adult_ncct_head",
+    "slice_count",
+    "ich_positive",
+    "label_source",
+    "final_label_status",
+    "split_candidate",
+    "excluded",
+    "provenance_source_id",
+    "non_cq500_non_rsna_attested"
+  ],
+  "rules": {
+    "hashes": "study_uid_hash/patient_uid_hash must be salted SHA-256 hex (or equivalent pseudonymisation) generated outside repo; never store raw UIDs/accession numbers.",
+    "modality": "CT only for this cohort.",
+    "is_adult_ncct_head": "Must be yes for qualifying rows.",
+    "ich_positive": "yes/no; no unknown in locked evaluation rows.",
+    "disjointness": "No patient_uid_hash may appear in both calibration and evaluation. No study_uid_hash may appear twice.",
+    "independence": "non_cq500_non_rsna_attested must be yes for qualifying rows, with documented provenance.",
+    "counts": "Qualifying totals: N>=500, ICH+>=100, ICH->=400.",
+    "split": "split_candidate only calibration|evaluation|excluded; assignment frozen before lock.",
+    "labels": "Final label requires blinded reads/adjudication per SAP; do not use model output as label."
+  }
+}

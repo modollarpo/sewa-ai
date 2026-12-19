@@ -1,0 +1,32 @@
+{
+  "disclaimer": "FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.",
+  "status": "template_not_frozen",
+  "created_utc": "TBD",
+  "sap_signed": false,
+  "frozen_before_lock": false,
+  "cohort_manifest_sha256": "TBD",
+  "rules": {
+    "patient_disjoint": true,
+    "study_disjoint": true,
+    "non_cq500_non_rsna": true,
+    "no_training_calibration_leakage": true
+  },
+  "counts": {
+    "total_qualifying": "TBD",
+    "calibration_total": "TBD",
+    "calibration_ich_positive": "TBD",
+    "calibration_ich_negative": "TBD",
+    "evaluation_total": "TBD",
+    "evaluation_ich_positive": "TBD",
+    "evaluation_ich_negative": "TBD"
+  },
+  "calibration_study_uid_hashes": [],
+  "evaluation_study_uid_hashes": [],
+  "excluded_study_uid_hashes": [],
+  "signoff": {
+    "independent_biostatistician": "TO BE APPOINTED",
+    "chief_investigator_frcr": "TO BE APPOINTED",
+    "sponsor": "TO BE APPOINTED",
+    "signed_utc": "TBD"
+  }
+}

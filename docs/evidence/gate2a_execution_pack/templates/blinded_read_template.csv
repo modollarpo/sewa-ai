@@ -1,0 +1,3 @@
+# FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.
+study_uid_hash,reader_id,reader_role,blinded_to_model,blinded_to_other_readers,read_utc,ich_present,ich_subtype_iph,ich_subtype_sdh,ich_subtype_sah,ich_subtype_edh,ich_subtype_ivh,confidence_1_5,unreadable,unreadable_reason,notes
+TBD_SHA256,READER_1,consultant_radiologist_frcr,yes,yes,YYYY-MM-DDTHH:MM:SSZ,yes/no,0/1,0/1,0/1,0/1,0/1,TBD,no,,
