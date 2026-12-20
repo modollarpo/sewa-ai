@@ -2,7 +2,8 @@
 // Consumes pre-processed scans from edge devices via Redis or REST,
 // merges edge hints into the AI pipeline.
 
-import { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import type { PrismaClient } from '@prisma/client';
 
 export interface EdgeScanJob {
   scanId: string;
@@ -34,7 +35,7 @@ export interface EdgeScanJob {
 }
 
 export class EdgeAIBridge {
-  constructor(private prisma: PrismaClient) {}
+  constructor(private prisma: any) {}
 
   async processEdgeScan(job: EdgeScanJob): Promise<{ scanId: string; merged: boolean }> {
     const edgeData = job.edgePreProcessing;

@@ -3,8 +3,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useScanStore } from '../../store/scanStore';
 import { useAuthStore } from '../../store/authStore';
-import { useSettingsStore } from '../../store/settingsStore';
-import { getTranslation } from '../../services/i18n';
+import { useTranslation } from '../../i18n/I18nContext';
 import { apiClient, downloadReport } from '../../services/apiClient';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { ErrorBoundary } from '../../components/ui/ErrorBoundary';
@@ -363,7 +362,7 @@ function AIResultsPanel({ scan, onRequestVLM }: { scan:any; onRequestVLM:()=>voi
 
 // ── Report Editor ─────────────────────────────────────────────
 function ReportEditor({ scan, onSign, setStatus }: { scan:any, onSign:()=>void, setStatus:(s:{msg:string;type:'ok'|'err'}|null)=>void }) {
-  const { lang } = useSettingsStore();
+  const { t, language } = useTranslation();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -474,7 +473,7 @@ function ReportEditor({ scan, onSign, setStatus }: { scan:any, onSign:()=>void, 
           <VoiceDictation
             onTranscript={handleTranscript}
             onStructuredReport={handleStructuredReport}
-            lang={lang}
+            lang={language}
             scanId={scan?.id}
             enterprise={true}
           />
@@ -487,7 +486,7 @@ function ReportEditor({ scan, onSign, setStatus }: { scan:any, onSign:()=>void, 
             <VoiceDictation
               onTranscript={handleTranscript}
               onStructuredReport={handleStructuredReport}
-              lang={lang}
+              lang={language}
               compact
               scanId={scan?.id}
               enterprise={true}
@@ -552,7 +551,7 @@ export function RadiologistWorkspace({ onNavigate }: { onNavigate: (p:string)=>v
 
 function WorkspaceContent({ onNavigate }: { onNavigate: (p:string)=>void }) {
   const { user } = useAuthStore();
-  const { lang } = useSettingsStore();
+  const { t } = useTranslation();
   const { scans, fetchWorklist } = useScanStore();
   const [selected, setSelected] = useState<any>(null);
   const [showGradcam, setShowGradcam] = useState(true);
@@ -631,7 +630,7 @@ function WorkspaceContent({ onNavigate }: { onNavigate: (p:string)=>void }) {
           {tab === 'worklist' && (
             <div style={{ flex:1, display:'flex', flexDirection:'column', overflowY:'auto' }}>
               <div style={{padding:16,borderBottom:`1px solid ${C.border}`,display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                <div style={{fontSize:13,fontWeight:700,color:C.textHi}}>{getTranslation(lang, 'worklist')}</div>
+                <div style={{fontSize:13,fontWeight:700,color:C.textHi}}>{t('worklist')}</div>
                 <div style={{fontSize:10,color:C.textLo,fontFamily:C.FM}}>{user?.tenantName}</div>
               </div>
               {(scans || []).map(s => (

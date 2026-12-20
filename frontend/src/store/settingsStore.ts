@@ -1,9 +1,10 @@
-// SEWA XAI — settingsStore.ts
+// SEWA XAI ? settingsStore.ts
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { normalizeLanguage, type SupportedLanguage } from '../i18n/language';
 
 interface SettingsState {
-  lang: string;
+  lang: SupportedLanguage;
   region: string;
   setLang: (l: string) => void;
   setRegion: (r: string) => void;
@@ -12,11 +13,15 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
-      lang: 'en',
+      lang: normalizeLanguage(typeof navigator !== 'undefined' ? navigator.language : 'en'),
       region: 'uk',
-      setLang: (lang) => set({ lang }),
+      setLang: (lang) => set({ lang: normalizeLanguage(lang) }),
       setRegion: (region) => set({ region }),
     }),
-    { name: 'sewa-settings' }
+    {
+      name: 'sewa-settings',
+      version: 2,
+      migrate: (state: any) => ({ ...state, lang: normalizeLanguage(state?.lang) }),
+    }
   )
 );

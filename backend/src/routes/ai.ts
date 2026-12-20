@@ -56,7 +56,7 @@ r.post('/federated/train', authorize('superadmin'), fedCtrl.triggerRound);
 // ── Edge AI ──────────────────────────────────────────────────
 import * as edgeCtrl from '../controllers/edgeController';
 r.get('/edge/devices', authorize('superadmin'), edgeCtrl.getEdgeDevices);
-r.post('/edge/sync', edgeCtrl.syncOfflineData); // using basic auth or JWT depending on implementation, left open for demonstration
+r.post('/edge/sync', authenticate, authorize('admin','superadmin','technician'), edgeCtrl.syncOfflineData);
 
 // ── Epidemiology ─────────────────────────────────────────────
 import * as epiCtrl from '../controllers/epidemiologyController';

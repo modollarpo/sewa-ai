@@ -1,6 +1,6 @@
-// SEWA XAI — frontend/src/i18n/I18nContext.tsx
+// SEWA XAI ? frontend/src/i18n/I18nContext.tsx
 import React, { createContext, useContext, useEffect } from 'react';
-import { translations, Language, TranslationKey } from './translations';
+import { translations, SUPPORTED_LANGUAGES, type Language, type TranslationKey } from './translations';
 import { useAuthStore } from '../store/authStore';
 import { useSettingsStore } from '../store/settingsStore';
 
@@ -8,43 +8,46 @@ interface I18nContextType {
   t: (key: TranslationKey) => string;
   language: Language;
   isRTL: boolean;
+  supportedLanguages: typeof SUPPORTED_LANGUAGES;
 }
 
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
-// Languages supported by our translation dictionary
-const SUPPORTED_LANGS = new Set<string>(['en', 'fr', 'yo', 'sw', 'ar', 'hi']);
-// Right-to-left languages
-const RTL_LANGS = new Set<string>(['ar']);
+const SUPPORTED = new Set<string>(SUPPORTED_LANGUAGES.map((l) => l.code));
+const RTL = new Set<string>(SUPPORTED_LANGUAGES.filter((l) => l.rtl).map((l) => l.code));
+
+export const normalizeLanguage = (value?: string | null): Language => {
+  const raw = (value || 'en').toLowerCase().trim();
+  const base = raw.split(/[-_]/)[0];
+  return (SUPPORTED.has(base) ? base : 'en') as Language;
+};
 
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuthStore();
   const { lang, setLang } = useSettingsStore();
 
-  // On first load, sync settingsStore with user's saved language preference
   useEffect(() => {
-    if (user?.language && SUPPORTED_LANGS.has(user.language)) {
-      setLang(user.language);
+    if (user?.language) {
+      const normalized = normalizeLanguage(user.language);
+      if (normalized !== lang) setLang(normalized);
     }
-  }, [user?.language]);
+  }, [user?.language, lang, setLang]);
 
-  // Resolve to a supported language — graceful fallback to 'en' for DE/ES/PT etc.
-  const resolvedLang: Language = SUPPORTED_LANGS.has(lang) ? (lang as Language) : 'en';
-  const isRTL = RTL_LANGS.has(resolvedLang);
+  const language = normalizeLanguage(lang);
+  const isRTL = RTL.has(language);
 
-  // Apply RTL/LTR direction and lang attribute to <html> for correct font + layout rendering
   useEffect(() => {
     document.documentElement.setAttribute('dir', isRTL ? 'rtl' : 'ltr');
-    document.documentElement.setAttribute('lang', resolvedLang);
-  }, [resolvedLang, isRTL]);
+    document.documentElement.setAttribute('lang', language);
+  }, [language, isRTL]);
 
   const t = (key: TranslationKey): string => {
     const dict = translations as Record<string, Record<string, string>>;
-    return dict[resolvedLang]?.[key] || dict.en[key] || key;
+    return dict[language]?.[key] || dict.en[key] || key;
   };
 
   return (
-    <I18nContext.Provider value={{ t, language: resolvedLang, isRTL }}>
+    <I18nContext.Provider value={{ t, language, isRTL, supportedLanguages: SUPPORTED_LANGUAGES }}>
       {children}
     </I18nContext.Provider>
   );
