@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-label="SEWA AI Gateway repo-aligned concept architecture">
+  <defs>
+    <style>
+      .bg{fill:#0b1f1a}
+      .panel{fill:#102a23;stroke:#2f6f62;stroke-width:1.5}
+      .panel2{fill:#f6faf8;stroke:#7aa79a;stroke-width:1.5}
+      .panel3{fill:#fffaf0;stroke:#d6b26a;stroke-width:1.5}
+      .panel4{fill:#f8f9fb;stroke:#9aa7b2;stroke-width:1.5}
+      .title{font:700 28px Arial, Helvetica, sans-serif;fill:#ecf7f3}
+      .sub{font:500 14px Arial, Helvetica, sans-serif;fill:#cfe5de}
+      .h{font:700 18px Arial, Helvetica, sans-serif;fill:#163a31}
+      .h2{font:700 16px Arial, Helvetica, sans-serif;fill:#163a31}
+      .t{font:500 13px Arial, Helvetica, sans-serif;fill:#1f2d2a}
+      .ts{font:500 12px Arial, Helvetica, sans-serif;fill:#33413d}
+      .small{font:500 11px Arial, Helvetica, sans-serif;fill:#44524e}
+      .warn{font:700 12px Arial, Helvetica, sans-serif;fill:#7a2e00}
+      .badge{fill:#173f36;stroke:#5ea493;stroke-width:1}
+      .btxt{font:700 12px Arial, Helvetica, sans-serif;fill:#eaf7f2}
+      .arrow{stroke:#3b7f72;stroke-width:2.2;fill:none;marker-end:url(#arr)}
+      .arrow2{stroke:#8a6a2f;stroke-width:2;fill:none;stroke-dasharray:6 4;marker-end:url(#arr2)}
+      .arrow3{stroke:#6a7780;stroke-width:1.8;fill:none;stroke-dasharray:5 4;marker-end:url(#arr3)}
+      .note{font:600 12px Arial, Helvetica, sans-serif;fill:#f3f8f6}
+    </style>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#3b7f72"/></marker>
+    <marker id="arr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#8a6a2f"/></marker>
+    <marker id="arr3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#6a7780"/></marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1400" height="900"/>
+  <text class="title" x="40" y="48">SEWA AI Gateway ? Repo-Aligned Clinical Architecture (Concept)</text>
+  <text class="sub" x="40" y="72">CPU-first on-prem edge appliance for adult non-contrast head CT decision support. FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.</text>
+  <rect class="badge" x="40" y="90" rx="14" ry="14" width="230" height="28"/><text class="btxt" x="55" y="109">Decision support only ? no auto-clear</text>
+  <rect class="badge" x="280" y="90" rx="14" ry="14" width="260" height="28"/><text class="btxt" x="295" y="109">Consultant radiologist sign-off mandatory</text>
+  <rect class="badge" x="550" y="90" rx="14" ry="14" width="290" height="28"/><text class="btxt" x="565" y="109">Current deployed triage runtime: onnx-fp32-cpu</text>
+  <rect class="badge" x="850" y="90" rx="14" ry="14" width="270" height="28"/><text class="btxt" x="865" y="109">v3 locked routing: fail-closed (TBD thresholds)</text>
+
+  <!-- Hospital systems -->
+  <rect class="panel2" x="40" y="160" rx="12" ry="12" width="250" height="250"/>
+  <text class="h" x="60" y="190">Hospital Imaging (existing)</text>
+  <rect class="panel4" x="65" y="210" rx="8" ry="8" width="200" height="45"/><text class="h2" x="85" y="238">CT Scanner (NCCT head)</text>
+  <rect class="panel4" x="65" y="270" rx="8" ry="8" width="200" height="45"/><text class="h2" x="95" y="298">PACS / VNA / Modality</text>
+  <rect class="panel4" x="65" y="330" rx="8" ry="8" width="200" height="55"/><text class="h2" x="88" y="354">Radiologist Worklist /</text><text class="h2" x="105" y="372">Viewer (existing)</text>
+  <text class="small" x="65" y="402">Gateway failure must not interrupt CT/PACS.</text>
+
+  <!-- Gateway -->
+  <rect class="panel2" x="360" y="150" rx="14" ry="14" width="640" height="560"/>
+  <text class="h" x="385" y="182">SEWA AI Gateway (on-prem, local-first)</text>
+  <text class="ts" x="385" y="202">Hardened Linux + containers + signed updates + TPM/Secure Boot + encrypted NVMe (LUKS) + audit logs</text>
+
+  <rect class="panel4" x="385" y="225" rx="10" ry="10" width="270" height="120"/>
+  <text class="h2" x="405" y="250">1) DICOM / Integration Ingress</text>
+  <text class="t" x="405" y="272">? Receive authorised DICOM study</text>
+  <text class="t" x="405" y="290">? Validate modality/study completeness</text>
+  <text class="t" x="405" y="308">? Deterministic reject/abstain on bad input</text>
+  <text class="t" x="405" y="326">? Segmented LAN (PACS / Mgmt)</text>
+
+  <rect class="panel4" x="685" y="225" rx="10" ry="10" width="290" height="120"/>
+  <text class="h2" x="705" y="250">2) Preprocess + QC</text>
+  <text class="t" x="705" y="272">? Adult non-contrast head CT scope</text>
+  <text class="t" x="705" y="290">? DICOM decode, rescale, windowing</text>
+  <text class="t" x="705" y="308">? Input-quality checks / unsupported input</text>
+  <text class="t" x="705" y="326">? Traceable study metadata</text>
+
+  <rect class="panel4" x="385" y="370" rx="10" ry="10" width="590" height="150"/>
+  <text class="h2" x="405" y="395">3) SEWA AI Runtime (CPU-first V1, aligned to repo)</text>
+  <text class="t" x="405" y="418">? ONNX Runtime CPU inference (current deployed triage: onnx-fp32-cpu, demo_mode=false)</text>
+  <text class="t" x="405" y="436">? Explainability/provenance payload (image-linked evidence where available; demo/real labels explicit)</text>
+  <text class="t" x="405" y="454">? Safety gating components: RMD/OOD, conformal, AdaBN state, head-only MC (prototype-only; not for routing)</text>
+  <text class="t" x="405" y="472">? INT8 quantisation is a target only after ConvInteger/runtime/operator verification on deployed runtime</text>
+  <text class="t" x="405" y="490">? Optional discrete GPU is a future/benchmarked variant (not required for V1)</text>
+  <text class="warn" x="405" y="512">Fail-closed: /triage/study-v3-locked blocks when lock/embedding/safety prerequisites missing. v3 thresholds = TBD.</text>
+
+  <rect class="panel4" x="385" y="545" rx="10" ry="10" width="285" height="140"/>
+  <text class="h2" x="405" y="570">4) Result Packaging</text>
+  <text class="t" x="405" y="592">? Structured output + model/version trace</text>
+  <text class="t" x="405" y="610">? Uncertainty / abstain / processing-failure state</text>
+  <text class="t" x="405" y="628">? Audit IDs + timestamps</text>
+  <text class="t" x="405" y="646">? No autonomous clearance</text>
+  <text class="t" x="405" y="664">? auto_clear=false</text>
+
+  <rect class="panel4" x="690" y="545" rx="10" ry="10" width="285" height="140"/>
+  <text class="h2" x="710" y="570">5) Delivery / Write-back</text>
+  <text class="t" x="710" y="592">? DICOMweb STOW-RS Basic Text SR (repo)</text>
+  <text class="t" x="710" y="610">? HL7 v2 ORU^R01 MLLP (per-tenant, repo)</text>
+  <text class="t" x="710" y="628">? API/UI status for authorised users</text>
+  <text class="t" x="710" y="646">? All outputs routed to human review</text>
+  <text class="t" x="710" y="664">? No silent threshold/model changes</text>
+
+  <!-- Radiologist/reporting -->
+  <rect class="panel2" x="1065" y="160" rx="12" ry="12" width="295" height="250"/>
+  <text class="h" x="1085" y="190">Clinical Review (human)</text>
+  <rect class="panel4" x="1090" y="215" rx="8" ry="8" width="245" height="55"/>
+  <text class="h2" x="1110" y="238">Radiologist reviews original images</text>
+  <text class="small" x="1110" y="256">+ AI decision-support output (if available)</text>
+  <rect class="panel4" x="1090" y="285" rx="8" ry="8" width="245" height="55"/>
+  <text class="h2" x="1120" y="308">Sign-off required</text>
+  <text class="small" x="1105" y="326">Report approval gated; flagged cases need explicit ack</text>
+  <rect class="panel4" x="1090" y="355" rx="8" ry="8" width="245" height="40"/>
+  <text class="h2" x="1120" y="380">FHIR / audit / downstream systems</text>
+
+  <!-- Cloud optional -->
+  <rect class="panel3" x="1065" y="455" rx="12" ry="12" width="295" height="255"/>
+  <text class="h" x="1085" y="485">Optional managed services (approved only)</text>
+  <text class="t" x="1085" y="510">? No patient imaging sent to vendor cloud by default</text>
+  <text class="t" x="1085" y="530">? Site-approved telemetry/support only</text>
+  <text class="t" x="1085" y="550">? Signed model/config updates</text>
+  <text class="t" x="1085" y="570">? Staged rollout + rollback</text>
+  <text class="t" x="1085" y="590">? Central monitoring / fleet mgmt (future)</text>
+  <text class="warn" x="1085" y="620">Not required for local inference.</text>
+  <text class="warn" x="1085" y="638">No PHI export by default.</text>
+  <text class="warn" x="1085" y="656">Governance/DPIA/DSA required.</text>
+
+  <!-- arrows -->
+  <path class="arrow" d="M290 292 L360 292"/>
+  <path class="arrow" d="M655 285 L685 285"/>
+  <path class="arrow" d="M820 345 L820 370"/>
+  <path class="arrow" d="M520 345 L520 370"/>
+  <path class="arrow" d="M670 520 L760 545"/>
+  <path class="arrow" d="M590 520 L590 545"/>
+  <path class="arrow" d="M975 615 L1065 375"/>
+  <path class="arrow" d="M975 600 L1065 305"/>
+  <path class="arrow3" d="M1000 250 L1065 250"/>
+  <path class="arrow2" d="M1000 690 C1030 690, 1035 660, 1065 640"/>
+
+  <!-- labels -->
+  <text class="note" x="300" y="278">DICOM</text>
+  <text class="note" x="996" y="236">result/status</text>
+  <text class="note" x="1010" y="548">signed updates /</text>
+  <text class="note" x="1010" y="562">approved telemetry only</text>
+
+  <!-- footer -->
+  <rect x="40" y="760" width="1320" height="110" rx="10" ry="10" fill="#132f29" stroke="#4f8f82"/>
+  <text class="t" x="60" y="788" fill="#e8f3ef">Repo anchors: ai-services/triage/main.py (fail-closed /v3-locked, onnx-fp32-cpu) ? ai-services/triage/safety_gating.py ? backend/src/controllers/reportController.ts (sign-off gate) ? backend/src/services/pacsService.ts (STOW-RS SR) ? backend/src/services/hl7Service.ts (MLLP ORU) ? azure/k8s/configmap.yaml</text>
+  <text class="t" x="60" y="812" fill="#e8f3ef">Status honesty: shadow_mode_runtime_ready=false, v3_locked_routing_ready=false, adabn_active=false, head_only_mc checkpoint missing, no_lock_manifest. No CE/UKCA/MHRA/FDA/ISO certification claims. Concept only.</text>
+  <text class="t" x="60" y="836" fill="#e8f3ef">CONCEPT ILLUSTRATION ? NOT FOR MANUFACTURE ? NOT CLINICAL VALIDATION ? FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.</text>
+</svg>

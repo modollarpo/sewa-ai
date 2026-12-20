@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img" aria-label="SEWA AI Gateway clinical workflow concept">
+<defs>
+  <style>
+    .bg{fill:#fbfcfb}
+    .title{font:700 28px Arial, Helvetica, sans-serif;fill:#183a33}
+    .sub{font:500 14px Arial, Helvetica, sans-serif;fill:#39524d}
+    .box{fill:#ffffff;stroke:#5f7f78;stroke-width:1.6}
+    .box2{fill:#f5faf8;stroke:#7fa39a;stroke-width:1.4}
+    .danger{fill:#fff8f3;stroke:#d08a5a;stroke-width:1.6}
+    .h{font:700 16px Arial, Helvetica, sans-serif;fill:#183a33}
+    .t{font:500 12px Arial, Helvetica, sans-serif;fill:#243331}
+    .s{font:500 11px Arial, Helvetica, sans-serif;fill:#4a5a58}
+    .warn{font:700 12px Arial, Helvetica, sans-serif;fill:#8a4b00}
+    .arr{stroke:#3f8577;stroke-width:2.2;fill:none;marker-end:url(#m)}
+    .arrd{stroke:#b06a3b;stroke-width:2;fill:none;stroke-dasharray:6 4;marker-end:url(#m2)}
+  </style>
+  <marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#3f8577"/></marker>
+  <marker id="m2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b06a3b"/></marker>
+</defs>
+<rect class="bg" width="1600" height="980"/>
+<text class="title" x="40" y="46">SEWA AI Gateway ? Clinical Workflow &amp; Safety Boundary (Concept)</text>
+<text class="sub" x="40" y="70">Adult non-contrast head CT decision support. Local-first. No autonomous clearance. Consultant radiologist sign-off mandatory.</text>
+<text class="warn" x="40" y="92">FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE. v3 locked routing is fail-closed until signed Gate 2A lock + runtime prerequisites exist.</text>
+
+<rect class="box2" x="40" y="140" width="220" height="120" rx="12"/>
+<text class="h" x="75" y="175">1. CT Scanner</text>
+<text class="t" x="65" y="200">NCCT head study acquired</text>
+<text class="t" x="65" y="220">Existing hospital modality</text>
+<text class="s" x="65" y="242">No workflow change at scanner</text>
+
+<rect class="box2" x="300" y="140" width="220" height="120" rx="12"/>
+<text class="h" x="345" y="175">2. PACS / VNA</text>
+<text class="t" x="325" y="200">Stores source study</text>
+<text class="t" x="325" y="220">Routes authorised copy</text>
+<text class="s" x="325" y="242">Source of truth remains PACS</text>
+
+<rect class="box" x="560" y="120" width="280" height="170" rx="12"/>
+<text class="h" x="610" y="155">3. SEWA Gateway</text>
+<text class="t" x="585" y="180">Validate DICOM + supported scope</text>
+<text class="t" x="585" y="200">Preprocess + CPU-first ONNX runtime</text>
+<text class="t" x="585" y="220">Safety/uncertainty checks</text>
+<text class="t" x="585" y="240">Structured result + audit IDs</text>
+<text class="s" x="585" y="262">Local-first; no default PHI cloud export</text>
+
+<rect class="box2" x="880" y="140" width="250" height="120" rx="12"/>
+<text class="h" x="915" y="175">4. Result Delivery</text>
+<text class="t" x="905" y="200">STOW-RS SR (repo-implemented)</text>
+<text class="t" x="905" y="220">HL7 ORU MLLP (if configured)</text>
+<text class="s" x="905" y="242">Traceable to source study/model</text>
+
+<rect class="box2" x="1170" y="120" width="280" height="170" rx="12"/>
+<text class="h" x="1210" y="155">5. Radiologist Review</text>
+<text class="t" x="1195" y="180">Reviews original images first</text>
+<text class="t" x="1195" y="200">Views AI decision-support output</text>
+<text class="t" x="1195" y="220">Accepts / rejects / escalates</text>
+<text class="t" x="1195" y="240">Signs report (mandatory)</text>
+<text class="s" x="1195" y="262">Flagged cases require explicit ack</text>
+
+<path class="arr" d="M260 200 L300 200"/>
+<path class="arr" d="M520 200 L560 200"/>
+<path class="arr" d="M840 200 L880 200"/>
+<path class="arr" d="M1130 200 L1170 200"/>
+
+<!-- safe states -->
+<rect class="danger" x="560" y="350" width="590" height="250" rx="12"/>
+<text class="h" x="585" y="382">Safe output states (required)</text>
+<rect class="box" x="585" y="405" width="255" height="70" rx="8"/>
+<text class="h" x="600" y="428">Result available</text>
+<text class="t" x="600" y="448">Output passed technical checks.</text>
+<text class="t" x="600" y="464">Still advisory; radiologist decides.</text>
+<rect class="box" x="860" y="405" width="265" height="70" rx="8"/>
+<text class="h" x="875" y="428">Abstain / Uncertain</text>
+<text class="t" x="875" y="448">Insufficient confidence/quality.</text>
+<text class="t" x="875" y="464">No auto-clear; escalate to review.</text>
+<rect class="box" x="585" y="495" width="255" height="80" rx="8"/>
+<text class="h" x="600" y="518">Unsupported input</text>
+<text class="t" x="600" y="538">Wrong modality/scope/incomplete data.</text>
+<text class="t" x="600" y="554">Reject safely with reason.</text>
+<rect class="box" x="860" y="495" width="265" height="80" rx="8"/>
+<text class="h" x="875" y="518">Processing failure / unavailable</text>
+<text class="t" x="875" y="538">Runtime/system/network error.</text>
+<text class="t" x="875" y="554">No clinical result; normal PACS workflow continues.</text>
+
+<path class="arrd" d="M700 290 L700 350"/>
+<text class="s" x="710" y="325">every study ends in an explicit state</text>
+
+<!-- signoff gate -->
+<rect class="box" x="1170" y="350" width="280" height="250" rx="12"/>
+<text class="h" x="1200" y="382">Mandatory sign-off gate</text>
+<text class="t" x="1195" y="410">? Only authorised radiologist/admin can sign</text>
+<text class="t" x="1195" y="430">? Flagged AI result requires explicit ack</text>
+<text class="t" x="1195" y="450">? Approved report requires signedBy/signedAt</text>
+<text class="t" x="1195" y="470">? HL7/FHIR/PACS write-back only after sign</text>
+<text class="t" x="1195" y="490">? DB constraint: report_approved_requires_signature</text>
+<text class="warn" x="1195" y="525">No autonomous diagnosis.</text>
+<text class="warn" x="1195" y="545">No auto-clear.</text>
+<text class="warn" x="1195" y="565">Human accountability retained.</text>
+<path class="arr" d="M1130 500 L1170 500"/>
+
+<!-- runtime honesty -->
+<rect class="box2" x="40" y="660" width="1410" height="170" rx="12"/>
+<text class="h" x="65" y="692">Current repo/runtime honesty (must be shown in demos/docs)</text>
+<text class="t" x="65" y="720">Deployed triage: backend=onnx-fp32-cpu, demo_mode=false. INT8 is a target pending ConvInteger/runtime verification (mammography/retinal INT8 previously hit runtime issues).</text>
+<text class="t" x="65" y="742">Locked routing: /triage/study-v3-locked fail-closed when no valid lock manifest exists. v3 thresholds (lambda_v3/T_v3/tau_ood_v3/tau_epi_v3) = TBD; no v2a1/CQ500 import.</text>
+<text class="t" x="65" y="764">Production baseline: safety_degraded=true, shadow_mode_runtime_ready=false, v3_locked_routing_ready=false, adabn_active=false (n_samples_seen=0), head_only_mc=checkpoint_missing (/models/triage_v2.4.1.pt).</text>
+<text class="t" x="65" y="786">This is acceptable as a transparent pre-clinical concept/evidence trail. It is not clinical validation and not clearance/approval.</text>
+<text class="warn" x="65" y="812">CONCEPT ILLUSTRATION ? NOT FOR MANUFACTURE ? NOT CLINICAL VALIDATION ? FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.</text>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900" role="img" aria-label="SEWA AI Gateway external concept">
+<defs>
+  <style>
+    .bg{fill:#f7f8f8}
+    .title{font:700 28px Arial, Helvetica, sans-serif;fill:#183a33}
+    .sub{font:500 14px Arial, Helvetica, sans-serif;fill:#39524d}
+    .note{font:500 12px Arial, Helvetica, sans-serif;fill:#32413f}
+    .warn{font:700 12px Arial, Helvetica, sans-serif;fill:#8a4b00}
+    .label{font:700 13px Arial, Helvetica, sans-serif;fill:#183a33}
+    .small{font:500 11px Arial, Helvetica, sans-serif;fill:#dce8e5}
+    .dark{fill:#1f2527;stroke:#7f8a8d;stroke-width:1.5}
+    .metal{fill:#8f9699;stroke:#6e777a;stroke-width:1.5}
+    .panel{fill:#2a3133;stroke:#7f8a8d;stroke-width:1}
+    .port{fill:#101416;stroke:#8ea19c;stroke-width:1}
+    .led{fill:#39d7c3}
+    .led2{fill:#2dbfae}
+    .line{stroke:#567a73;stroke-width:1;fill:none}
+  </style>
+</defs>
+<rect class="bg" x="0" y="0" width="1500" height="900"/>
+<text class="title" x="40" y="46">SEWA AI Gateway ? External Concept (Desktop V1 + Rack Variant)</text>
+<text class="sub" x="40" y="70">Concept visuals for product identity/briefing only. Not a manufacturing drawing, not regulatory approval, and no certification marks.</text>
+<text class="warn" x="40" y="92">FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE. Do not depict CE/UKCA/MHRA/FDA/ISO/DTAC certification claims on concept hardware.</text>
+
+<!-- Desktop front -->
+<text class="label" x="90" y="150">V1 Desktop ? Front (360 x 140 mm face target)</text>
+<rect class="metal" x="90" y="180" rx="10" ry="10" width="560" height="180"/>
+<rect class="dark" x="110" y="200" rx="6" ry="6" width="520" height="140"/>
+<rect x="110" y="200" rx="6" ry="6" width="520" height="6" fill="#3fd6c4"/>
+<text x="150" y="282" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#f2f5f5">SEWA</text>
+<text x="300" y="274" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#d7e3e1">AI GATEWAY</text>
+<text x="300" y="294" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#9eb3af">CONCEPT / RESEARCH USE ONLY</text>
+<circle cx="510" cy="272" r="18" fill="#141819" stroke="#98a5a8"/>
+<circle cx="510" cy="272" r="6" fill="none" stroke="#d4dbdd" stroke-width="2"/>
+<circle cx="555" cy="316" r="4" class="led"/><text class="small" x="540" y="334">Power</text>
+<circle cx="585" cy="316" r="4" class="led2"/><text class="small" x="566" y="334">AI Engine</text>
+<circle cx="615" cy="316" r="4" class="led2"/><text class="small" x="598" y="334">Network</text>
+<circle cx="645" cy="316" r="4" class="led2"/><text class="small" x="632" y="334">Secure</text>
+<line class="line" x1="430" y1="180" x2="430" y2="140"/><text class="note" x="360" y="132">Matte black replaceable fascia</text>
+<line class="line" x1="640" y1="206" x2="700" y2="150"/><text class="note" x="705" y="152">Restrained status LEDs (no patient data)</text>
+
+<!-- Desktop rear -->
+<text class="label" x="760" y="150">V1 Desktop ? Rear (service/admin I/O concept)</text>
+<rect class="metal" x="760" y="180" rx="10" ry="10" width="560" height="180"/>
+<rect class="panel" x="790" y="210" width="120" height="110" rx="6"/>
+<text class="small" x="805" y="232">VENT / EXHAUST</text>
+<line x1="805" y1="245" x2="895" y2="245" stroke="#7f8b8e"/><line x1="805" y1="255" x2="895" y2="255" stroke="#7f8b8e"/><line x1="805" y1="265" x2="895" y2="265" stroke="#7f8b8e"/><line x1="805" y1="275" x2="895" y2="275" stroke="#7f8b8e"/><line x1="805" y1="285" x2="895" y2="285" stroke="#7f8b8e"/><line x1="805" y1="295" x2="895" y2="295" stroke="#7f8b8e"/>
+<rect class="port" x="940" y="230" width="70" height="34" rx="4"/><text class="small" x="955" y="252">LAN 1</text><text class="small" x="953" y="276">PACS</text>
+<rect class="port" x="1020" y="230" width="70" height="34" rx="4"/><text class="small" x="1035" y="252">LAN 2</text><text class="small" x="1038" y="276">MGMT</text>
+<rect class="port" x="1105" y="235" width="45" height="24" rx="3"/><text class="small" x="1112" y="252">USB</text>
+<rect class="port" x="1158" y="235" width="55" height="24" rx="3"/><text class="small" x="1168" y="252">HDMI</text>
+<rect class="port" x="1230" y="220" width="70" height="95" rx="5"/><text class="small" x="1248" y="246">AC IN</text><text class="small" x="1240" y="286">100-240V</text><text class="small" x="1248" y="304">SW</text>
+<text class="note" x="940" y="340">USB disabled/access-controlled in deployed config. HDMI maintenance only.</text>
+<line class="line" x1="1248" y1="220" x2="1265" y2="145"/><text class="note" x="1185" y="138">No CE/UKCA mark on concept art</text>
+
+<!-- Rack variant -->
+<text class="label" x="90" y="455">Future Concept Variant ? Rack Mount (1U class, optional)</text>
+<rect class="metal" x="90" y="480" rx="6" ry="6" width="1230" height="110"/>
+<rect class="dark" x="110" y="495" rx="4" ry="4" width="1190" height="80"/>
+<rect x="110" y="495" rx="4" ry="4" width="1190" height="5" fill="#3fd6c4"/>
+<circle cx="145" cy="535" r="5" fill="#111" stroke="#9aa5a8"/><circle cx="170" cy="535" r="5" fill="#111" stroke="#9aa5a8"/>
+<circle cx="1250" cy="535" r="5" fill="#111" stroke="#9aa5a8"/><circle cx="1275" cy="535" r="5" fill="#111" stroke="#9aa5a8"/>
+<text x="250" y="545" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#f2f5f5">SEWA</text>
+<text x="360" y="538" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#d7e3e1">AI GATEWAY ? RACK CONCEPT</text>
+<circle cx="1040" cy="548" r="4" class="led"/><text class="small" x="1026" y="565">Power</text>
+<circle cx="1090" cy="548" r="4" class="led2"/><text class="small" x="1070" y="565">AI Engine</text>
+<circle cx="1140" cy="548" r="4" class="led2"/><text class="small" x="1121" y="565">Network</text>
+<circle cx="1190" cy="548" r="4" class="led2"/><text class="small" x="1174" y="565">Secure</text>
+
+<!-- notes -->
+<rect x="90" y="640" width="1230" height="190" rx="10" fill="#ffffff" stroke="#8aa39c"/>
+<text class="label" x="115" y="672">Design notes (repo-aligned)</text>
+<text class="note" x="115" y="700">? V1 default is CPU-first desktop appliance (ONNX FP32 runtime today; INT8 only after runtime verification). Optional GPU is a future variant, not default.</text>
+<text class="note" x="115" y="722">? Front panel states are operational only (Power / AI Engine / Network / Secure-Fault). No clinical claim, no diagnosis, no auto-clear.</text>
+<text class="note" x="115" y="744">? Rear I/O is minimum necessary: PACS LAN, management LAN, locked service USB, maintenance display, AC inlet/switch. No exposed debug/reset in routine operation.</text>
+<text class="note" x="115" y="766">? Use existing hospital workflow (PACS/DICOM/HL7). Radiologist reviews original images and signs off final report.</text>
+<text class="note" x="115" y="788">? Concept only: no fake serials/certification marks/revision stamps. Hardware claims must be backed by BOM, tests, and governance evidence.</text>
+<text class="note" x="115" y="810">CONCEPT ILLUSTRATION ? NOT FOR MANUFACTURE ? NOT CLINICAL VALIDATION ? FEASIBILITY ON PUBLIC DATA. NOT CLINICAL EVIDENCE.</text>
+</svg>
