@@ -138,9 +138,12 @@ jobs:
       - run: npm run build
         working-directory: frontend
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: frontend-dist
           path: frontend/dist/
+          retention-days: 1
+          if-no-files-found: ignore
 
   # ── Container Builds (main only) ──
   build-backend:

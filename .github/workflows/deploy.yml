@@ -106,9 +106,12 @@ jobs:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: backend-coverage
           path: backend/coverage/
+          retention-days: 1
+          if-no-files-found: ignore
 
 
 # ─────────────────────────────────────────────
@@ -133,7 +136,12 @@ jobs:
           VITE_SOCKET_URL: ${{ vars.VITE_SOCKET_URL || 'https://api.sewaxai.health' }}
           VITE_APP_ENV: production
       - uses: actions/upload-artifact@v4
-        with: { name: frontend-dist, path: frontend/dist/ }
+        continue-on-error: true
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+          retention-days: 1
+          if-no-files-found: ignore
 
 # ─────────────────────────────────────────────
 # 3. AI SERVICE TESTS (Python)
