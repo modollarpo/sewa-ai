@@ -33,6 +33,35 @@ except Exception:
     pass
 LOCK_MANIFEST_PATH = Path(os.getenv("GATE_V3_LOCK_PATH", str(CALIBRATION_DIR / "gate_v3_lock.json")))
 
+_LOCK_PLACEHOLDERS = {"", "TBD", "NULL", "NONE", "TODO", "PLACEHOLDER"}
+_LOCK_REQUIRED_TEXT = ["code_commit", "signed_by", "signed_at", "seed", "split_policy"]
+_LOCK_REQUIRED_SHA256 = ["checkpoint_sha256", "onnx_sha256", "calibration_manifest_sha256"]
+
+
+def _lock_integrity_problem(data: Dict[str, Any]) -> Optional[str]:
+    """Return a reason string if the lock manifest fails integrity checks, else None.
+
+    Verifies the self-hash (canonical JSON of the manifest minus manifest_sha256) and that
+    provenance fields are populated, not placeholders. This is NOT a signature check.
+    """
+    import hashlib
+
+    body = {k: v for k, v in data.items() if k != "manifest_sha256"}
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), default=str)
+    if hashlib.sha256(canonical.encode("utf-8")).hexdigest() != str(data.get("manifest_sha256", "")).lower():
+        return "manifest_hash_mismatch"
+    for k in _LOCK_REQUIRED_TEXT:
+        v = data.get(k)
+        if v is None or str(v).strip().upper() in _LOCK_PLACEHOLDERS:
+            return f"missing_or_placeholder:{k}"
+    if not isinstance(data.get("seed"), int):
+        return "seed_not_integer"
+    for k in _LOCK_REQUIRED_SHA256:
+        v = str(data.get(k, "")).lower()
+        if len(v) != 64 or any(c not in "0123456789abcdef" for c in v):
+            return f"invalid_sha256:{k}"
+    return None
+
 class AdaptiveBatchNorm:
     """
     Zero-label AdaBN (Adaptive Batch Normalization) for test-time domain adaptation.
@@ -524,18 +553,20 @@ class SafetyGateOrchestrator:
                 return info
             vals[k] = fv
 
-        info.update({
-            "status": "locked",
-            "locked": True,
-            "reason": "ok",
-            "version": data.get("version"),
-            "locked_utc": data.get("locked_utc"),
-            "manifest_sha256": data.get("manifest_sha256"),
-            "thresholds": vals,
-        })
+        integrity_problem = _lock_integrity_problem(data)
+        if integrity_problem:
+            info.update({"status": "invalid", "locked": False, "reason": integrity_problem})
+            self.lock_manifest = data
+            self.lock_state = "invalid"
+            self.lock_reason = info["reason"]
+            return info
+
+        # No cryptographic signature scheme is implemented in this repository. A lock is
+        # therefore never accepted as signed; locked routing stays fail-closed.
+        info.update({"status": "unverified", "locked": False, "reason": "signature_unverified"})
         self.lock_manifest = data
-        self.lock_state = "locked"
-        self.lock_reason = "ok"
+        self.lock_state = "unverified"
+        self.lock_reason = info["reason"]
         return info
         
     def initialize(

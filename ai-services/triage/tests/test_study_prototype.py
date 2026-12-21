@@ -118,6 +118,12 @@ def test_study_v3_locked_endpoint_fails_closed_when_manifest_locked_but_gates_un
             orch.lock_state = "unlocked"
             orch.lock_reason = "no_lock_manifest"
             orch.lock_manifest_path = lock
+            # Stub a validated lock so the test exercises the fail-closed path for unmeasured gates.
+            locked_info = {
+                "status": "locked", "locked": True, "reason": "ok",
+                "thresholds": {"lambda_v3": 0.03, "T_v3": 1.0, "tau_ood_v3": 50.0, "tau_epi_v3": 0.01},
+            }
+            monkeypatch.setattr(orch, "load_lock_manifest", lambda: locked_info)
             # Ensure gates are not falsely active in this unit context.
             orch.rmd.fitted = False
             orch.adabn.stats_updated = False

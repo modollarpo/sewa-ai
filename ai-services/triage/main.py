@@ -128,6 +128,8 @@ INPUT_SHAPE   = (1, 3, 224, 224)
 ACTIVE_BACKEND = "unknown"
 DEMO_MODE      = True
 FAIL_CLOSED_ON_MISSING_MODEL = os.getenv("FAIL_CLOSED_ON_MISSING_MODEL", "false").lower() == "true"
+REQUIRE_SITE_CALIBRATION = os.getenv("REQUIRE_SITE_CALIBRATION", "false").lower() == "true"
+READINESS_REQUIRE_SAFETY = os.getenv("READINESS_REQUIRE_SAFETY", "false").lower() == "true"
 
 ALLOWED_ORIGINS = os.getenv(
     "ALLOWED_ORIGINS",
@@ -185,6 +187,18 @@ async def lifespan(app: FastAPI):
             logger.info("[Triage] Safety gates initialized (AdaBN, RMD, Conformal)")
         except Exception as e:
             logger.warning(f"Safety gate init failed: {e}")
+            if REQUIRE_SITE_CALIBRATION:
+                raise RuntimeError(f"REQUIRE_SITE_CALIBRATION=true but safety gate init failed: {e}") from e
+    if REQUIRE_SITE_CALIBRATION and not (
+        SAFETY_ENABLED
+        and safety_orchestrator
+        and safety_orchestrator.rmd.fitted
+        and safety_orchestrator.conformal.calibrated
+    ):
+        raise RuntimeError(
+            "REQUIRE_SITE_CALIBRATION=true but site calibration (RMD fit / conformal threshold) is not loaded; "
+            "refusing to start with unfitted safety gates."
+        )
 
     _batch_queue = MicroBatchQueue(
         model_id=MODEL_ID,
@@ -1142,6 +1156,31 @@ async def health() -> JSONResponse:
             "drift_monitoring": drift_status,
             "errors": errors,
         }
+    )
+
+
+@app.get("/readyz")
+async def readyz() -> JSONResponse:
+    """Readiness probe. Non-200 while the model is unloaded, or (when READINESS_REQUIRE_SAFETY=true)
+    while safety gates are degraded. Liveness/truthful state stays on /health."""
+    model_loaded = MODEL_ID in registry.loaded_models
+    safety_degraded = bool(
+        not SAFETY_ENABLED
+        or not safety_orchestrator
+        or not safety_orchestrator.adabn.stats_updated
+        or not safety_orchestrator.rmd.fitted
+        or not (feature_extractor and feature_extractor.status == "ready")
+    )
+    ready = model_loaded and not (READINESS_REQUIRE_SAFETY and safety_degraded)
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={
+            "ready": ready,
+            "model_loaded": model_loaded,
+            "safety_degraded": safety_degraded,
+            "readiness_requires_safety": READINESS_REQUIRE_SAFETY,
+            "not_for_clinical_use": True,
+        },
     )
 
 
