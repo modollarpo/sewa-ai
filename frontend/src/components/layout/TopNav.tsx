@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import { useTranslation } from '../../i18n/I18nContext';
+import { REVIEWED_LANGUAGES } from '../../i18n/translations';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../../services/apiClient';
 import { FeedbackModal } from '../shared/FeedbackModal';
@@ -24,14 +25,8 @@ const REGIONS = [
   { key:'gh', label:'🇬🇭 Ghana',           currency:'GHS', compliance:'DPA 2012', timezone:'Africa/Accra',  server:'South Africa North' },
   { key:'in', label:'🇮🇳 India',           currency:'INR', compliance:'DPDP',     timezone:'Asia/Kolkata',  server:'Central India' },
 ];
-const LANGS = [
-  { key:'en', label:'EN', name:'English' },
-  { key:'fr', label:'FR', name:'Fran?ais' },
-  { key:'yo', label:'YO', name:'Yor?b?' },
-  { key:'sw', label:'SW', name:'Kiswahili' },
-  { key:'ar', label:'AR', name:'???????' },
-  { key:'hi', label:'HI', name:'??????' },
-] as const;
+// Draft locales (reviewed: false) stay out of the patient/clinician-facing selector.
+const LANGS: Array<{ key: string; label: string; name: string }> = REVIEWED_LANGUAGES.map((l: { code: string; label: string; nativeName: string }) => ({ key: l.code, label: l.label, name: l.nativeName }));
 const ROLE_LABELS: Record<string,string> = {
   radiologist:'Radiologist', doctor:'Physician', admin:'Hospital Admin',
   superadmin:'Super Admin', patient:'Patient', technician:'Technician',
@@ -249,7 +244,7 @@ export function TopNav({ user, unreadCount, onNotifClick, onProfileClick, onNavi
                 ))}
               </div>
               <div style={{ fontSize:'9px', color:C.textLo, padding:'8px 8px 2px', lineHeight:1.4, fontFamily:"'IBM Plex Sans', system-ui, sans-serif", borderTop:`1px solid ${C.border}`, marginTop:6 }}>
-                UI supports EN/FR/YO/SW/AR/HI. Browser language is auto-detected; unsupported languages fall back to English.
+                Only reviewed interface languages are selectable. Unreviewed draft translations are hidden until a native speaker signs them off.
               </div>
             </div>
           </Dropdown>
