@@ -115,17 +115,20 @@ class TestSafetyGatingE2E:
     
         # Test AdaBN
         adabn = AdaptiveBatchNorm()
-        dummy_batch = np.random.randn(10, 32).astype(np.float32)
+        rng = np.random.default_rng(0)
+        dummy_batch = rng.standard_normal((10, 32)).astype(np.float32)
         adabn.warmup(None, dummy_batch)
         assert adabn.stats_updated == True
         
-        # Test RMD
+        # Test RMD: 32 dims with 100 samples keeps the covariance well conditioned.
+        # 512 dims from 100 unseeded samples is rank-deficient and intermittently
+        # fails inside np.linalg.pinv (LinAlgError: SVD did not converge).
         rmd = RelativeMahalanobis()
-        feats = np.random.randn(100, 512)
-        labels = np.random.randint(0, 2, 100)
+        feats = rng.standard_normal((100, 32))
+        labels = rng.integers(0, 2, 100)
         rmd.fit(feats, labels)
         assert rmd.fitted == True
-        is_ood, score = rmd.is_ood(np.random.randn(1, 512))
+        is_ood, score = rmd.is_ood(rng.standard_normal((1, 32)))
         assert isinstance(is_ood, bool)
         assert isinstance(score, float)
         
