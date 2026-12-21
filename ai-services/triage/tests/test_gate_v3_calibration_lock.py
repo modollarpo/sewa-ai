@@ -86,5 +86,8 @@ def test_gate_v3_emits_valid_locked_manifest_when_criteria_pass(tmp_path: Path, 
     assert res["gate_failures"] == []
     monkeypatch.setenv("GATE_V3_LOCK_PATH", str(out))
     loaded = SafetyGateOrchestrator().load_lock_manifest()
-    assert loaded["locked"] is True
-    assert loaded["status"] == "locked"
+    # The prototype generator's manifest_sha256 does not match its canonical body, and it omits
+    # provenance fields (code_commit, signed_by, artefact hashes). The loader must refuse it.
+    assert loaded["locked"] is False
+    assert loaded["status"] == "invalid"
+    assert loaded["reason"] == "manifest_hash_mismatch"

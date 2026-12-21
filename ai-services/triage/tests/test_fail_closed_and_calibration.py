@@ -119,11 +119,14 @@ def test_fail_closed_env_flag_present_in_triage_and_uncertainty() -> None:
 
 
 def test_production_configmap_arms_fail_closed_after_model_verification() -> None:
-    """The `models` share was verified on 2026-12-14 (triage_v2.4.1.onnx present,
-    demo_mode=false), so production must now refuse to serve demo weights."""
+    """The `models` share was verified (triage_v2.4.1.onnx present, demo_mode=false), so
+    production must refuse to serve demo weights. The verification date is checked for
+    presence, not a fixed value, so re-verification does not break this test."""
+    import re
+
     configmap = (ROOT / "azure" / "k8s" / "configmap.yaml").read_text(encoding="utf-8")
     assert "\n  FAIL_CLOSED_ON_MISSING_MODEL: \"true\"" in configmap
-    assert "VERIFIED 2026-12-14" in configmap
+    assert re.search(r"VERIFIED \d{4}-\d{2}-\d{2}", configmap)
 
     triage_src = (ROOT / "ai-services" / "triage" / "main.py").read_text(encoding="utf-8")
     assert '"adabn_active"' in triage_src
