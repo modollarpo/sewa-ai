@@ -1,7 +1,7 @@
 ﻿import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { translations, SUPPORTED_LANGUAGES, type Language } from '../i18n/translations';
+import { translations, SUPPORTED_LANGUAGES, REVIEWED_LANGUAGES, type Language } from '../i18n/translations';
 
 const languages = Object.keys(translations) as Language[];
 const enKeys = Object.keys(translations.en).sort();
@@ -50,5 +50,26 @@ describe('i18n catalogue', () => {
       const pattern = scriptPattern[lang.code];
       if (pattern) expect(lang.nativeName, lang.code).toMatch(pattern);
     }
+  });
+
+
+  it('only reviewed locales are exposed for selection and unreviewed drafts are hidden', () => {
+    expect(REVIEWED_LANGUAGES.map((l) => l.code)).toEqual(['en']);
+    for (const lang of SUPPORTED_LANGUAGES) {
+      if (lang.code === 'en') expect(lang.reviewed).toBe(true);
+      else expect(lang.reviewed, `${lang.code} must stay unreviewed until native-speaker sign-off`).toBe(false);
+    }
+  });
+
+  it('patient/clinician language selector uses reviewed locales only', () => {
+    const topNav = readFileSync(join(__dirname, '../components/layout/TopNav.tsx'), 'utf8');
+    expect(topNav).toContain('REVIEWED_LANGUAGES');
+    expect(topNav).not.toMatch(/const LANGS\s*=\s*SUPPORTED_LANGUAGES/);
+  });
+
+  it('UI i18n context never renders an unreviewed draft locale', () => {
+    const ctx = readFileSync(join(__dirname, '../i18n/I18nContext.tsx'), 'utf8');
+    expect(ctx).toContain('REVIEWED.has');
+    expect(ctx).toMatch(/requested/);
   });
 });

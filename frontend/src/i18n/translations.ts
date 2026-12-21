@@ -8,14 +8,27 @@
 
 export type Language = 'en' | 'fr' | 'yo' | 'sw' | 'ar' | 'hi';
 
-export const SUPPORTED_LANGUAGES: { code: Language; label: string; name: string; nativeName: string; rtl?: boolean }[] = [
-  { code: 'en', label: 'EN', name: 'English', nativeName: 'English' },
-  { code: 'fr', label: 'FR', name: 'French', nativeName: 'Français' },
-  { code: 'yo', label: 'YO', name: 'Yoruba', nativeName: 'Yorùbá' },
-  { code: 'sw', label: 'SW', name: 'Swahili', nativeName: 'Kiswahili' },
-  { code: 'ar', label: 'AR', name: 'Arabic', nativeName: 'العربية', rtl: true },
-  { code: 'hi', label: 'HI', name: 'Hindi', nativeName: 'हिन्दी' },
+export type LanguageOption = {
+  code: Language;
+  label: string;
+  name: string;
+  nativeName: string;
+  rtl?: boolean;
+  reviewed: boolean;
+};
+
+// Only `reviewed: true` locales may be exposed in patient/clinician-facing UI.
+// fr/sw/yo/ar/hi remain UNREVIEWED DRAFTS until a qualified native speaker signs off.
+export const SUPPORTED_LANGUAGES: LanguageOption[] = [
+  { code: 'en', label: 'EN', name: 'English', nativeName: 'English', reviewed: true },
+  { code: 'fr', label: 'FR', name: 'French', nativeName: 'Français', reviewed: false },
+  { code: 'yo', label: 'YO', name: 'Yoruba', nativeName: 'Yorùbá', reviewed: false },
+  { code: 'sw', label: 'SW', name: 'Swahili', nativeName: 'Kiswahili', reviewed: false },
+  { code: 'ar', label: 'AR', name: 'Arabic', nativeName: 'العربية', rtl: true, reviewed: false },
+  { code: 'hi', label: 'HI', name: 'Hindi', nativeName: 'हिन्दी', reviewed: false },
 ];
+
+export const REVIEWED_LANGUAGES = SUPPORTED_LANGUAGES.filter((l) => l.reviewed);
 
 export const translations = {
   en: {

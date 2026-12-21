@@ -14,6 +14,7 @@ interface I18nContextType {
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
 const SUPPORTED = new Set<string>(SUPPORTED_LANGUAGES.map((l) => l.code));
+const REVIEWED = new Set<string>(SUPPORTED_LANGUAGES.filter((l) => l.reviewed).map((l) => l.code));
 const RTL = new Set<string>(SUPPORTED_LANGUAGES.filter((l) => l.rtl).map((l) => l.code));
 
 export const normalizeLanguage = (value?: string | null): Language => {
@@ -33,12 +34,15 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user?.language, lang, setLang]);
 
-  const language = normalizeLanguage(lang);
+  const requested = normalizeLanguage(lang);
+  // Unreviewed drafts must never render in patient/clinician-facing UI.
+  const language = (REVIEWED.has(requested) ? requested : 'en') as Language;
   const isRTL = RTL.has(language);
 
   useEffect(() => {
     document.documentElement.setAttribute('dir', isRTL ? 'rtl' : 'ltr');
     document.documentElement.setAttribute('lang', language);
+    document.documentElement.dataset.locale = language;
   }, [language, isRTL]);
 
   const t = (key: TranslationKey): string => {
