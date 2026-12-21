@@ -233,12 +233,13 @@ jobs:
           scan-type: fs
           scan-ref: .
           severity: CRITICAL,HIGH
-          exit-code: 0          # Don't fail pipeline on vulnerabilities for now
+          exit-code: 1
+          ignore-unfixed: true
           format: table
       - name: Dependency audit — backend (yarn)
-        run: cd backend && yarn audit --level high || true
+        run: cd backend && yarn audit --level high
       - name: Dependency audit — frontend (npm)
-        run: cd frontend && npm audit --audit-level=high || true
+        run: cd frontend && npm audit --audit-level=high
 
 # ─────────────────────────────────────────────
 # 4.5. SAFETY VALIDATION GATE
@@ -326,13 +327,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Azure ACR
-      - name: Login to Azure ACR
-        uses: azure/docker-login@v1
+      # Azure ACR via OIDC (no long-lived registry password)
+      - uses: azure/login@v2
         with:
-          login-server: sewaaieuprodacr.azurecr.io
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION }}
+      - name: Login to Azure ACR
+        run: az acr login --name sewaaieuprodacr
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -343,7 +345,6 @@ jobs:
           SHORT_SHA=$(echo ${{ github.sha }} | head -c8)
           BRANCH=$(echo ${{ github.ref_name }} | sed 's/\//-/g')
           echo "tag=${BRANCH}-${SHORT_SHA}" >> $GITHUB_OUTPUT
-          echo "latest=${BRANCH}-latest" >> $GITHUB_OUTPUT
 
       - name: Build and push
         uses: docker/build-push-action@v5
@@ -353,7 +354,6 @@ jobs:
           push: true
           tags: |
             sewaaieuprodacr.azurecr.io/sewa-${{ matrix.service }}:${{ steps.tag.outputs.tag }}
-            sewaaieuprodacr.azurecr.io/sewa-${{ matrix.service }}:${{ steps.tag.outputs.latest }}
           cache-from: type=registry,ref=sewaaieuprodacr.azurecr.io/sewa-${{ matrix.service }}:cache
           cache-to:   type=registry,ref=sewaaieuprodacr.azurecr.io/sewa-${{ matrix.service }}:cache,mode=max
 
@@ -403,9 +403,6 @@ jobs:
       - name: Provision Kubernetes secrets from Key Vault
         run: |
           bash azure/scripts/provision-k8s-secrets.sh
-        env:
-          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
-          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
       - name: Deploy to AKS
         run: |
           SHORT_SHA=$(echo ${{ github.sha }} | head -c8)
@@ -465,9 +462,6 @@ jobs:
       - name: Provision Kubernetes secrets from Key Vault
         run: |
           bash azure/scripts/provision-k8s-secrets.sh
-        env:
-          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
-          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
       - name: Rolling deploy — all services
         run: |
           SHORT_SHA=$(echo ${{ github.sha }} | head -c8)
@@ -490,8 +484,9 @@ jobs:
             IMG="${PAIR##*:}"
             kubectl set image deployment/${dep} ${CONTAINER}=sewaaieuprodacr.azurecr.io/${IMG}:${TAG} -n sewa-ai
           done
-          kubectl rollout status deployment/sewa-backend   -n sewa-ai --timeout=600s
-          kubectl rollout status deployment/sewa-frontend  -n sewa-ai --timeout=300s
+          for dep in "${!DEPLOY[@]}"; do
+            kubectl rollout status deployment/${dep} -n sewa-ai --timeout=600s
+          done
       - name: Production health check
         run: |
           sleep 30
