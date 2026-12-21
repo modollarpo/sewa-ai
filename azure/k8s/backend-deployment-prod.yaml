@@ -32,8 +32,6 @@ spec:
         fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
-      imagePullSecrets:
-      - name: acr-secret
       volumes:
       - name: tmp
         emptyDir: {}
