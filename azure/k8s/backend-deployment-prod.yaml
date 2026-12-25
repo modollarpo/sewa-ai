@@ -22,6 +22,7 @@ spec:
     metadata:
       labels:
         app: sewa-backend
+        azure.workload.identity/use: "true"  # Federated token for Key Vault per-tenant secret refs
       annotations:
         azure.workload.identity/inject-proxy-sidecar: "true"  # For network isolation
     spec:
