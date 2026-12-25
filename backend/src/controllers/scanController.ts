@@ -108,7 +108,7 @@ export async function uploadScan(req: Request, res: Response, next: NextFunction
     });
 
     // FHIR ImagingStudy creation (Feature 4)
-    const tenantFhir = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { fhirBaseUrl: true, fhirAuthEncrypted: true } as any });
+    const tenantFhir = (await (prisma as any).tenant?.findUnique?.({ where: { id: tenantId }, select: { fhirBaseUrl: true, fhirAuthEncrypted: true } })) || null;
     let capturedFhir: any = null;
     const fhirOpts = { baseUrl: (tenantFhir as any)?.fhirBaseUrl || (scan as any).tenant?.fhirBaseUrl || null, auth: await decryptFhirAuthConfig((tenantFhir as any)?.fhirAuthEncrypted), capture: (env: any) => { capturedFhir = env; } };
     const fhirStudyId = await createFHIRImagingStudy(scan, fhirOpts as any).catch((err: any): null => {
@@ -122,7 +122,7 @@ export async function uploadScan(req: Request, res: Response, next: NextFunction
     }
 
     // HL7v2 ORM message (Feature 9)
-    const tenantHl7 = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { hl7ConfigEncrypted: true } as any });
+    const tenantHl7 = (await (prisma as any).tenant?.findUnique?.({ where: { id: tenantId }, select: { hl7ConfigEncrypted: true } })) || null;
     let capturedHl7: any = null;
     const hl7Runtime = { ...(await decryptHl7Config((tenantHl7 as any)?.hl7ConfigEncrypted)), capture: (env: any) => { capturedHl7 = env; } };
     const hl7OrderId = await sendHL7ORM(scan, hl7Runtime as any).catch((err: any): null => {

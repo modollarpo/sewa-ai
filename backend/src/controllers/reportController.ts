@@ -143,7 +143,7 @@ export async function signReport(req: Request, res: Response, next: NextFunction
         where: { id: report.scanId }, 
         include: { aiResult: true, patient: { include: { user: true } } } 
       });
-      const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { fhirBaseUrl: true, fhirAuthEncrypted: true } as any });
+      const tenant = (await (prisma as any).tenant?.findUnique?.({ where: { id: tenantId }, select: { fhirBaseUrl: true, fhirAuthEncrypted: true } })) || null;
       let capturedFhir: any = null;
       const fhirOpts = { baseUrl: (tenant as any)?.fhirBaseUrl || report.scan?.tenant?.fhirBaseUrl || null, auth: await decryptFhirAuthConfig((tenant as any)?.fhirAuthEncrypted), capture: (env: any) => { capturedFhir = env; } };
 
@@ -161,7 +161,7 @@ export async function signReport(req: Request, res: Response, next: NextFunction
     if (fhirId) await prisma.report.update({ where: { id }, data: { fhirDiagnosticReportId: fhirId } });
 
     // HL7v2 ORU dispatch (Feature 9)
-    const tenantHl7 = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { hl7ConfigEncrypted: true } as any });
+    const tenantHl7 = (await (prisma as any).tenant?.findUnique?.({ where: { id: tenantId }, select: { hl7ConfigEncrypted: true } })) || null;
     const hl7ConfigResolved = await decryptHl7Config((tenantHl7 as any)?.hl7ConfigEncrypted);
     let capturedHl7: any = null;
     const hl7Runtime = { ...hl7ConfigResolved, capture: (env: any) => { capturedHl7 = env; } };
@@ -170,7 +170,7 @@ export async function signReport(req: Request, res: Response, next: NextFunction
     await recordIntegrationDelivery({ tenantId, type: 'HL7_ORU', status: hl7Id ? 'success' : 'failed', target: report.scan.tenant?.hl7Endpoint || null, requestId: signed.id, externalId: hl7Id, scanId: report.scanId, reportId: signed.id, replayPayload: capturedHl7, lastError: hl7Id ? null : 'HL7 send failed or no ACK' });
 
     // PACS DICOMweb STOW-RS Structured Report write-back (non-blocking)
-    const tenantPacs = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { pacsAuthEncrypted: true } as any });
+    const tenantPacs = (await (prisma as any).tenant?.findUnique?.({ where: { id: tenantId }, select: { pacsAuthEncrypted: true } })) || null;
     const pacsAuth = await decryptPacsAuthConfig((tenantPacs as any)?.pacsAuthEncrypted);
     const pacsSrSopUid = await sendDicomSRToPacs(signed, report.scan, pacsAuth as any, hl7ConfigResolved.pacsMtls as any).catch((e: any): null => { logger.warn(`PACS SR write-back failed: ${e.message}`); return null; });
     await recordIntegrationDelivery({ tenantId, type: 'PACS_STOW_SR', status: pacsSrSopUid ? 'success' : 'failed', target: report.scan.tenant?.pacsEndpoint || null, requestId: signed.id, externalId: pacsSrSopUid, scanId: report.scanId, reportId: signed.id, lastError: pacsSrSopUid ? null : 'PACS STOW-RS write failed (check DICOMweb endpoint/auth)' });
