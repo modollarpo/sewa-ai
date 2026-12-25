@@ -1,5 +1,6 @@
 // SEWA XAI — HospitalAdminDashboard.tsx
 // Hospital administration: staff mgmt, RBAC, integration health, billing, audit
+/* eslint-disable @typescript-eslint/no-explicit-any -- legacy admin dashboard uses loosely typed API fixtures across all tabs */
 import React, { useState, useEffect, useMemo } from 'react';
 import { useHospitalAdminData } from '../../hooks/useDashboardData';
 import { apiClient } from '../../services/apiClient';
