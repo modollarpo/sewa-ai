@@ -88,6 +88,59 @@ export function HospitalAdminDashboard() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [selectedStaff, setSelectedStaff] = useState<{id:string;firstName?:string;lastName?:string;email?:string;role?:string;status?:string} | null>(null);
   const [actionType, setActionType] = useState<'invite'|'edit'|'suspend'|null>(null);
+  const [integrationForm, setIntegrationForm] = useState<any>({ fhirBaseUrl:'', hl7Endpoint:'', pacsEndpoint:'', fhirAuthMode:'none', fhirToken:'', fhirAuthRef:'', fhirTokenUrl:'', fhirClientId:'', fhirClientSecret:'', fhirScope:'', pacsAuthMode:'none', pacsToken:'', pacsAuthRef:'', pacsUsername:'', pacsPassword:'', hl7Tls:false, hl7ExpectAck:true, hl7MtlsCertRef:'', hl7MtlsKeyRef:'', hl7MtlsCaRef:'', pacsMtlsCertRef:'', pacsMtlsKeyRef:'', pacsMtlsCaRef:'', profile:'generic' });
+  const [integrationBusy, setIntegrationBusy] = useState<string | null>(null);
+  const [validationResult, setValidationResult] = useState<any>(null);
+  const [deliveries, setDeliveries] = useState<any[]>([]);
+  const [deliveriesLoading, setDeliveriesLoading] = useState(false);
+  const [deliveryFilters, setDeliveryFilters] = useState<{ type: string; status: string; deadLetter: boolean }>({ type: '', status: '', deadLetter: false });
+  const [selectedDelivery, setSelectedDelivery] = useState<any>(null);
+  const [secretMeta, setSecretMeta] = useState<any>(null);
+  const [rotationScope, setRotationScope] = useState<'all'|'fhirAuth'|'pacsAuth'>('all');
+  const [rotationRef, setRotationRef] = useState('');
+  const [allowSyntheticPacsWrite, setAllowSyntheticPacsWrite] = useState(false);
+
+  const refreshDeliveries = async (filters = deliveryFilters) => {
+    setDeliveriesLoading(true);
+    try {
+      const params = new URLSearchParams({ limit: '50' });
+      if (filters.type) params.set('type', filters.type);
+      if (filters.status) params.set('status', filters.status);
+      if (filters.deadLetter) params.set('deadLetter', 'true');
+      const r = await apiClient.get(`/tenants/integrations/deliveries?${params.toString()}`);
+      setDeliveries(r.data?.deliveries || []);
+    }
+    catch { /* ignore */ }
+    finally { setDeliveriesLoading(false); }
+  };
+
+  const refreshSecretMeta = async () => {
+    try { const r = await apiClient.get('/tenants/integrations/secrets/metadata'); setSecretMeta(r.data); }
+    catch { /* ignore */ }
+  };
+
+  useEffect(() => { if (tab === 'integrations') { refreshDeliveries(); refreshSecretMeta(); } }, [tab]);
+  useEffect(() => {
+    if (!integrations) return;
+    setIntegrationForm((f: any) => ({
+      ...f,
+      fhirBaseUrl: (integrations as any)?.fhir?.endpoint || f.fhirBaseUrl || '',
+      hl7Endpoint: (integrations as any)?.hl7?.host ? `${(integrations as any).hl7.host}:${(integrations as any).hl7.port}` : ((integrations as any)?.hl7?.endpoint || f.hl7Endpoint || ''),
+      pacsEndpoint: (integrations as any)?.pacs?.endpoint || f.pacsEndpoint || '',
+      hl7Tls: Boolean((integrations as any)?.hl7?.config?.tls),
+      hl7ExpectAck: (integrations as any)?.hl7?.config?.expectAck !== false,
+      fhirAuthMode: (integrations as any)?.fhir?.auth?.mode || f.fhirAuthMode || 'none',
+      pacsAuthMode: (integrations as any)?.pacs?.auth?.mode || f.pacsAuthMode || 'none',
+      fhirAuthRef: (integrations as any)?.fhir?.auth?.ref || '',
+      pacsAuthRef: (integrations as any)?.pacs?.auth?.ref || '',
+      hl7MtlsCertRef: (integrations as any)?.hl7?.config?.mtls?.cert?.ref?.ref || '',
+      hl7MtlsKeyRef: (integrations as any)?.hl7?.config?.mtls?.key?.ref?.ref || '',
+      hl7MtlsCaRef: (integrations as any)?.hl7?.config?.mtls?.ca?.ref?.ref || '',
+      pacsMtlsCertRef: (integrations as any)?.hl7?.config?.pacsMtls?.cert?.ref?.ref || '',
+      pacsMtlsKeyRef: (integrations as any)?.hl7?.config?.pacsMtls?.key?.ref?.ref || '',
+      pacsMtlsCaRef: (integrations as any)?.hl7?.config?.pacsMtls?.ca?.ref?.ref || '',
+    }));
+  }, [integrations]);
 
   useEffect(() => {
     apiClient.get('/payments/history').then(r => {
@@ -345,73 +398,176 @@ export function HospitalAdminDashboard() {
         )}
 
         {/* Similar updates for audit, billing, integrations tabs would follow the same pattern */}
-        {tab==='integrations' && (
+                {tab==='integrations' && (
           <div className="flex flex-col gap-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="p-8 bg-[#0C1D17] border border-[#1B3028] rounded-[2rem] shadow-xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 p-8 opacity-5 text-8xl">🔗</div>
+                <div className="absolute top-0 right-0 p-8 opacity-5 text-6xl font-black">PACS</div>
                 <h3 className="text-lg font-bold text-[#D0ECE6] mb-2">PACS Integration</h3>
-                <p className="text-xs text-[#3A6055] mb-8 font-medium">Authoritative DICOM C-MOVE/C-ECHO connectivity node.</p>
-                
-                <div className="space-y-6">
-                  <div className="flex justify-between items-center p-5 bg-[#08160F] border border-[#1B3028] rounded-2xl">
-                    <div>
-                      <div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-1">C-ECHO Node</div>
-                      <div className="text-sm font-mono text-[#D0ECE6]">pacs.sewa.nhs.uk:11112</div>
+                <p className="text-xs text-[#3A6055] mb-6 font-medium">Configured DICOMweb STOW-RS / PACS endpoint. TCP probe checks reachability only; signed-report write-back is the end-to-end test.</p>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center p-4 bg-[#08160F] border border-[#1B3028] rounded-2xl">
+                    <div className="min-w-0 flex-1 mr-4">
+                      <div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-1">Configured Endpoint</div>
+                      <div className="text-sm font-mono text-[#D0ECE6] break-all">{(integrations as any)?.pacs?.endpoint || 'Not configured'}</div>
+                      {(integrations as any)?.pacs?.note && <div className="text-[10px] text-[#3A6055] mt-2">{(integrations as any).pacs.note}</div>}
+                      <div className="text-[10px] text-[#3A6055] mt-2">Auth: {(integrations as any)?.pacs?.auth?.configured ? (integrations as any).pacs.auth.mode : 'none'}</div>
                     </div>
-                    <StatusDot status={pacsStatus === 'ok' ? 'connected' : pacsStatus === 'fail' ? 'error' : 'offline'} />
+                    <StatusDot status={(integrations as any)?.pacs?.reachable ? 'connected' : (integrations as any)?.pacs?.configured ? 'error' : 'offline'} />
                   </div>
-                  
-                  <button 
-                    disabled={pacsStatus === 'loading'}
-                    onClick={async () => {
-                      setPacsStatus('loading');
-                      try {
-                        const r = await apiClient.post('/admin/integrations/pacs/echo');
-                        setPacsStatus('ok');
-                        setStatus({ msg: r.data.message || 'PACS handshake successful.', type: 'ok' });
-                      } catch (err: unknown) {
-                        setPacsStatus('fail');
-                        const msg = err instanceof Error ? err.message : 'PACS unreachable.';
-                        setStatus({ msg: (err as {response?:{data?:{message?:string}}}).response?.data?.message || msg, type: 'err' });
-                      }
-                    }}
-                    className={`w-full py-4 rounded-xl font-black uppercase tracking-widest text-[11px] transition-all flex items-center justify-center gap-3 ${
-                      pacsStatus === 'loading' ? 'bg-[#111F1A] text-[#3A6055] cursor-not-allowed' : 'bg-[#162821] border border-[#1B3028] text-[#D0ECE6] hover:border-[#408D7B]'
-                    }`}
-                  >
-                    {pacsStatus === 'loading' ? '📡 Probing Node...' : '⚡ Test Connection'}
-                  </button>
+                  <button disabled={pacsStatus === 'loading'} onClick={async () => { setPacsStatus('loading'); try { const r = await apiClient.post('/admin/integrations/pacs/echo'); setPacsStatus('ok'); setStatus({ msg: r.data.message || 'PACS reachable.', type: 'ok' }); } catch (err: any) { setPacsStatus('fail'); setStatus({ msg: err?.response?.data?.message || err.message || 'PACS unreachable.', type: 'err' }); } }} className={`w-full py-3 rounded-xl font-black uppercase tracking-widest text-[11px] transition-all ${pacsStatus === 'loading' ? 'bg-[#111F1A] text-[#3A6055]' : 'bg-[#162821] border border-[#1B3028] text-[#D0ECE6] hover:border-[#408D7B]'}`}>{pacsStatus === 'loading' ? 'Probing endpoint...' : 'Test Connection'}</button>
                 </div>
               </div>
 
               <div className="p-8 bg-[#0C1D17] border border-[#1B3028] rounded-[2rem] shadow-xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 p-8 opacity-5 text-8xl">☁️</div>
+                <div className="absolute top-0 right-0 p-8 opacity-5 text-6xl font-black">EHR</div>
                 <h3 className="text-lg font-bold text-[#D0ECE6] mb-2">FHIR & HL7 Gateway</h3>
-                <p className="text-xs text-[#3A6055] mb-8 font-medium">Clinical data interoperability via FHIR R4 API.</p>
-                
+                <p className="text-xs text-[#3A6055] mb-6 font-medium">Per-tenant EHR endpoints and auth. Secrets are stored encrypted at rest; UI never shows plaintext secrets.</p>
                 <div className="space-y-4">
                   <div className="flex items-center gap-4 p-4 bg-[#08160F] border border-[#1B3028] rounded-xl">
-                    <span className="text-xl">🧬</span>
-                    <div className="flex-1">
+                    <span className="text-xs font-black text-[#408D7B] w-10">FHIR</span>
+                    <div className="flex-1 min-w-0">
                       <div className="text-[9px] font-black text-[#408D7B] uppercase tracking-widest">FHIR Base URL</div>
-                      <div className="text-[10px] font-mono text-[#D0ECE6] truncate">https://fhir.sewa.ai/v1/tenant-id</div>
+                      <div className="text-[10px] font-mono text-[#D0ECE6] truncate">{(integrations as any)?.fhir?.endpoint || 'Not configured'}</div>
+                      <div className="text-[9px] text-[#3A6055] mt-1">Auth: {(integrations as any)?.fhir?.auth?.configured ? (integrations as any).fhir.auth.mode : 'env/default'}</div>
                     </div>
+                    <StatusDot status={(integrations as any)?.fhir?.reachable ? 'connected' : (integrations as any)?.fhir?.configured ? 'error' : 'offline'} />
                   </div>
                   <div className="flex items-center gap-4 p-4 bg-[#08160F] border border-[#1B3028] rounded-xl">
-                    <span className="text-xl">📫</span>
-                    <div className="flex-1">
-                      <div className="text-[9px] font-black text-[#408D7B] uppercase tracking-widest">HL7 ADT Listener</div>
-                      <div className="text-[10px] font-mono text-[#D0ECE6]">mllp://hl7.sewa.nhs.uk:2575</div>
+                    <span className="text-xs font-black text-[#408D7B] w-10">HL7</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[9px] font-black text-[#408D7B] uppercase tracking-widest">HL7 MLLP Endpoint</div>
+                      <div className="text-[10px] font-mono text-[#D0ECE6] truncate">{(integrations as any)?.hl7?.host ? `${(integrations as any).hl7.host}:${(integrations as any).hl7.port}` : 'Not configured'}</div>
+                      <div className="text-[9px] text-[#3A6055] mt-1">TLS: {(integrations as any)?.hl7?.config?.tls ? 'enabled' : 'off'} ? ACK: {(integrations as any)?.hl7?.config?.expectAck !== false ? 'required' : 'optional'}</div>
                     </div>
+                    <StatusDot status={(integrations as any)?.hl7?.reachable ? 'connected' : (integrations as any)?.hl7?.configured ? 'error' : 'offline'} />
                   </div>
                 </div>
               </div>
             </div>
+
+            <div className="p-8 bg-[#0C1D17] border border-[#1B3028] rounded-[2rem] shadow-xl">
+              <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
+                <div>
+                  <h3 className="text-lg font-bold text-[#D0ECE6]">Integration Configuration & Validation</h3>
+                  <p className="text-xs text-[#3A6055] mt-1">Save per-tenant config, then run synthetic conformance checks (no PHI). Real end-to-end send is available via signed report / scan workflows after config.</p>
+                </div>
+                <div className="flex gap-2">
+                  <select value={integrationForm.profile} onChange={e=>setIntegrationForm((f:any)=>({...f,profile:e.target.value}))} className="px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]">
+                    <option value="generic">Generic profile</option>
+                    <option value="nhs_england">NHS England</option>
+                    <option value="epic">Epic</option>
+                    <option value="meditech">Meditech</option>
+                    <option value="oracle_cerner">Oracle Cerner</option>
+                  </select>
+                  <button disabled={integrationBusy==='validate'} onClick={async ()=>{ setIntegrationBusy('validate'); try { const r = await apiClient.post('/tenants/integrations/validate', { profile: integrationForm.profile, target: 'all' }); setValidationResult(r.data); setStatus({ msg: r.data.ok ? 'Validation passed (reachable/configured + schema checks).' : 'Validation found issues. See results below.', type: r.data.ok ? 'ok' : 'err' }); } catch(e:any){ setStatus({ msg: e?.response?.data?.error || e.message || 'Validation failed', type:'err' }); } finally { setIntegrationBusy(null); } }} className="px-4 py-2 rounded-xl bg-[#408D7B] text-white text-[10px] font-black uppercase tracking-widest disabled:opacity-50">{integrationBusy==='validate'?'Running...':'Run Validation'}</button>
+                  <button disabled={integrationBusy==='testsend'} onClick={async ()=>{ setIntegrationBusy('testsend'); try { const r = await apiClient.post('/tenants/integrations/test-send', { profile: integrationForm.profile, target: 'all', allowSyntheticPacsWrite }); setValidationResult({ ...(r.data||{}), checks: (r.data?.results||[]).map((x:any)=>({ ...x, profile: integrationForm.profile, schemaOk: true, endpoint: x.endpoint || '' })) }); setStatus({ msg: r.data.ok ? 'Synthetic test-send completed (no PHI).' : 'Test-send found issues.', type: r.data.ok ? 'ok':'err' }); refreshDeliveries(); } catch(e:any){ setStatus({ msg: e?.response?.data?.error || e.message || 'Test send failed', type:'err' }); } finally { setIntegrationBusy(null); } }} className="px-4 py-2 rounded-xl bg-[#162821] border border-[#1B3028] text-[#D0ECE6] text-[10px] font-black uppercase tracking-widest disabled:opacity-50">{integrationBusy==='testsend'?'Sending...':'Test Send (No PHI)'}</button>
+                </div>
+                <label className="flex items-center gap-2 text-[10px] text-[#6FA898] mt-2"><input type="checkbox" checked={allowSyntheticPacsWrite} onChange={e=>setAllowSyntheticPacsWrite(e.target.checked)} /> Allow explicit synthetic DICOMweb STOW-RS test record (no PHI; requires server ALLOW_SYNTHETIC_PACS_TEST_SEND=true)</label>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">FHIR Base URL</div><input value={integrationForm.fhirBaseUrl} onChange={e=>setIntegrationForm((f:any)=>({...f,fhirBaseUrl:e.target.value}))} placeholder="https://fhir.hospital.example/fhir" className="w-full px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6] font-mono"/></label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">FHIR Auth Mode</div><select value={integrationForm.fhirAuthMode} onChange={e=>setIntegrationForm((f:any)=>({...f,fhirAuthMode:e.target.value}))} className="w-full px-3 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"><option value="none">None / env default</option><option value="bearer">Bearer token</option><option value="client_credentials">Client credentials</option></select></label>
+                    <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">FHIR Bearer Token</div><input type="password" value={integrationForm.fhirToken} onChange={e=>setIntegrationForm((f:any)=>({...f,fhirToken:e.target.value}))} placeholder="(leave blank to keep)" className="w-full px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"/></label>
+                  </div>
+                  <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">FHIR Key Vault Secret Ref (preferred; no ciphertext stored)</div><input value={integrationForm.fhirAuthRef} onChange={e=>setIntegrationForm((f:any)=>({...f,fhirAuthRef:e.target.value}))} placeholder="kv:fhir-token or kv://vault/secret@version" className="w-full px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6] font-mono"/></label>
+                  {integrationForm.fhirAuthMode==='client_credentials' && <div className="grid grid-cols-2 gap-3">
+                    <input value={integrationForm.fhirTokenUrl} onChange={e=>setIntegrationForm((f:any)=>({...f,fhirTokenUrl:e.target.value}))} placeholder="Token URL" className="px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"/>
+                    <input value={integrationForm.fhirScope} onChange={e=>setIntegrationForm((f:any)=>({...f,fhirScope:e.target.value}))} placeholder="Scope (optional)" className="px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"/>
+                    <input value={integrationForm.fhirClientId} onChange={e=>setIntegrationForm((f:any)=>({...f,fhirClientId:e.target.value}))} placeholder="Client ID" className="px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"/>
+                    <input type="password" value={integrationForm.fhirClientSecret} onChange={e=>setIntegrationForm((f:any)=>({...f,fhirClientSecret:e.target.value}))} placeholder="Client secret" className="px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"/>
+                  </div>}
+                </div>
+
+                <div className="space-y-4">
+                  <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">HL7 MLLP Endpoint (host:port / mllp://host:port)</div><input value={integrationForm.hl7Endpoint} onChange={e=>setIntegrationForm((f:any)=>({...f,hl7Endpoint:e.target.value}))} placeholder="his.hospital.local:2575" className="w-full px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6] font-mono"/></label>
+                  <div className="flex gap-4 text-xs text-[#D0ECE6]"><label className="flex items-center gap-2"><input type="checkbox" checked={!!integrationForm.hl7Tls} onChange={e=>setIntegrationForm((f:any)=>({...f,hl7Tls:e.target.checked}))}/> HL7 TLS</label><label className="flex items-center gap-2"><input type="checkbox" checked={integrationForm.hl7ExpectAck!==false} onChange={e=>setIntegrationForm((f:any)=>({...f,hl7ExpectAck:e.target.checked}))}/> Expect ACK</label></div>
+                  <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">PACS / DICOMweb Endpoint</div><input value={integrationForm.pacsEndpoint} onChange={e=>setIntegrationForm((f:any)=>({...f,pacsEndpoint:e.target.value}))} placeholder="https://pacs.hospital/dicom-web or host:11112" className="w-full px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6] font-mono"/></label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">PACS Auth Mode</div><select value={integrationForm.pacsAuthMode} onChange={e=>setIntegrationForm((f:any)=>({...f,pacsAuthMode:e.target.value}))} className="w-full px-3 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"><option value="none">None</option><option value="bearer">Bearer token</option><option value="basic">Basic auth</option></select></label>
+                    {integrationForm.pacsAuthMode==='bearer' ? <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">PACS Token</div><input type="password" value={integrationForm.pacsToken} onChange={e=>setIntegrationForm((f:any)=>({...f,pacsToken:e.target.value}))} placeholder="(leave blank to keep)" className="w-full px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"/></label> : <div/>}
+                  </div>
+                  {integrationForm.pacsAuthMode==='basic' && <div className="grid grid-cols-2 gap-3"><input value={integrationForm.pacsUsername} onChange={e=>setIntegrationForm((f:any)=>({...f,pacsUsername:e.target.value}))} placeholder="Username" className="px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"/><input type="password" value={integrationForm.pacsPassword} onChange={e=>setIntegrationForm((f:any)=>({...f,pacsPassword:e.target.value}))} placeholder="Password" className="px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"/></div>}
+                  <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">PACS Key Vault Secret Ref</div><input value={integrationForm.pacsAuthRef} onChange={e=>setIntegrationForm((f:any)=>({...f,pacsAuthRef:e.target.value}))} placeholder="kv:pacs-token" className="w-full px-4 py-3 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6] font-mono"/></label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">HL7 mTLS Cert KV Ref</div><input value={integrationForm.hl7MtlsCertRef} onChange={e=>setIntegrationForm((f:any)=>({...f,hl7MtlsCertRef:e.target.value}))} placeholder="kv:hl7-client-cert" className="w-full px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-[10px] text-[#D0ECE6] font-mono"/></label>
+                    <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">HL7 mTLS Key KV Ref</div><input value={integrationForm.hl7MtlsKeyRef} onChange={e=>setIntegrationForm((f:any)=>({...f,hl7MtlsKeyRef:e.target.value}))} placeholder="kv:hl7-client-key" className="w-full px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-[10px] text-[#D0ECE6] font-mono"/></label>
+                    <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">HL7 Trust CA KV Ref</div><input value={integrationForm.hl7MtlsCaRef} onChange={e=>setIntegrationForm((f:any)=>({...f,hl7MtlsCaRef:e.target.value}))} placeholder="kv:hl7-ca" className="w-full px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-[10px] text-[#D0ECE6] font-mono"/></label>
+                    <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">PACS mTLS Cert KV Ref</div><input value={integrationForm.pacsMtlsCertRef} onChange={e=>setIntegrationForm((f:any)=>({...f,pacsMtlsCertRef:e.target.value}))} placeholder="kv:pacs-client-cert" className="w-full px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-[10px] text-[#D0ECE6] font-mono"/></label>
+                    <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">PACS mTLS Key KV Ref</div><input value={integrationForm.pacsMtlsKeyRef} onChange={e=>setIntegrationForm((f:any)=>({...f,pacsMtlsKeyRef:e.target.value}))} placeholder="kv:pacs-client-key" className="w-full px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-[10px] text-[#D0ECE6] font-mono"/></label>
+                    <label className="block"><div className="text-[10px] font-black text-[#3A6055] uppercase tracking-widest mb-2">PACS Trust CA KV Ref</div><input value={integrationForm.pacsMtlsCaRef} onChange={e=>setIntegrationForm((f:any)=>({...f,pacsMtlsCaRef:e.target.value}))} placeholder="kv:pacs-ca" className="w-full px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-[10px] text-[#D0ECE6] font-mono"/></label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex gap-3 flex-wrap">
+                <button disabled={integrationBusy==='save'} onClick={async ()=>{ setIntegrationBusy('save'); try { const body:any = { fhirBaseUrl: integrationForm.fhirBaseUrl, hl7Endpoint: integrationForm.hl7Endpoint, pacsEndpoint: integrationForm.pacsEndpoint, hl7Config: { tls: !!integrationForm.hl7Tls, expectAck: integrationForm.hl7ExpectAck!==false } }; if (integrationForm.fhirAuthMode==='none') body.fhirAuth={mode:'none'}; if (integrationForm.fhirAuthMode==='bearer' && (integrationForm.fhirAuthRef || integrationForm.fhirToken)) body.fhirAuth={mode:'bearer', ...(integrationForm.fhirAuthRef ? { secretRef: integrationForm.fhirAuthRef } : { token: integrationForm.fhirToken })}; if (integrationForm.fhirAuthMode==='client_credentials' && integrationForm.fhirClientId && integrationForm.fhirClientSecret && integrationForm.fhirTokenUrl) body.fhirAuth={mode:'client_credentials', tokenUrl: integrationForm.fhirTokenUrl, clientId: integrationForm.fhirClientId, clientSecret: integrationForm.fhirClientSecret, scope: integrationForm.fhirScope||undefined}; if (integrationForm.pacsAuthMode==='none') body.pacsAuth={mode:'none'}; if (integrationForm.pacsAuthMode==='bearer' && (integrationForm.pacsAuthRef || integrationForm.pacsToken)) body.pacsAuth={mode:'bearer', ...(integrationForm.pacsAuthRef ? { secretRef: integrationForm.pacsAuthRef } : { token: integrationForm.pacsToken })}; if (integrationForm.pacsAuthMode==='basic' && integrationForm.pacsUsername && integrationForm.pacsPassword) body.pacsAuth={mode:'basic', username: integrationForm.pacsUsername, password: integrationForm.pacsPassword}; if (integrationForm.hl7MtlsCertRef || integrationForm.hl7MtlsKeyRef || integrationForm.hl7MtlsCaRef) body.hl7Config.mtls={ enabled: true, certRef: integrationForm.hl7MtlsCertRef||undefined, keyRef: integrationForm.hl7MtlsKeyRef||undefined, caRef: integrationForm.hl7MtlsCaRef||undefined }; if (integrationForm.pacsMtlsCertRef || integrationForm.pacsMtlsKeyRef || integrationForm.pacsMtlsCaRef) body.hl7Config.pacsTls={ enabled: true, certRef: integrationForm.pacsMtlsCertRef||undefined, keyRef: integrationForm.pacsMtlsKeyRef||undefined, caRef: integrationForm.pacsMtlsCaRef||undefined }; await apiClient.patch('/tenants/me/integrations', body); setStatus({ msg:'Integration config saved. Key Vault refs / encrypted secrets were stored; values are never returned.', type:'ok' }); refreshSecretMeta(); } catch(e:any){ setStatus({ msg:e?.response?.data?.error || e.message || 'Save failed', type:'err' }); } finally { setIntegrationBusy(null); } }} className="px-5 py-3 rounded-xl bg-[#162821] border border-[#1B3028] text-[#D0ECE6] text-[10px] font-black uppercase tracking-widest hover:border-[#408D7B] disabled:opacity-50">{integrationBusy==='save'?'Saving...':'Save Configuration'}</button>
+                <div className="text-[10px] text-[#3A6055] self-center">Auth secrets are write-only in this UI. Leave token/password blank to keep existing secret.</div>
+              </div>
+
+              {validationResult && <div className="mt-6 p-5 bg-[#08160F] border border-[#1B3028] rounded-2xl">
+                <div className="flex items-center justify-between mb-4"><div className="text-xs font-black uppercase tracking-widest text-[#D0ECE6]">Validation Result</div><div className={`text-[10px] font-black uppercase ${validationResult.ok ? 'text-[#1DBF73]' : 'text-[#E03535]'}`}>{validationResult.ok ? 'PASS' : 'ISSUES FOUND'}</div></div>
+                <div className="space-y-2">{(validationResult.checks||[]).map((c:any,i:number)=>(<div key={i} className="p-3 rounded-xl border border-[#1B3028] bg-[#0C1D17]"><div className="flex items-center justify-between gap-3"><div className="text-[11px] font-bold text-[#D0ECE6] uppercase">{c.target} <span className="text-[#3A6055] normal-case">({c.profile})</span></div><div className={`text-[10px] font-black uppercase ${c.ok ? 'text-[#1DBF73]' : 'text-[#E03535]'}`}>{c.status}</div></div><div className="text-[10px] text-[#6FA898] mt-1">{c.message}</div>{c.endpoint && <div className="text-[10px] text-[#3A6055] mt-1 font-mono break-all">{c.endpoint}</div>}{c.details?.schemaErrors?.length>0 && <div className="text-[10px] text-[#E03535] mt-1">Schema: {c.details.schemaErrors.join('; ')}</div>}</div>))}</div>
+              </div>}
+            </div>
+
+            <div className="p-8 bg-[#0C1D17] border border-[#1B3028] rounded-[2rem] shadow-xl">
+              <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
+                <div><h3 className="text-lg font-bold text-[#D0ECE6]">Key Vault Secret Rotation & Metadata</h3><p className="text-xs text-[#3A6055] mt-1">Per-tenant secret references, resolved versions and expiry — no plaintext or ciphertext returned.</p></div>
+                <button onClick={refreshSecretMeta} className="px-4 py-2 rounded-xl bg-[#162821] border border-[#1B3028] text-[10px] font-black uppercase tracking-widest text-[#D0ECE6]">Refresh Metadata</button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+                {(['fhirAuth','pacsAuth','hl7Config'] as const).map((k) => {
+                  const s = secretMeta?.sources?.[k] || { source: 'none' };
+                  const m = secretMeta?.metadata?.[k];
+                  return <div key={k} className="p-4 rounded-xl bg-[#08160F] border border-[#1B3028]">
+                    <div className="text-[10px] font-black uppercase tracking-widest text-[#D0ECE6]">{k}</div>
+                    <div className="text-[10px] text-[#6FA898] mt-1">Source: {s.source} {s.ref?.name ? `(${s.ref.name}${s.ref.version ? '@'+s.ref.version : ''})` : ''}</div>
+                    <div className="text-[9px] text-[#3A6055] mt-1 font-mono">Version: {m?.lastResolvedVersion || s.ref?.version || '-'}</div>
+                    <div className="text-[9px] text-[#3A6055] mt-1">Rotated: {m?.rotatedAt || '-'}</div>
+                    <div className="text-[9px] text-[#3A6055] mt-1">Expires: {m?.expiresOn || 'not set'}</div>
+                    {m?.lastError && <div className="text-[9px] text-[#E03535] mt-1">{m.lastError}</div>}
+                  </div>;
+                })}
+              </div>
+              <div className="flex gap-3 flex-wrap items-center">
+                <select value={rotationScope} onChange={e=>setRotationScope(e.target.value as any)} className="px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6]"><option value="all">All secrets (probe versions)</option><option value="fhirAuth">FHIR auth</option><option value="pacsAuth">PACS auth</option></select>
+                <input value={rotationRef} onChange={e=>setRotationRef(e.target.value)} placeholder="New KV ref (optional, e.g. kv:secret@version)" className="px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-xs text-[#D0ECE6] font-mono min-w-[280px]"/>
+                <button disabled={!!integrationBusy} onClick={async()=>{ setIntegrationBusy('rotate'); try { const r = await apiClient.post('/tenants/integrations/secrets/rotate', { scope: rotationScope, ...(rotationRef ? { newRef: rotationRef } : {}) }); setStatus({ msg: r.data?.rotatedFields?.length ? 'Secret rotation recorded and audit logged.' : 'Key Vault versions checked; no rotation detected.', type: 'ok' }); setRotationRef(''); refreshSecretMeta(); } catch(e:any){ setStatus({ msg: e?.response?.data?.error || e.message || 'Rotation failed', type:'err' }); } finally { setIntegrationBusy(null); } }} className="px-4 py-2 rounded-xl bg-[#408D7B] text-white text-[10px] font-black uppercase tracking-widest disabled:opacity-50">{integrationBusy==='rotate'?'Working...':'Check / Rotate Secrets'}</button>
+              </div>
+            </div>
+
+            <div className="p-8 bg-[#0C1D17] border border-[#1B3028] rounded-[2rem] shadow-xl">
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-3"><div><h3 className="text-lg font-bold text-[#D0ECE6]">Delivery Audit & Replay</h3><p className="text-xs text-[#3A6055] mt-1">Encrypted replay payloads are never displayed. Filter dead-letter items or process due retries now.</p></div>
+                <div className="flex gap-2 flex-wrap items-center">
+                  <select value={deliveryFilters.type} onChange={e=>{ const f={...deliveryFilters,type:e.target.value}; setDeliveryFilters(f); refreshDeliveries(f); }} className="px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-[10px] text-[#D0ECE6]"><option value="">All types</option>{['FHIR_DIAGNOSTIC_REPORT','FHIR_IMAGING_STUDY','HL7_ORU','HL7_ORM','HL7_ADT','PACS_STOW_SR'].map(t=><option key={t} value={t}>{t}</option>)}</select>
+                  <select value={deliveryFilters.status} onChange={e=>{ const f={...deliveryFilters,status:e.target.value}; setDeliveryFilters(f); refreshDeliveries(f); }} className="px-3 py-2 bg-[#08160F] border border-[#1B3028] rounded-xl text-[10px] text-[#D0ECE6]"><option value="">All statuses</option>{['success','retrying','failed','pending'].map(s=><option key={s} value={s}>{s}</option>)}</select>
+                  <label className="flex items-center gap-2 text-[10px] text-[#D0ECE6]"><input type="checkbox" checked={deliveryFilters.deadLetter} onChange={e=>{ const f={...deliveryFilters,deadLetter:e.target.checked}; setDeliveryFilters(f); refreshDeliveries(f); }} /> Dead letter only</label>
+                  <button disabled={!!integrationBusy} onClick={async()=>{ setIntegrationBusy('process'); try { const r = await apiClient.post('/tenants/integrations/deliveries/process', { limit: 20 }); setStatus({ msg: `Processed ${r.data?.processed || 0} due retries.`, type: 'ok' }); refreshDeliveries(); } catch(e:any){ setStatus({ msg: e?.response?.data?.error || e.message || 'Processing failed', type:'err' }); } finally { setIntegrationBusy(null); } }} className="px-4 py-2 rounded-xl bg-[#408D7B] text-white text-[10px] font-black uppercase tracking-widest disabled:opacity-50">{integrationBusy==='process'?'Processing...':'Process Retries Now'}</button>
+                  <button onClick={()=>refreshDeliveries()} className="px-4 py-2 rounded-xl bg-[#162821] border border-[#1B3028] text-[10px] font-black uppercase tracking-widest text-[#D0ECE6]">Refresh</button>
+                </div>
+              </div>
+              <div className="overflow-x-auto"><table className="w-full text-left"><thead className="bg-[#05100D]/50 text-[10px] font-black text-[#3A6055] uppercase tracking-widest"><tr><th className="p-4">Type</th><th className="p-4">Status</th><th className="p-4">Target</th><th className="p-4">Attempts</th><th className="p-4">Last Error</th><th className="p-4">Action</th></tr></thead><tbody className="divide-y divide-[#1B3028]">{deliveriesLoading ? <tr><td colSpan={6} className="p-6 text-[#3A6055]">Loading...</td></tr> : deliveries.length===0 ? <tr><td colSpan={6} className="p-6 text-[#3A6055]">No delivery records match the current filter.</td></tr> : deliveries.map((d:any)=>(<tr key={d.id}><td className="p-4 text-[10px] font-mono text-[#D0ECE6]">{d.type}</td><td className="p-4"><span className={`text-[9px] font-black uppercase ${d.status==='success'?'text-[#1DBF73]':d.status==='retrying'?'text-[#F59E0B]':d.status==='pending'?'text-[#60A5FA]':'text-[#E03535]'}`}>{d.status}</span>{d.deadLetter && <span className="ml-2 text-[8px] font-black uppercase text-[#E03535]">DEAD LETTER</span>}</td><td className="p-4 text-[10px] text-[#6FA898] font-mono break-all max-w-[260px]">{d.target || '-'}</td><td className="p-4 text-[10px] text-[#D0ECE6]">{d.attempts}</td><td className="p-4 text-[10px] text-[#E8A0A0] max-w-[320px] truncate" title={d.lastError||''}>{d.lastError || '-'}</td><td className="p-4 flex gap-2"><button onClick={()=>setSelectedDelivery(d)} className="px-3 py-1.5 rounded-lg bg-[#162821] border border-[#1B3028] text-[9px] font-black uppercase tracking-widest text-[#6FA898]">Details</button>{d.status!=='success' && <button onClick={async()=>{ try { await apiClient.post(`/tenants/integrations/deliveries/${d.id}/retry`); setStatus({msg:'Delivery re-queued.',type:'ok'}); refreshDeliveries(); } catch(e:any){ setStatus({msg:e?.response?.data?.error||'Retry failed',type:'err'});} }} className="px-3 py-1.5 rounded-lg bg-[#162821] border border-[#1B3028] text-[9px] font-black uppercase tracking-widest text-[#D0ECE6]">Retry</button>}</td></tr>))}</tbody></table></div>
+              {selectedDelivery && <div className="mt-5 p-5 rounded-2xl bg-[#08160F] border border-[#1B3028]">
+                <div className="flex items-center justify-between mb-3"><div className="text-xs font-black uppercase tracking-widest text-[#D0ECE6]">Delivery Detail — {selectedDelivery.type}</div><button onClick={()=>setSelectedDelivery(null)} className="text-[10px] text-[#6FA898]">Close</button></div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px] text-[#6FA898] font-mono">
+                  <div>ID: {selectedDelivery.id}</div><div>Status: {selectedDelivery.status} {selectedDelivery.deadLetter ? '(dead letter)' : ''}</div>
+                  <div>Request ID: {selectedDelivery.requestId || '-'}</div><div>External ID: {selectedDelivery.externalId || '-'}</div>
+                  <div>Attempts: {selectedDelivery.attempts}</div><div>Replayable: {selectedDelivery.replayable ? `yes (${selectedDelivery.replayProtocol || 'encrypted'})` : 'no'}</div>
+                  <div>Last Attempt: {selectedDelivery.lastAttemptAt || '-'}</div><div>Next Retry: {selectedDelivery.nextRetryAt || '-'}</div>
+                  <div>Payload Hash: {selectedDelivery.payloadHash || '-'}</div><div>Metadata: {JSON.stringify(selectedDelivery.metadata || {})}</div>
+                </div>
+                {selectedDelivery.lastError && <div className="mt-3 p-3 rounded-xl bg-[#1B0F0F] text-[10px] text-[#E8A0A0] break-all">Last error: {selectedDelivery.lastError}</div>}
+                <div className="text-[9px] text-[#3A6055] mt-3">Encrypted replay payloads are stored server-side only and are never exposed in the UI or API.</div>
+              </div>}
+            </div>
           </div>
         )}
 
-        {tab==='billing' && (
+{tab==='billing' && (
           <div className="flex flex-col gap-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="p-6 bg-gradient-to-br from-[#408D7B] to-[#2E6B5E] rounded-3xl text-white shadow-2xl">

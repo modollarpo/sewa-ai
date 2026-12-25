@@ -36,6 +36,23 @@ import type {
   Consent
 } from 'fhir/r4';
 
+export type FhirAuthConfig =
+  | { mode: 'none' }
+  | { mode: 'bearer'; token: string }
+  | { mode: 'client_credentials'; tokenUrl: string; clientId: string; clientSecret: string; scope?: string };
+export type FhirCaptureEnvelope = { protocol: 'FHIR_R4'; path: string; resource: unknown; baseUrl?: string | null };
+export type FhirRequestOptions = {
+  baseUrl?: string | null;
+  auth?: FhirAuthConfig | null;
+  capture?: (envelope: FhirCaptureEnvelope) => void;
+};
+function normalizeFhirOptions(baseUrlOrOpts?: string | null | FhirRequestOptions): FhirRequestOptions {
+  if (!baseUrlOrOpts) return {};
+  if (typeof baseUrlOrOpts === 'string') return { baseUrl: baseUrlOrOpts };
+  return baseUrlOrOpts;
+}
+
+
 /**
  * Create a FHIR OperationOutcome resource for standardized error handling
  * @param severity Error severity: fatal | error | warning | information
@@ -95,58 +112,68 @@ export function createOperationOutcome(
 }
 
 // ── Guard: if no FHIR server configured, all functions no-op ────────────
-function fhirEnabled(): boolean {
-  return Boolean(config.FHIR_BASE_URL);
+
+function resolveFhirBaseUrl(baseUrlOrOpts?: string | null | FhirRequestOptions): string | null {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  const candidate = (opts.baseUrl || config.FHIR_BASE_URL || '').trim();
+  return candidate || null;
 }
 
-// ── Token management (Azure AD client credentials, skipped for HAPI) ────
-let fhirToken: string | null = null;
-let tokenExpiry = 0;
+function fhirEnabled(baseUrlOrOpts?: string | null | FhirRequestOptions): boolean {
+  return Boolean(resolveFhirBaseUrl(baseUrlOrOpts));
+}
 
-async function getFHIRToken(): Promise<string | null> {
-  // No auth needed for local HAPI FHIR server
-  if (!config.FHIR_TENANT_ID || !config.FHIR_CLIENT_ID || !config.FHIR_CLIENT_SECRET) {
-    return null;
+const fhirTokenCache = new Map<string, { token: string; expiry: number }>();
+
+async function getFHIRToken(baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<string | null> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  const baseUrl = resolveFhirBaseUrl(opts);
+  if (!baseUrl) return null;
+  const auth = opts.auth;
+  if (auth?.mode === 'bearer') return auth.token || null;
+  if (auth?.mode === 'client_credentials') {
+    const scope = auth.scope || `${baseUrl.replace(/\/+$/, '')}/.default`;
+    const cacheKey = `cc:${auth.tokenUrl}|${auth.clientId}|${scope}`;
+    const cached = fhirTokenCache.get(cacheKey);
+    if (cached && Date.now() < cached.expiry) return cached.token;
+    const res = await axios.post(auth.tokenUrl, new URLSearchParams({ grant_type: 'client_credentials', client_id: auth.clientId, client_secret: auth.clientSecret, scope }), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 10_000 });
+    const token = res.data.access_token as string;
+    fhirTokenCache.set(cacheKey, { token, expiry: Date.now() + ((Number(res.data.expires_in) || 300) - 60) * 1000 });
+    return token;
   }
-  if (fhirToken && Date.now() < tokenExpiry) return fhirToken;
-
-  const res = await axios.post(
-    `https://login.microsoftonline.com/${config.FHIR_TENANT_ID}/oauth2/v2.0/token`,
-    new URLSearchParams({
-      grant_type:    'client_credentials',
-      client_id:     config.FHIR_CLIENT_ID,
-      client_secret: config.FHIR_CLIENT_SECRET,
-      scope:         `${config.FHIR_BASE_URL}/.default`,
-    }),
-    { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
-  );
-  fhirToken = res.data.access_token;
-  tokenExpiry = Date.now() + (res.data.expires_in - 60) * 1000;
-  return fhirToken!;
+  if (!config.FHIR_TENANT_ID || !config.FHIR_CLIENT_ID || !config.FHIR_CLIENT_SECRET) return null;
+  const scope = `${baseUrl.replace(/\/+$/, '')}/.default`;
+  const cacheKey = `env:${config.FHIR_TENANT_ID}|${config.FHIR_CLIENT_ID}|${scope}`;
+  const cached = fhirTokenCache.get(cacheKey);
+  if (cached && Date.now() < cached.expiry) return cached.token;
+  const res = await axios.post(`https://login.microsoftonline.com/${config.FHIR_TENANT_ID}/oauth2/v2.0/token`, new URLSearchParams({ grant_type: 'client_credentials', client_id: config.FHIR_CLIENT_ID, client_secret: config.FHIR_CLIENT_SECRET, scope }), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 10_000 });
+  const token = res.data.access_token as string;
+  fhirTokenCache.set(cacheKey, { token, expiry: Date.now() + ((Number(res.data.expires_in) || 300) - 60) * 1000 });
+  return token;
 }
 
 function buildHeaders(token: string | null): Record<string, string> {
-  const h: Record<string, string> = {
-    'Content-Type': 'application/fhir+json',
-    'Accept':       'application/fhir+json',
-  };
+  const h: Record<string, string> = { 'Content-Type': 'application/fhir+json', 'Accept': 'application/fhir+json' };
   if (token) h['Authorization'] = `Bearer ${token}`;
   return h;
 }
 
-function client() {
-  return axios.create({ baseURL: config.FHIR_BASE_URL });
+function client(baseUrlOrOpts?: string | null | FhirRequestOptions) {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  const baseURL = resolveFhirBaseUrl(opts);
+  if (!baseURL) throw new Error('FHIR base URL is not configured');
+  return axios.create({ baseURL, timeout: 15_000 });
 }
 
-// ── ImagingStudy ─────────────────────────────────────────────────────────
-export async function createFHIRImagingStudy(scan: any): Promise<string | null> {
-  if (!fhirEnabled()) return null;
+export async function createFHIRImagingStudy(scan: any, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<string | null> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   if (!scan.patientId) {
     logger.warn(`[FHIR] Cannot create ImagingStudy: no patient ID for scan ${scan.id}`);
     return null;
   }
   try {
-    const token = await getFHIRToken();
+    const token = await getFHIRToken(opts);
     const resource: ImagingStudy = {
       resourceType: 'ImagingStudy',
       status: 'available',
@@ -167,7 +194,8 @@ export async function createFHIRImagingStudy(scan: any): Promise<string | null> 
         }] : [],
       }],
     };
-    const res = await client().post('/ImagingStudy', resource, { headers: buildHeaders(token) });
+    opts.capture?.({ protocol: 'FHIR_R4', path: '/ImagingStudy', resource, baseUrl: resolveFhirBaseUrl(opts) });
+    const res = await client(opts).post('/ImagingStudy', resource, { headers: buildHeaders(token) });
     logger.info(`[FHIR] ImagingStudy created: ${res.data.id} for scan ${scan.id}`);
     return res.data.id;
   } catch (err: any) {
@@ -177,14 +205,15 @@ export async function createFHIRImagingStudy(scan: any): Promise<string | null> 
 }
 
 // ── Observation ──────────────────────────────────────────────────────────
-export async function createFHIRObservation(scan: any, aiResult: any): Promise<string | null> {
-  if (!fhirEnabled()) return null;
+export async function createFHIRObservation(scan: any, aiResult: any, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<string | null> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   if (!scan.patientId) {
     logger.warn(`[FHIR] Cannot create Observation: no patient ID for scan ${scan.id}`);
     return null;
   }
   try {
-    const token = await getFHIRToken();
+    const token = await getFHIRToken(opts);
     const resource: Observation = {
       resourceType: 'Observation',
       status: 'final',
@@ -201,7 +230,7 @@ export async function createFHIRObservation(scan: any, aiResult: any): Promise<s
       device: { display: `SEWA XAI Triage Engine ${aiResult.modelVersion || 'v2.4.1'}` },
       note: aiResult.location ? [{ text: `Finding location: ${aiResult.location}` }] : [],
     };
-    const res = await client().post('/Observation', resource, { headers: buildHeaders(token) });
+    const res = await client(opts).post('/Observation', resource, { headers: buildHeaders(token) });
     logger.info(`[FHIR] Observation created: ${res.data.id} for scan ${scan.id}`);
     return res.data.id;
   } catch (err: any) {
@@ -211,14 +240,15 @@ export async function createFHIRObservation(scan: any, aiResult: any): Promise<s
 }
 
 // ── DiagnosticReport ─────────────────────────────────────────────────────
-export async function createFHIRDiagnosticReport(report: any, scan: any, observationIds: string[] = []): Promise<string | null> {
-  if (!fhirEnabled()) return null;
+export async function createFHIRDiagnosticReport(report: any, scan: any, observationIds: string[] = [], baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<string | null> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   if (!scan.patientId) {
     logger.warn(`[FHIR] Cannot create DiagnosticReport: no patient ID for scan ${scan.id}`);
     return null;
   }
   try {
-    const token = await getFHIRToken();
+    const token = await getFHIRToken(opts);
     const resource: DiagnosticReport = {
       resourceType: 'DiagnosticReport',
       status: 'final',
@@ -241,7 +271,8 @@ export async function createFHIRDiagnosticReport(report: any, scan: any, observa
         }
       ],
     };
-    const res = await client().post('/DiagnosticReport', resource, { headers: buildHeaders(token) });
+    opts.capture?.({ protocol: 'FHIR_R4', path: '/DiagnosticReport', resource, baseUrl: resolveFhirBaseUrl(opts) });
+    const res = await client(opts).post('/DiagnosticReport', resource, { headers: buildHeaders(token) });
     logger.info(`[FHIR] DiagnosticReport created: ${res.data.id} for report ${report.id}`);
     return res.data.id;
   } catch (err: any) {
@@ -251,11 +282,12 @@ export async function createFHIRDiagnosticReport(report: any, scan: any, observa
 }
 
 // ── Patient ──────────────────────────────────────────────────────────────
-export async function getFHIRPatient(fhirId: string): Promise<Patient | null> {
-  if (!fhirEnabled()) return null;
+export async function getFHIRPatient(fhirId: string, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<Patient | null> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   try {
-    const token = await getFHIRToken();
-    const res = await client().get<Patient>(`/Patient/${fhirId}`, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get<Patient>(`/Patient/${fhirId}`, { headers: buildHeaders(token) });
     return res.data;
   } catch (err: any) {
     logger.warn(`[FHIR] Patient fetch failed: ${err.message}`);
@@ -264,11 +296,12 @@ export async function getFHIRPatient(fhirId: string): Promise<Patient | null> {
 }
 
 // ── ImagingStudy GET ─────────────────────────────────────────────────────
-export async function getFHIRImagingStudy(fhirId: string): Promise<ImagingStudy | null> {
-  if (!fhirEnabled()) return null;
+export async function getFHIRImagingStudy(fhirId: string, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<ImagingStudy | null> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   try {
-    const token = await getFHIRToken();
-    const res = await client().get<ImagingStudy>(`/ImagingStudy/${fhirId}`, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get<ImagingStudy>(`/ImagingStudy/${fhirId}`, { headers: buildHeaders(token) });
     return res.data;
   } catch (err: any) {
     logger.warn(`[FHIR] ImagingStudy fetch failed: ${err.message}`);
@@ -277,11 +310,12 @@ export async function getFHIRImagingStudy(fhirId: string): Promise<ImagingStudy 
 }
 
 // ── DiagnosticReport GET ──────────────────────────────────────────
-export async function getFHIRDiagnosticReport(fhirId: string): Promise<DiagnosticReport | null> {
-  if (!fhirEnabled()) return null;
+export async function getFHIRDiagnosticReport(fhirId: string, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<DiagnosticReport | null> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   try {
-    const token = await getFHIRToken();
-    const res = await client().get<DiagnosticReport>(`/DiagnosticReport/${fhirId}`, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get<DiagnosticReport>(`/DiagnosticReport/${fhirId}`, { headers: buildHeaders(token) });
     return res.data;
   } catch (err: any) {
     logger.warn(`[FHIR] DiagnosticReport fetch failed: ${err.message}`);
@@ -290,11 +324,12 @@ export async function getFHIRDiagnosticReport(fhirId: string): Promise<Diagnosti
 }
 
 // ── Observation GET ───────────────────────────────────────────────
-export async function getFHIRObservation(fhirId: string): Promise<Observation | null> {
-  if (!fhirEnabled()) return null;
+export async function getFHIRObservation(fhirId: string, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<Observation | null> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   try {
-    const token = await getFHIRToken();
-    const res = await client().get<Observation>(`/Observation/${fhirId}`, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get<Observation>(`/Observation/${fhirId}`, { headers: buildHeaders(token) });
     return res.data;
   } catch (err: any) {
     logger.warn(`[FHIR] Observation fetch failed: ${err.message}`);
@@ -303,11 +338,12 @@ export async function getFHIRObservation(fhirId: string): Promise<Observation | 
 }
 
 // ── Search DiagnosticReports ──────────────────────────────────────
-export async function searchFHIRDiagnosticReports(patientFhirId: string): Promise<Bundle> {
-  if (!fhirEnabled()) return { resourceType: 'Bundle', type: 'searchset', total: 0, entry: [] };
+export async function searchFHIRDiagnosticReports(patientFhirId: string, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<Bundle> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return { resourceType: 'Bundle', type: 'searchset', total: 0, entry: [] };
   try {
-    const token = await getFHIRToken();
-    const res = await client().get<Bundle>(`/DiagnosticReport?subject=Patient/${patientFhirId}`, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get<Bundle>(`/DiagnosticReport?subject=Patient/${patientFhirId}`, { headers: buildHeaders(token) });
     return res.data;
   } catch (err: any) {
     logger.warn(`[FHIR] DiagnosticReport search failed: ${err.message}`);
@@ -316,11 +352,12 @@ export async function searchFHIRDiagnosticReports(patientFhirId: string): Promis
 }
 
 // ── Search Conditions (History) ───────────────────────────────────
-export async function searchFHIRConditions(patientFhirId: string): Promise<Bundle> {
-  if (!fhirEnabled()) return { resourceType: 'Bundle', type: 'searchset', total: 0, entry: [] };
+export async function searchFHIRConditions(patientFhirId: string, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<Bundle> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return { resourceType: 'Bundle', type: 'searchset', total: 0, entry: [] };
   try {
-    const token = await getFHIRToken();
-    const res = await client().get<Bundle>(`/Condition?subject=Patient/${patientFhirId}`, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get<Bundle>(`/Condition?subject=Patient/${patientFhirId}`, { headers: buildHeaders(token) });
     return res.data;
   } catch (err: any) {
     logger.warn(`[FHIR] Condition search failed: ${err.message}`);
@@ -329,11 +366,12 @@ export async function searchFHIRConditions(patientFhirId: string): Promise<Bundl
 }
 
 // ── Search Observations (Labs) ────────────────────────────────────
-export async function searchFHIRObservations(patientFhirId: string, category: string = 'vital-signs,laboratory'): Promise<Bundle> {
-  if (!fhirEnabled()) return { resourceType: 'Bundle', type: 'searchset', total: 0, entry: [] };
+export async function searchFHIRObservations(patientFhirId: string, category: string = 'vital-signs,laboratory', baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<Bundle> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return { resourceType: 'Bundle', type: 'searchset', total: 0, entry: [] };
   try {
-    const token = await getFHIRToken();
-    const res = await client().get<Bundle>(`/Observation?subject=Patient/${patientFhirId}&category=${category}`, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get<Bundle>(`/Observation?subject=Patient/${patientFhirId}&category=${category}`, { headers: buildHeaders(token) });
     return res.data;
   } catch (err: any) {
     logger.warn(`[FX] Observation search failed: ${err.message}`);
@@ -391,11 +429,13 @@ export async function createFHIRConsent(
   consentStatus: 'active' | 'inactive' | 'entered-in-error' = 'active',
   consentCategory: string = 'treatment',
   organizationId?: string,
-  period?: { start: string; end?: string }
+  period?: { start: string; end?: string },
+  baseUrlOrOpts?: string | null | FhirRequestOptions
 ): Promise<string | null> {
-  if (!fhirEnabled()) return null;
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   try {
-    const token = await getFHIRToken();
+    const token = await getFHIRToken(opts);
     const resource: Consent = {
       resourceType: 'Consent',
       status: consentStatus,
@@ -429,7 +469,7 @@ export async function createFHIRConsent(
         }
       } : undefined
     };
-    const res = await client().post('/Consent', resource, { headers: buildHeaders(token) });
+    const res = await client(opts).post('/Consent', resource, { headers: buildHeaders(token) });
     logger.info(`[FHIR] Consent created: ${res.data.id} for patient: ${patientId}`);
     return res.data.id;
   } catch (err: any) {
@@ -443,11 +483,12 @@ export async function createFHIRConsent(
  * @param consentId The Consent ID
  * @returns Promise of the Consent resource or null
  */
-export async function getFHIRConsent(consentId: string): Promise<Consent | null> {
-  if (!fhirEnabled()) return null;
+export async function getFHIRConsent(consentId: string, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<Consent | null> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   try {
-    const token = await getFHIRToken();
-    const res = await client().get<Consent>(`/Consent/${consentId}`, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get<Consent>(`/Consent/${consentId}`, { headers: buildHeaders(token) });
     return res.data;
   } catch (err: any) {
     logger.warn(`[FHIR] Consent fetch failed: ${err.message}`);
@@ -463,16 +504,18 @@ export async function getFHIRConsent(consentId: string): Promise<Consent | null>
  */
 export async function updateFHIRConsent(
   consentId: string,
-  updates: Partial<Consent>
+  updates: Partial<Consent>,
+  baseUrlOrOpts?: string | null | FhirRequestOptions
 ): Promise<string | null> {
-  if (!fhirEnabled()) return null;
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   try {
-    const token = await getFHIRToken();
+    const token = await getFHIRToken(opts);
     const current = await getFHIRConsent(consentId);
     if (!current) return null;
 
     const updated = { ...current, ...updates };
-    const res = await client().put(`/Consent/${consentId}`, updated, { headers: buildHeaders(token) });
+    const res = await client(opts).put(`/Consent/${consentId}`, updated, { headers: buildHeaders(token) });
     logger.info(`[FHIR] Consent updated: ${res.data.id}`);
     return res.data.id;
   } catch (err: any) {
@@ -486,11 +529,12 @@ export async function updateFHIRConsent(
  * @param patientId The patient's FHIR ID
  * @returns Promise of a Bundle of Consent resources
  */
-export async function searchFHIRConsents(patientId: string): Promise<Bundle> {
-  if (!fhirEnabled()) return { resourceType: 'Bundle', type: 'searchset', total: 0, entry: [] };
+export async function searchFHIRConsents(patientId: string, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<Bundle> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return { resourceType: 'Bundle', type: 'searchset', total: 0, entry: [] };
   try {
-    const token = await getFHIRToken();
-    const res = await client().get<Bundle>(`/Consent?patient=Patient/${patientId}`, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get<Bundle>(`/Consent?patient=Patient/${patientId}`, { headers: buildHeaders(token) });
     return res.data;
   } catch (err: any) {
     logger.warn(`[FHIR] Consent search failed: ${err.message}`);
@@ -503,11 +547,13 @@ export async function createFHIRProvenance(
   targetIds: string[],
   agentName: string,
   agentType: 'device' | 'practitioner' | 'organization' = 'device',
-  activity: string = 'create'
+  activity: string = 'create',
+  baseUrlOrOpts?: string | null | FhirRequestOptions
 ): Promise<string | null> {
-  if (!fhirEnabled()) return null;
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   try {
-    const token = await getFHIRToken();
+    const token = await getFHIRToken(opts);
     const resource: Provenance = {
       resourceType: 'Provenance',
       target: targetIds.map(id => ({ reference: id })),
@@ -534,7 +580,7 @@ export async function createFHIRProvenance(
         ]
       }
     };
-    const res = await client().post('/Provenance', resource, { headers: buildHeaders(token) });
+    const res = await client(opts).post('/Provenance', resource, { headers: buildHeaders(token) });
     logger.info(`[FHIR] Provenance created: ${res.data.id} for targets: ${targetIds.join(', ')}`);
     return res.data.id;
   } catch (err: any) {
@@ -594,11 +640,12 @@ export function createFHIRBundleEntry(
  * @param bundle The Bundle to submit
  * @returns Promise of the response Bundle or null
  */
-export async function submitFHIRBundle(bundle: Bundle): Promise<Bundle | null> {
-  if (!fhirEnabled()) return null;
+export async function submitFHIRBundle(bundle: Bundle, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<Bundle | null> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   try {
-    const token = await getFHIRToken();
-    const res = await client().post('/', bundle, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).post('/', bundle, { headers: buildHeaders(token) });
     logger.info(`[FHIR] Bundle submitted successfully with ${bundle.entry?.length || 0} entries`);
     return res.data;
   } catch (err: any) {
@@ -618,11 +665,13 @@ export async function submitFHIRBundle(bundle: Bundle): Promise<Bundle | null> {
 export async function initiateFHIRBulkExport(
   exportType: 'patient' | 'group' | 'system' = 'patient',
   groupId?: string,
-  types?: string
+  types?: string,
+  baseUrlOrOpts?: string | null | FhirRequestOptions
 ): Promise<string | null> {
-  if (!fhirEnabled()) return null;
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return null;
   try {
-    const token = await getFHIRToken();
+    const token = await getFHIRToken(opts);
     let url = '';
     if (exportType === 'patient') {
       url = '/Patient/$export';
@@ -635,7 +684,7 @@ export async function initiateFHIRBulkExport(
     }
     const params = new URLSearchParams();
     if (types) params.set('_type', types);
-    const res = await client().get(url, {
+    const res = await client(opts).get(url, {
       params,
       headers: { ...buildHeaders(token), Accept: 'application/fhir+json' }
     });
@@ -655,12 +704,14 @@ export async function initiateFHIRBulkExport(
  * @returns Promise of the status (either "accepted", "in-progress", "completed", or "error")
  */
 export async function pollFHIRBulkExport(
-  pollingUrl: string
+  pollingUrl: string,
+  baseUrlOrOpts?: string | null | FhirRequestOptions
 ): Promise<{ status: 'accepted' | 'in-progress' | 'completed' | 'error'; output?: any[]; error?: any }> {
-  if (!fhirEnabled()) return { status: 'error', error: 'FHIR not enabled' };
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return { status: 'error', error: 'FHIR not enabled' };
   try {
-    const token = await getFHIRToken();
-    const res = await client().get(pollingUrl, {
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get(pollingUrl, {
       headers: { ...buildHeaders(token), Accept: 'application/fhir+json' }
     });
     if (res.status === 200) {
@@ -683,11 +734,12 @@ export async function pollFHIRBulkExport(
  * @param pollingUrl The polling URL of the export to cancel
  * @returns Promise of boolean (true if canceled successfully)
  */
-export async function cancelFHIRBulkExport(pollingUrl: string): Promise<boolean> {
-  if (!fhirEnabled()) return false;
+export async function cancelFHIRBulkExport(pollingUrl: string, baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<boolean> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  if (!fhirEnabled(opts)) return false;
   try {
-    const token = await getFHIRToken();
-    await client().delete(pollingUrl, { headers: buildHeaders(token) });
+    const token = await getFHIRToken(opts);
+    await client(opts).delete(pollingUrl, { headers: buildHeaders(token) });
     logger.info(`[FHIR] Bulk export canceled successfully`);
     return true;
   } catch (err: any) {
@@ -826,12 +878,28 @@ export async function getNhsPdsPatient(pdsPatientId: string): Promise<PdsSearchR
 }
 
 // ── Health check ─────────────────────────────────────────────────────────
-export async function checkFHIRHealth(): Promise<{ enabled: boolean; reachable: boolean; server: string }> {
-  if (!fhirEnabled()) return { enabled: false, reachable: false, server: 'not configured' };
+export async function checkFHIRHealth(baseUrlOrOpts?: string | null | FhirRequestOptions): Promise<{ enabled: boolean; reachable: boolean; server: string; authOk?: boolean; httpStatus?: number }> {
+  const opts = normalizeFhirOptions(baseUrlOrOpts);
+  const baseUrl = resolveFhirBaseUrl(opts);
+  if (!fhirEnabled(opts)) return { enabled: false, reachable: false, server: baseUrl || 'not configured' };
   try {
-    await client().get('/metadata', { timeout: 5000 });
-    return { enabled: true, reachable: true, server: config.FHIR_BASE_URL! };
-  } catch {
-    return { enabled: true, reachable: false, server: config.FHIR_BASE_URL! };
+    const token = await getFHIRToken(opts);
+    const res = await client(opts).get('/metadata', { headers: buildHeaders(token), timeout: 5000 });
+    return { enabled: true, reachable: true, server: baseUrl!, authOk: true, httpStatus: res.status };
+  } catch (err: any) {
+    const code = err?.response?.status;
+    if (code === 401 || code === 403) return { enabled: true, reachable: true, server: baseUrl!, authOk: false, httpStatus: code };
+    return { enabled: true, reachable: false, server: baseUrl || 'not configured', authOk: false, httpStatus: code };
   }
+}
+
+/** Replay a persisted encrypted FHIR R4 write envelope using current tenant auth. */
+export async function replayFHIRResource(envelope: FhirCaptureEnvelope, opts?: FhirRequestOptions | null, idempotencyKey?: string | null): Promise<string | null> {
+  const path = /^\/[A-Za-z0-9/_-]+$/.test(envelope.path) ? envelope.path : null;
+  if (!path) throw new Error('Invalid FHIR replay path');
+  const token = await getFHIRToken(opts);
+  const headers = buildHeaders(token);
+  if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+  const res = await client(opts).post(path, envelope.resource, { headers });
+  return res.data?.id || null;
 }

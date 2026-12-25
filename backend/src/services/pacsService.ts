@@ -2,9 +2,39 @@
 // PACS Write-Back via DICOMweb STOW-RS (Basic Text Structured Report, Modality=SR)
 
 import axios from 'axios';
+import https from 'https';
 import { v4 as uuid } from 'uuid';
 import { config } from '../config/env';
 import { logger } from '../utils/logger';
+
+export type PacsAuthConfig =
+  | { mode: 'none' }
+  | { mode: 'bearer'; token: string }
+  | { mode: 'basic'; username: string; password: string };
+
+export type PacsTlsConfig = {
+  enabled?: boolean;
+  rejectUnauthorized?: boolean;
+  cert?: string | null;
+  key?: string | null;
+  ca?: string | null;
+  passphrase?: string | null;
+};
+
+/** Build a Node HTTPS agent for DICOMweb mTLS / custom trust bundle. Returns undefined when no TLS material is configured. */
+export function buildPacsHttpsAgent(tls?: PacsTlsConfig | null): https.Agent | undefined {
+  if (!tls || !tls.enabled) return undefined;
+  const hasMaterial = Boolean(tls.cert || tls.key || tls.ca || tls.passphrase || tls.rejectUnauthorized === false);
+  if (!hasMaterial) return undefined;
+  return new https.Agent({
+    rejectUnauthorized: tls.rejectUnauthorized !== false,
+    ...(tls.cert ? { cert: tls.cert } : {}),
+    ...(tls.key ? { key: tls.key } : {}),
+    ...(tls.ca ? { ca: tls.ca } : {}),
+    ...(tls.passphrase ? { passphrase: tls.passphrase } : {}),
+  });
+}
+
 
 const BASIC_TEXT_SR_SOP_CLASS = '1.2.840.10008.5.1.4.1.1.88.11';
 const EXPLICIT_VR_LITTLE_ENDIAN = '1.2.840.10008.1.2.1';
@@ -151,7 +181,7 @@ export function buildDicomBasicTextSR(input: DicomSRInput): { buffer: Buffer; so
  * Push signed Basic Text SR to PACS via DICOMweb STOW-RS.
  * Silently no-ops (returns null) when no STOW-RS endpoint is configured.
  */
-export async function sendDicomSRToPacs(report: any, scan: any): Promise<string | null> {
+export async function sendDicomSRToPacs(report: any, scan: any, auth?: PacsAuthConfig | null, tls?: PacsTlsConfig | null): Promise<string | null> {
   const stowBase = resolvePacsStowUrl(scan?.tenant?.pacsEndpoint);
   if (!stowBase) return null;
 
@@ -183,17 +213,83 @@ export async function sendDicomSRToPacs(report: any, scan: any): Promise<string 
 
   try {
     const url = `${stowBase}/studies`;
-    await axios.post(url, body, {
-      headers: {
-        'Content-Type': `multipart/related; type="application/dicom"; boundary=${boundary}`,
-        Accept: 'application/dicom+json',
-      },
-      timeout: 15_000,
-    });
+    const headers: Record<string, string> = {
+      'Content-Type': `multipart/related; type="application/dicom"; boundary=${boundary}`,
+      Accept: 'application/dicom+json',
+    };
+    if (auth?.mode === 'bearer' && auth.token) headers['Authorization'] = `Bearer ${auth.token}`;
+    if (auth?.mode === 'basic' && auth.username) {
+      headers['Authorization'] = `Basic ${Buffer.from(`${auth.username}:${auth.password || ''}`).toString('base64')}`;
+    }
+    const httpsAgent = buildPacsHttpsAgent(tls);
+    await axios.post(url, body, { headers, timeout: 15_000, ...(httpsAgent ? { httpsAgent } : {}) });
     logger.info(`[PACS] STOW-RS Basic Text SR stored: ${sopInstanceUid} for report ${report.id}`);
     return sopInstanceUid;
   } catch (err: any) {
     logger.warn(`[PACS] STOW-RS SR write-back failed for report ${report.id}: ${err.message}`);
     return null;
+  }
+}
+
+/** Non-destructive DICOMweb QIDO-RS / capability read probe (no writes, no PHI). */
+export async function checkDicomWebReachability(stowBase?: string | null, auth?: PacsAuthConfig | null, tls?: PacsTlsConfig | null): Promise<{ reachable: boolean; status: string; httpStatus?: number; note: string }> {
+  const base = resolvePacsStowUrl(stowBase);
+  if (!base) return { reachable: false, status: 'not_configured', note: 'No DICOMweb STOW-RS URL configured' };
+  const headers: Record<string, string> = { Accept: 'application/dicom+json' };
+  if (auth?.mode === 'bearer' && auth.token) headers['Authorization'] = `Bearer ${auth.token}`;
+  if (auth?.mode === 'basic' && auth.username) headers['Authorization'] = `Basic ${Buffer.from(`${auth.username}:${auth.password || ''}`).toString('base64')}`;
+  try {
+    const httpsAgent = buildPacsHttpsAgent(tls);
+    const res = await axios.get(`${base}/studies`, { params: { limit: 1 }, headers, timeout: 8000, ...(httpsAgent ? { httpsAgent } : {}) });
+    return { reachable: true, status: 'reachable', httpStatus: res.status, note: 'DICOMweb QIDO-RS read probe succeeded (no studies written).' };
+  } catch (err: any) {
+    const code = err?.response?.status;
+    if (code === 401 || code === 403) return { reachable: true, status: 'auth_required', httpStatus: code, note: `DICOMweb endpoint responded ${code}; check auth/TLS configuration.` };
+    return { reachable: false, status: 'unreachable', httpStatus: code, note: `DICOMweb read probe failed: ${err.message}` };
+  }
+}
+
+/**
+ * Explicitly opt-in synthetic STOW-RS conformance test (NO PHI).
+ * Requires ALLOW_SYNTHETIC_PACS_TEST_SEND=true AND request-level allowSyntheticPacsWrite=true.
+ * Creates a clearly labelled non-clinical SR under a dedicated synthetic study UID.
+ */
+export async function sendSyntheticDicomWebTestSend(stowBase?: string | null, opts?: { auth?: PacsAuthConfig | null; tls?: PacsTlsConfig | null; allowSyntheticPacsWrite?: boolean }): Promise<{ ok: boolean; status: string; message: string; sopInstanceUid?: string; studyInstanceUid?: string }> {
+  const base = resolvePacsStowUrl(stowBase);
+  if (!base) return { ok: false, status: 'not_configured', message: 'No DICOMweb STOW-RS URL configured' };
+  if (process.env.ALLOW_SYNTHETIC_PACS_TEST_SEND !== 'true' || !opts?.allowSyntheticPacsWrite) {
+    return { ok: false, status: 'disabled', message: 'Synthetic STOW-RS write disabled. Default test-send is non-destructive; enable ALLOW_SYNTHETIC_PACS_TEST_SEND on the server and pass allowSyntheticPacsWrite=true for an explicit synthetic conformance write (no PHI).' };
+  }
+  const studyInstanceUid = '2.25.9999999999999999999999999999000001';
+  const { buffer, sopInstanceUid } = buildDicomBasicTextSR({
+    reportId: 'SEWA-SYNTHETIC-TEST',
+    studyInstanceUid,
+    patientId: 'SEWA-SYNTH-TEST',
+    patientName: 'SEWA^SYNTHETIC^TEST',
+    accessionNumber: 'SEWA-SYNTHETIC',
+    impression: 'SYNTHETIC CONFORMANCE TEST - NOT CLINICAL - NO PHI',
+    primaryFinding: 'Synthetic test (no clinical significance)',
+    signedAt: new Date(),
+  });
+  const boundary = `sewa_synth_${uuid().replace(/-/g, '')}`;
+  const body = concatBytes([
+    Buffer.from(`--${boundary}\r\nContent-Type: application/dicom\r\n\r\n`, 'ascii'),
+    buffer,
+    Buffer.from(`\r\n--${boundary}--\r\n`, 'ascii'),
+  ]);
+  const headers: Record<string, string> = {
+    'Content-Type': `multipart/related; type="application/dicom"; boundary=${boundary}`,
+    Accept: 'application/dicom+json',
+    'X-SEWA-Synthetic-Test': 'true',
+  };
+  if (opts.auth?.mode === 'bearer' && opts.auth.token) headers['Authorization'] = `Bearer ${opts.auth.token}`;
+  if (opts.auth?.mode === 'basic' && opts.auth.username) headers['Authorization'] = `Basic ${Buffer.from(`${opts.auth.username}:${opts.auth.password || ''}`).toString('base64')}`;
+  try {
+    const httpsAgent = buildPacsHttpsAgent(opts.tls);
+    await axios.post(`${base}/studies`, body, { headers, timeout: 15_000, ...(httpsAgent ? { httpsAgent } : {}) });
+    logger.info(`[PACS] synthetic STOW-RS conformance test stored SOP ${sopInstanceUid} under synthetic study ${studyInstanceUid}`);
+    return { ok: true, status: 'stored_synthetic', message: 'Synthetic non-clinical SR stored (NO PHI). Remove this test study under site policy; it is NOT a clinical record.', sopInstanceUid, studyInstanceUid };
+  } catch (err: any) {
+    return { ok: false, status: 'failed', message: `Synthetic STOW-RS test failed: ${err.message}` };
   }
 }

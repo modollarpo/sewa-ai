@@ -9,7 +9,10 @@ import { uploadToStorage, deleteFromStorage, generateSasUrl, getBlobStream } fro
 import { runAIPipeline } from '../services/aiService';
 import { enqueueScanProcessing } from '../services/scanQueue';
 import { createFHIRImagingStudy } from '../services/fhirService';
+import { decryptFhirAuthConfig } from '../utils/integrationSecrets';
+import { recordIntegrationDelivery } from '../services/integrationDeliveryService';
 import { sendHL7ORM } from '../services/hl7Service';
+import { decryptHl7Config } from '../utils/integrationSecrets';
 import { notifyUsers } from '../services/notifications/notificationService';
 import { auditLog } from '../utils/audit';
 import { AppError } from '../utils/AppError';
@@ -105,20 +108,28 @@ export async function uploadScan(req: Request, res: Response, next: NextFunction
     });
 
     // FHIR ImagingStudy creation (Feature 4)
-    const fhirStudyId = await createFHIRImagingStudy(scan).catch((err: any): null => {
+    const tenantFhir = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { fhirBaseUrl: true, fhirAuthEncrypted: true } as any });
+    let capturedFhir: any = null;
+    const fhirOpts = { baseUrl: (tenantFhir as any)?.fhirBaseUrl || (scan as any).tenant?.fhirBaseUrl || null, auth: await decryptFhirAuthConfig((tenantFhir as any)?.fhirAuthEncrypted), capture: (env: any) => { capturedFhir = env; } };
+    const fhirStudyId = await createFHIRImagingStudy(scan, fhirOpts as any).catch((err: any): null => {
       logger.warn(`[Scan] FHIR ImagingStudy creation failed: ${err.message}`);
       return null;
     });
+    await recordIntegrationDelivery({ tenantId, type: 'FHIR_IMAGING_STUDY', status: fhirStudyId ? 'success' : 'failed', target: fhirOpts.baseUrl || null, requestId: scan.id, externalId: fhirStudyId, scanId: scan.id, replayPayload: capturedFhir, lastError: fhirStudyId ? null : 'FHIR ImagingStudy write returned no id (check config/auth)' });
 
     if (fhirStudyId) {
       await prisma.scan.update({ where: { id: scan.id }, data: { fhirImagingStudyId: fhirStudyId } });
     }
 
     // HL7v2 ORM message (Feature 9)
-    const hl7OrderId = await sendHL7ORM(scan).catch((err: any): null => {
+    const tenantHl7 = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { hl7ConfigEncrypted: true } as any });
+    let capturedHl7: any = null;
+    const hl7Runtime = { ...(await decryptHl7Config((tenantHl7 as any)?.hl7ConfigEncrypted)), capture: (env: any) => { capturedHl7 = env; } };
+    const hl7OrderId = await sendHL7ORM(scan, hl7Runtime as any).catch((err: any): null => {
       logger.warn(`[Scan] HL7 ORM dispatch failed: ${err.message}`);
       return null;
     });
+    await recordIntegrationDelivery({ tenantId, type: 'HL7_ORM', status: hl7OrderId ? 'success' : 'failed', target: (scan as any).tenant?.hl7Endpoint || null, requestId: scan.id, externalId: hl7OrderId, scanId: scan.id, payload: { scanId: scan.id, modality: scan.modality, bodyPart: scan.bodyPart, priority: scan.priority }, replayPayload: capturedHl7, lastError: hl7OrderId ? null : 'HL7 ORM send failed or no ACK' });
 
     if (hl7OrderId) {
       await prisma.scan.update({ where: { id: scan.id }, data: { hl7OrderId } });

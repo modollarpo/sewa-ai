@@ -3,8 +3,11 @@ import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../utils/prismaClient';
 import { generateVLMReport } from '../services/aiService';
 import { createFHIRDiagnosticReport, createFHIRObservation } from '../services/fhirService';
+import { decryptFhirAuthConfig } from '../utils/integrationSecrets';
+import { recordIntegrationDelivery } from '../services/integrationDeliveryService';
 import { sendHL7ORU } from '../services/hl7Service';
 import { sendDicomSRToPacs } from '../services/pacsService';
+import { decryptPacsAuthConfig, decryptHl7Config } from '../utils/integrationSecrets';
 import { auditLog } from '../utils/audit';
 import { AppError } from '../utils/AppError';
 import { io } from '../index';
@@ -140,26 +143,37 @@ export async function signReport(req: Request, res: Response, next: NextFunction
         where: { id: report.scanId }, 
         include: { aiResult: true, patient: { include: { user: true } } } 
       });
+      const tenant = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { fhirBaseUrl: true, fhirAuthEncrypted: true } as any });
+      let capturedFhir: any = null;
+      const fhirOpts = { baseUrl: (tenant as any)?.fhirBaseUrl || report.scan?.tenant?.fhirBaseUrl || null, auth: await decryptFhirAuthConfig((tenant as any)?.fhirAuthEncrypted), capture: (env: any) => { capturedFhir = env; } };
 
       if (scanWithAI?.aiResult) {
-        // 1. Create atomic observation for the AI finding
-        const obsId = await createFHIRObservation(scanWithAI, scanWithAI.aiResult);
-        // 2. Link observation to the final DiagnosticReport
-        fhirId = await createFHIRDiagnosticReport(signed, scanWithAI, obsId ? [obsId] : []);
+        const obsId = await createFHIRObservation(scanWithAI, scanWithAI.aiResult, fhirOpts as any);
+        fhirId = await createFHIRDiagnosticReport(signed, scanWithAI, obsId ? [obsId] : [], fhirOpts as any);
       } else {
-        fhirId = await createFHIRDiagnosticReport(signed, report.scan);
+        fhirId = await createFHIRDiagnosticReport(signed, report.scan, [], fhirOpts as any);
       }
+      await recordIntegrationDelivery({ tenantId, type: 'FHIR_DIAGNOSTIC_REPORT', status: fhirId ? 'success' : 'failed', target: fhirOpts.baseUrl || null, requestId: signed.id, externalId: fhirId, scanId: report.scanId, reportId: signed.id, replayPayload: capturedFhir, lastError: fhirId ? null : 'FHIR write returned no id (check config/auth)', metadata: { hasObservation: Boolean(scanWithAI?.aiResult) } });
     } catch (e: any) {
       logger.warn(`[FHIR] Sync failed during signing: ${e.message}`);
+      await recordIntegrationDelivery({ tenantId, type: 'FHIR_DIAGNOSTIC_REPORT', status: 'failed', target: report.scan?.tenant?.fhirBaseUrl || null, requestId: signed.id, scanId: report.scanId, reportId: signed.id, lastError: e.message });
     }
     if (fhirId) await prisma.report.update({ where: { id }, data: { fhirDiagnosticReportId: fhirId } });
 
     // HL7v2 ORU dispatch (Feature 9)
-    const hl7Id = await sendHL7ORU({ ...report.scan, ...signed, endpoint: report.scan.tenant?.hl7Endpoint }).catch((e: any): null => { logger.warn(`HL7 ORU failed: ${e.message}`); return null; });
+    const tenantHl7 = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { hl7ConfigEncrypted: true } as any });
+    const hl7ConfigResolved = await decryptHl7Config((tenantHl7 as any)?.hl7ConfigEncrypted);
+    let capturedHl7: any = null;
+    const hl7Runtime = { ...hl7ConfigResolved, capture: (env: any) => { capturedHl7 = env; } };
+    const hl7Id = await sendHL7ORU({ ...report.scan, ...signed, endpoint: report.scan.tenant?.hl7Endpoint }, hl7Runtime as any).catch((e: any): null => { logger.warn(`HL7 ORU failed: ${e.message}`); return null; });
     if (hl7Id) await prisma.report.update({ where: { id }, data: { hl7OruMessageId: hl7Id } });
+    await recordIntegrationDelivery({ tenantId, type: 'HL7_ORU', status: hl7Id ? 'success' : 'failed', target: report.scan.tenant?.hl7Endpoint || null, requestId: signed.id, externalId: hl7Id, scanId: report.scanId, reportId: signed.id, replayPayload: capturedHl7, lastError: hl7Id ? null : 'HL7 send failed or no ACK' });
 
     // PACS DICOMweb STOW-RS Structured Report write-back (non-blocking)
-    const pacsSrSopUid = await sendDicomSRToPacs(signed, report.scan).catch((e: any): null => { logger.warn(`PACS SR write-back failed: ${e.message}`); return null; });
+    const tenantPacs = await prisma.tenant.findUnique({ where: { id: tenantId }, select: { pacsAuthEncrypted: true } as any });
+    const pacsAuth = await decryptPacsAuthConfig((tenantPacs as any)?.pacsAuthEncrypted);
+    const pacsSrSopUid = await sendDicomSRToPacs(signed, report.scan, pacsAuth as any, hl7ConfigResolved.pacsMtls as any).catch((e: any): null => { logger.warn(`PACS SR write-back failed: ${e.message}`); return null; });
+    await recordIntegrationDelivery({ tenantId, type: 'PACS_STOW_SR', status: pacsSrSopUid ? 'success' : 'failed', target: report.scan.tenant?.pacsEndpoint || null, requestId: signed.id, externalId: pacsSrSopUid, scanId: report.scanId, reportId: signed.id, lastError: pacsSrSopUid ? null : 'PACS STOW-RS write failed (check DICOMweb endpoint/auth)' });
 
     // Notify patient (Feature 6)
     io.to(`tenant:${tenantId}`).emit('report:signed', { reportId: id, scanId: report.scanId });

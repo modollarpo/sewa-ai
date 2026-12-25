@@ -399,6 +399,14 @@ async function bootstrap() {
     startMetricFlush();
     logger.info('[Observability] Metric flush worker started (every 30s)');
 
+    // Integration delivery retry worker (HL7/FHIR/PACS)
+    try {
+      const { startIntegrationRetryWorker } = await import('./services/integrationRetryWorker');
+      startIntegrationRetryWorker();
+    } catch (e: any) {
+      logger.warn(`[IntegrationRetryWorker] failed to start: ${e.message}`);
+    }
+
     // Merkle block sealer — every 5 minutes
     setInterval(async () => {
       try {

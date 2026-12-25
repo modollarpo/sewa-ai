@@ -8,6 +8,8 @@ import { prisma } from '../utils/prismaClient';
 import { logger } from '../utils/logger';
 import { auditLog } from '../utils/audit';
 import { sendHL7ORU, sendHL7ADT, sendHL7ORM } from './hl7Service';
+import { decryptHl7Config } from '../utils/integrationSecrets';
+import { recordIntegrationDelivery } from './integrationDeliveryService';
 import { sendFCMPush } from './fcmService';
 import { sendEmail } from './emailService';
 import { smsService } from './smsService';
@@ -218,12 +220,18 @@ class AlertService {
   private async sendHL7Alert(scan: any, payload: AlertPayload, tenant: any, channels: AlertChannel[]): Promise<void> {
     const start = Date.now();
     try {
-      await sendHL7ORU({
+      const t = await prisma.tenant.findUnique({ where: { id: payload.tenantId }, select: { hl7ConfigEncrypted: true } as any }) as any;
+      const hl7Config = await decryptHl7Config(t?.hl7ConfigEncrypted);
+      let capturedHl7: any = null;
+      const hl7Runtime = { ...hl7Config, capture: (env: any) => { capturedHl7 = env; } };
+      const id = await sendHL7ORU({
         ...scan, finding: payload.primaryFinding, urgency: payload.urgency,
         confidence: payload.confidence, endpoint: tenant.hl7Endpoint,
-      });
-      channels.push({ channel: 'hl7_oru_r01', status: 'delivered', ms: Date.now() - start });
+      }, hl7Runtime as any);
+      await recordIntegrationDelivery({ tenantId: payload.tenantId, type: 'HL7_ORU', status: id ? 'success' : 'failed', target: tenant.hl7Endpoint || null, requestId: payload.scanId, externalId: id, scanId: payload.scanId, replayPayload: capturedHl7, lastError: id ? null : 'HL7 alert send failed', metadata: { source: 'alertService' } });
+      channels.push({ channel: 'hl7_oru_r01', status: id ? 'delivered' : 'failed', ms: Date.now() - start, ...(id ? {} : { error: 'No ACK' }) as any });
     } catch (e: any) {
+      await recordIntegrationDelivery({ tenantId: payload.tenantId, type: 'HL7_ORU', status: 'failed', target: tenant?.hl7Endpoint || null, requestId: payload.scanId, scanId: payload.scanId, lastError: e.message, metadata: { source: 'alertService' } });
       channels.push({ channel: 'hl7_oru_r01', status: 'failed', error: e.message });
     }
   }
@@ -266,25 +274,34 @@ class AlertService {
 
     const tasks: Promise<void>[] = [];
 
-    // HL7 ADT^A02 — transfer to stroke unit
+        // HL7 ADT^A02 ? transfer to stroke unit
     if (tenant?.hl7Endpoint) {
-      tasks.push(
-        sendHL7ADT({
-          patient: scan.patient, patientId: scan.patientId,
-          destinationUnit: 'STROKE_UNIT',
-          endpoint: tenant.hl7Endpoint,
-        }).then(() => { channels.push({ channel: 'hl7_adt_a02', status: 'delivered' }); })
-          .catch(e => { channels.push({ channel: 'hl7_adt_a02', status: 'failed', error: e.message }); })
-      );
+      tasks.push((async () => {
+        const t = await prisma.tenant.findUnique({ where: { id: payload.tenantId }, select: { hl7ConfigEncrypted: true } as any }) as any;
+        const hl7Config = await decryptHl7Config(t?.hl7ConfigEncrypted);
+        let capturedHl7: any = null;
+        const hl7Runtime = { ...hl7Config, capture: (env: any) => { capturedHl7 = env; } };
+        const id = await sendHL7ADT({ patient: scan.patient, patientId: scan.patientId, destinationUnit: 'STROKE_UNIT', endpoint: tenant.hl7Endpoint }, hl7Runtime as any);
+        await recordIntegrationDelivery({ tenantId: payload.tenantId, type: 'HL7_ADT', status: id ? 'success' : 'failed', target: tenant.hl7Endpoint, requestId: payload.scanId, externalId: id, scanId: payload.scanId, replayPayload: capturedHl7, lastError: id ? null : 'HL7 ADT send failed', metadata: { source: 'alertService.strokeCode' } });
+        channels.push({ channel: 'hl7_adt_a02', status: id ? 'delivered' : 'failed', ...(id ? {} : { error: 'No ACK' }) as any });
+      })().catch(async e => {
+        await recordIntegrationDelivery({ tenantId: payload.tenantId, type: 'HL7_ADT', status: 'failed', target: tenant?.hl7Endpoint || null, requestId: payload.scanId, scanId: payload.scanId, lastError: e.message, metadata: { source: 'alertService.strokeCode' } });
+        channels.push({ channel: 'hl7_adt_a02', status: 'failed', error: e.message });
+      }));
 
-      // HL7 ORM^O01 — CTA order
-      tasks.push(
-        sendHL7ORM({
-          ...scan, orderType: 'CTA_HEAD_NECK', priority: 'STAT',
-          clinicalIndication: `STROKE CODE: ${payload.primaryFinding}`,
-        }).then(() => { channels.push({ channel: 'hl7_orm_cta', status: 'delivered' }); })
-          .catch(e => { channels.push({ channel: 'hl7_orm_cta', status: 'failed', error: e.message }); })
-      );
+      // HL7 ORM^O01 ? CTA order
+      tasks.push((async () => {
+        const t = await prisma.tenant.findUnique({ where: { id: payload.tenantId }, select: { hl7ConfigEncrypted: true } as any }) as any;
+        const hl7Config = await decryptHl7Config(t?.hl7ConfigEncrypted);
+        let capturedHl7: any = null;
+        const hl7Runtime = { ...hl7Config, capture: (env: any) => { capturedHl7 = env; } };
+        const id = await sendHL7ORM({ ...scan, orderType: 'CTA_HEAD_NECK', priority: 'STAT', clinicalIndication: `STROKE CODE: ${payload.primaryFinding}` }, hl7Runtime as any);
+        await recordIntegrationDelivery({ tenantId: payload.tenantId, type: 'HL7_ORM', status: id ? 'success' : 'failed', target: tenant.hl7Endpoint, requestId: payload.scanId, externalId: id, scanId: payload.scanId, replayPayload: capturedHl7, lastError: id ? null : 'HL7 ORM send failed', metadata: { source: 'alertService.strokeCode' } });
+        channels.push({ channel: 'hl7_orm_cta', status: id ? 'delivered' : 'failed', ...(id ? {} : { error: 'No ACK' }) as any });
+      })().catch(async e => {
+        await recordIntegrationDelivery({ tenantId: payload.tenantId, type: 'HL7_ORM', status: 'failed', target: tenant?.hl7Endpoint || null, requestId: payload.scanId, scanId: payload.scanId, lastError: e.message, metadata: { source: 'alertService.strokeCode' } });
+        channels.push({ channel: 'hl7_orm_cta', status: 'failed', error: e.message });
+      }));
     }
 
     // Broadcast stroke code to ALL users in tenant

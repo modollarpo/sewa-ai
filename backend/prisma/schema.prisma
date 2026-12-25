@@ -34,6 +34,10 @@ model Tenant {
   fhirBaseUrl        String?
   hl7Endpoint        String?
   pacsEndpoint       String?
+  fhirAuthEncrypted       String? @db.Text
+  pacsAuthEncrypted       String? @db.Text
+  hl7ConfigEncrypted      String? @db.Text
+  integrationSecretsMeta  Json?   // non-secret rotation/resolution metadata (source, rotatedAt, version, expiresOn)
   stripeCustomerId   String?
   paystackCustomerId String?
   stripeAccountId    String?
@@ -82,6 +86,7 @@ model Tenant {
   edgeDevices             EdgeDevice[]
   edgeSites               EdgeSite[]
   longitudinalRecords     LongitudinalRecord[]
+  integrationDeliveries   IntegrationDelivery[]
 
   @@index([region])
   @@index([status])
@@ -1447,4 +1452,33 @@ model MlDeploymentTrigger {
 
   @@index([status])
   @@index([modelType])
+}
+
+// INTEGRATION DELIVERY / ONBOARDING (tenant-scoped)
+model IntegrationDelivery {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  type          String   // FHIR_DIAGNOSTIC_REPORT | FHIR_IMAGING_STUDY | HL7_ORU | HL7_ORM | HL7_ADT | PACS_STOW_SR
+  status        String   @default("pending") // pending | success | failed | retrying
+  target            String?
+  payloadHash       String?
+  payloadEncrypted  String?  @db.Text // encrypted size-limited replay body (AES-256-GCM), never returned by API
+  requestId     String?
+  externalId    String?  // FHIR resource id / HL7 message id / DICOM SOP UID
+  attempts      Int      @default(0)
+  lastError     String?  @db.Text
+  lastAttemptAt DateTime?
+  nextRetryAt   DateTime?
+  scanId        String?
+  reportId      String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([tenantId, type, status])
+  @@index([tenantId, createdAt])
+  @@index([scanId])
+  @@index([reportId])
+  @@index([nextRetryAt])
 }

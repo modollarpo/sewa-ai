@@ -9,9 +9,9 @@
     "start": "node dist/index.js",
     "test": "jest",
     "prisma": {
-    "seed": "node prisma/seed.js"
-  },
-  "lint": "eslint src --ext .ts",
+      "seed": "node prisma/seed.js"
+    },
+    "lint": "eslint src --ext .ts",
     "prisma:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",
     "prisma:seed": "ts-node prisma/seed.ts",
@@ -28,6 +28,8 @@
     "@azure-rest/communication-messages": "^1.0.0-beta.1",
     "@azure/communication-email": "^1.1.0",
     "@azure/communication-sms": "^1.2.0-beta.4",
+    "@azure/identity": "^4.14.1",
+    "@azure/keyvault-secrets": "^4.12.0",
     "@azure/monitor-opentelemetry": "^1.18.1",
     "@azure/storage-blob": "12.17.0",
     "@bull-board/api": "^8.0.1",

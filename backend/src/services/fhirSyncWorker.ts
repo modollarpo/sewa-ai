@@ -2,6 +2,8 @@ import { prisma } from '../utils/prismaClient';
 import { logger } from '../utils/logger';
 import { auditLog } from '../utils/audit';
 import { createFHIRImagingStudy, createFHIRDiagnosticReport } from './fhirService';
+import { decryptFhirAuthConfig } from '../utils/integrationSecrets';
+import { recordIntegrationDelivery } from './integrationDeliveryService';
 
 /**
  * Background worker to keep SEWA XAI synchronized with Hospital EMR (FHIR/HL7).
@@ -45,7 +47,10 @@ export class FHIRSyncWorker {
       });
 
       for (const scan of pendingScans) {
-        const fhirId = await createFHIRImagingStudy(scan);
+        let capturedFhir: any = null;
+        const fhirOpts = { baseUrl: (scan as any).tenant?.fhirBaseUrl || null, auth: await decryptFhirAuthConfig((scan as any).tenant?.fhirAuthEncrypted), capture: (env: any) => { capturedFhir = env; } };
+        const fhirId = await createFHIRImagingStudy(scan, fhirOpts as any);
+        await recordIntegrationDelivery({ tenantId: scan.tenantId, type: 'FHIR_IMAGING_STUDY', status: fhirId ? 'success' : 'failed', target: fhirOpts.baseUrl || null, requestId: scan.id, externalId: fhirId, scanId: scan.id, replayPayload: capturedFhir, lastError: fhirId ? null : 'FHIR ImagingStudy sync returned no id', metadata: { source: 'fhirSyncWorker' } });
         if (fhirId) {
           await prisma.scan.update({
             where: { id: scan.id },
@@ -71,7 +76,10 @@ export class FHIRSyncWorker {
       });
 
       for (const report of pendingReports) {
-        const fhirId = await createFHIRDiagnosticReport(report, report.scan);
+        let capturedFhir: any = null;
+        const fhirOpts = { baseUrl: (report as any).tenant?.fhirBaseUrl || (report as any).scan?.tenant?.fhirBaseUrl || null, auth: await decryptFhirAuthConfig((report as any).tenant?.fhirAuthEncrypted), capture: (env: any) => { capturedFhir = env; } };
+        const fhirId = await createFHIRDiagnosticReport(report, report.scan, [], fhirOpts as any);
+        await recordIntegrationDelivery({ tenantId: report.tenantId, type: 'FHIR_DIAGNOSTIC_REPORT', status: fhirId ? 'success' : 'failed', target: fhirOpts.baseUrl || null, requestId: report.id, externalId: fhirId, scanId: report.scanId, reportId: report.id, replayPayload: capturedFhir, lastError: fhirId ? null : 'FHIR DiagnosticReport sync returned no id', metadata: { source: 'fhirSyncWorker' } });
         if (fhirId) {
           await prisma.report.update({
             where: { id: report.id },
