@@ -518,6 +518,7 @@ function PublicSite() {
       {publicPage === 'partner-portal'      && <PartnerPortalPage {...navProps} />}
       {publicPage === 'whitepaper'          && <TechnicalWhitepaperPage {...navProps} />}
       {publicPage === 'careers'             && <CareersPage {...navProps} />}
+      {publicPage === 'onboarding-specialist' && <SpecialistOnboarding />}
       {publicPage === 'press'               && <PressPage {...navProps} />}
       {publicPage === 'sitemap'             && <SitemapPage {...navProps} />}
       {publicPage === 'docs'               && <DocsPage {...navProps} />}
