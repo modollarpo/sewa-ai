@@ -93,9 +93,9 @@ export function OnboardingWizard() {
     // Compliance
     gdpr:false, hipaa:false, nhs:false, iso13485:false, dpo:'', complianceOfficer:'',
     // Integrations
-    pacsVendor:'', pacsHost:'', pacsPort:'104', aeTitle:'',
-    fhirEndpoint:'', fhirVersion:'R4',
-    hl7Host:'', hl7Port:'2575',
+    pacsVendor:'', pacsHost:'', pacsPort:'104', aeTitle:'', pacsAuthMode:'none', pacsToken:'', pacsUsername:'', pacsPassword:'',
+    fhirEndpoint:'', fhirVersion:'R4', fhirAuthMode:'none', fhirToken:'', fhirTokenUrl:'', fhirClientId:'', fhirClientSecret:'', fhirScope:'',
+    hl7Host:'', hl7Port:'2575', hl7Tls:false, hl7ExpectAck:true,
     // Environment
     env:'sandbox', dataResidency:'', tier:'',
     // Benchmark
@@ -132,7 +132,12 @@ export function OnboardingWizard() {
     try {
       const res = await apiClient.post('/onboarding/launch', {
         ...data,
-        // Map frontend fields to backend route expectations
+        hl7Endpoint: data.hl7Host ? `${data.hl7Host}:${data.hl7Port || '2575'}` : undefined,
+        pacsEndpoint: data.pacsHost || undefined,
+        fhirBaseUrl: data.fhirEndpoint || undefined,
+        hl7Config: { tls: !!data.hl7Tls, expectAck: data.hl7ExpectAck !== false },
+        fhirAuth: data.fhirAuthMode === 'bearer' ? { mode:'bearer', token:data.fhirToken } : data.fhirAuthMode === 'client_credentials' ? { mode:'client_credentials', tokenUrl:data.fhirTokenUrl, clientId:data.fhirClientId, clientSecret:data.fhirClientSecret, scope:data.fhirScope } : { mode:'none' },
+        pacsAuth: data.pacsAuthMode === 'bearer' ? { mode:'bearer', token:data.pacsToken } : data.pacsAuthMode === 'basic' ? { mode:'basic', username:data.pacsUsername, password:data.pacsPassword } : { mode:'none' },
         adminEmail: data.adminEmail,
         adminFirst: data.adminFirst,
         adminLast: data.adminLast,
@@ -179,13 +184,14 @@ export function OnboardingWizard() {
 
     setIntegrationStatus(s => ({ ...s, [type]: 'testing' }));
     try {
-      await apiClient.post('/onboarding/validate-integration', {
-        type,
-        host,
-        port,
-        aeTitle: data.aeTitle
-      });
-      setIntegrationStatus(s => ({ ...s, [type]: 'connected' }));
+      const body: any = { type, host, port, aeTitle: data.aeTitle };
+      if (type === 'fhir') Object.assign(body, { baseUrl: data.fhirEndpoint, authMode: data.fhirAuthMode, token: data.fhirToken, tokenUrl: data.fhirTokenUrl, clientId: data.fhirClientId, clientSecret: data.fhirClientSecret, scope: data.fhirScope });
+      if (type === 'pacs') Object.assign(body, { authMode: data.pacsAuthMode, token: data.pacsToken, username: data.pacsUsername, password: data.pacsPassword });
+      if (type === 'hl7') Object.assign(body, { tls: data.hl7Tls });
+      const res = await apiClient.post('/onboarding/validate-integration', body);
+      const status = res.data?.status;
+      setIntegrationStatus(s => ({ ...s, [type]: (status === 'connected' || status === 'configured') ? 'connected' : 'failed' }));
+      if (status === 'configured') setStatusMsg({ msg: res.data?.details || 'Endpoint configured. Run full validation after launch.', type: 'ok' });
     } catch (err: any) {
       setIntegrationStatus(s => ({ ...s, [type]: 'failed' }));
       const errorDetail = err.response?.data?.details || 'Check network settings';
@@ -470,36 +476,58 @@ export function OnboardingWizard() {
             {step === 2 && !data.launched && (
               <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
                 {[
-                  {
+                                    {
                     id:'pacs', label:'PACS Integration', icon:'🗄', required:true,
                     fields: (
                       <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
                         <Select label="PACS Vendor" value={data.pacsVendor} onChange={v=>update({pacsVendor:v})}
                           options={[{value:'sectra',label:'Sectra'},{value:'agfa',label:'Agfa HealthCare'},{value:'philips',label:'Philips IntelliSpace'},{value:'ge',label:'GE Healthcare'},{value:'fuji',label:'Fujifilm Synapse'},{value:'orthanc',label:'Orthanc (open source)'},{value:'other',label:'Other'}]}/>
                         <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr 1fr', gap:10 }}>
-                          <Input label="PACS Host" value={data.pacsHost} onChange={v=>update({pacsHost:v})} placeholder="pacs.hospital.nhs.uk"/>
-                          <Input label="Port" value={data.pacsPort} onChange={v=>update({pacsPort:v})} placeholder="104"/>
+                          <Input label="PACS Host / DICOMweb URL" value={data.pacsHost} onChange={v=>update({pacsHost:v})} placeholder="https://pacs.hospital/dicom-web or pacs.host"/>
+                          <Input label="Port (DIMSE)" value={data.pacsPort} onChange={v=>update({pacsPort:v})} placeholder="104"/>
                           <Input label="AE Title" value={data.aeTitle} onChange={v=>update({aeTitle:v})} placeholder="SEWA_AI"/>
                         </div>
+                        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
+                          <Select label="PACS Auth" value={data.pacsAuthMode} onChange={v=>update({pacsAuthMode:v})} options={[{value:'none',label:'None'},{value:'bearer',label:'Bearer token'},{value:'basic',label:'Basic auth'}]} />
+                          {data.pacsAuthMode==='bearer' ? <Input label="PACS Bearer Token" value={data.pacsToken} onChange={v=>update({pacsToken:v})} placeholder="Token (stored encrypted)" type="password"/> : <div/>}
+                        </div>
+                        {data.pacsAuthMode==='basic' && <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}><Input label="PACS Username" value={data.pacsUsername} onChange={v=>update({pacsUsername:v})} /><Input label="PACS Password" value={data.pacsPassword} onChange={v=>update({pacsPassword:v})} type="password" /></div>}
                       </div>
                     ),
                   },
                   {
                     id:'fhir', label:'FHIR R4 Server', icon:'🏥', required:false,
                     fields: (
-                      <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr', gap:10 }}>
-                        <Input label="FHIR Base URL" value={data.fhirEndpoint} onChange={v=>update({fhirEndpoint:v})} placeholder="https://fhir.hospital.nhs.uk/R4"/>
-                        <Select label="Version" value={data.fhirVersion} onChange={v=>update({fhirVersion:v})}
-                          options={[{value:'R4',label:'FHIR R4'},{value:'R5',label:'FHIR R5'}]}/>
+                      <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+                        <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr', gap:10 }}>
+                          <Input label="FHIR Base URL" value={data.fhirEndpoint} onChange={v=>update({fhirEndpoint:v})} placeholder="https://fhir.hospital.nhs.uk/R4"/>
+                          <Select label="Version" value={data.fhirVersion} onChange={v=>update({fhirVersion:v})} options={[{value:'R4',label:'FHIR R4'},{value:'R5',label:'FHIR R5'}]}/>
+                        </div>
+                        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
+                          <Select label="FHIR Auth" value={data.fhirAuthMode} onChange={v=>update({fhirAuthMode:v})} options={[{value:'none',label:'None / env default'},{value:'bearer',label:'Bearer token'},{value:'client_credentials',label:'Client credentials'}]} />
+                          {data.fhirAuthMode==='bearer' ? <Input label="FHIR Bearer Token" value={data.fhirToken} onChange={v=>update({fhirToken:v})} placeholder="Token (stored encrypted)" type="password"/> : <div/>}
+                        </div>
+                        {data.fhirAuthMode==='client_credentials' && <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
+                          <Input label="Token URL" value={data.fhirTokenUrl} onChange={v=>update({fhirTokenUrl:v})} placeholder="https://idp.example/oauth2/token" />
+                          <Input label="Scope" value={data.fhirScope} onChange={v=>update({fhirScope:v})} placeholder="system/*.write" />
+                          <Input label="Client ID" value={data.fhirClientId} onChange={v=>update({fhirClientId:v})} />
+                          <Input label="Client Secret" value={data.fhirClientSecret} onChange={v=>update({fhirClientSecret:v})} type="password" />
+                        </div>}
                       </div>
                     ),
                   },
                   {
                     id:'hl7', label:'HL7v2 Gateway', icon:'📡', required:false,
                     fields: (
-                      <div className="form-grid-2" style={{ display:'grid', gridTemplateColumns:'2fr 1fr', gap:10 }}>
-                        <Input label="HL7 Gateway Host" value={data.hl7Host} onChange={v=>update({hl7Host:v})} placeholder="hl7.hospital.nhs.uk"/>
-                        <Input label="MLLP Port" value={data.hl7Port} onChange={v=>update({hl7Port:v})} placeholder="2575"/>
+                      <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+                        <div className="form-grid-2" style={{ display:'grid', gridTemplateColumns:'2fr 1fr', gap:10 }}>
+                          <Input label="HL7 Gateway Host" value={data.hl7Host} onChange={v=>update({hl7Host:v})} placeholder="hl7.hospital.nhs.uk"/>
+                          <Input label="MLLP Port" value={data.hl7Port} onChange={v=>update({hl7Port:v})} placeholder="2575"/>
+                        </div>
+                        <div style={{ display:'flex', gap:16, fontSize:12, color:C.textMd }}>
+                          <label style={{display:'flex',gap:8,alignItems:'center'}}><input type="checkbox" checked={!!data.hl7Tls} onChange={e=>update({hl7Tls:e.target.checked})} /> Use TLS for HL7</label>
+                          <label style={{display:'flex',gap:8,alignItems:'center'}}><input type="checkbox" checked={data.hl7ExpectAck!==false} onChange={e=>update({hl7ExpectAck:e.target.checked})} /> Expect ACK</label>
+                        </div>
                       </div>
                     ),
                   },

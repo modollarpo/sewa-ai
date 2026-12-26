@@ -10,9 +10,9 @@ import { AppError } from '../utils/AppError';
 import bcrypt from 'bcryptjs';
 import { config } from '../config/env';
 import net from 'net';
-import axios from 'axios';
 
 import { forwardLeadToCRM } from '../services/crmService';
+import { encryptFhirAuthConfig, encryptHl7Config, encryptPacsAuthConfig } from '../utils/integrationSecrets';
 
 const r = Router();
 
@@ -83,61 +83,44 @@ r.post('/benchmark', authLimiter, async (req, res, next) => {
  */
 r.post('/validate-integration', authLimiter, async (req, res, next) => {
   try {
-    const { type, host, port } = req.body;
-    if (!host) throw new AppError('Host/Endpoint is required', 400);
+    const { type, host, port, token, baseUrl, authMode, tokenUrl, clientId, clientSecret, scope, tls } = req.body as any;
 
-    logger.info(`[Onboarding] Real-time connectivity test: ${type} → ${host}:${port}`);
-
-    if (type === 'fhir') {
-      // Perform HTTP probe for FHIR server (check /metadata or base capability statement)
+    // 1. FHIR Specific Logic (Real HTTP Probe)
+    if (type === 'fhir' && (baseUrl || host)) {
+      const start = performance.now();
       try {
-        const fhirUrl = host.endsWith('/') ? host : `${host}/`;
-        const response = await axios.get(`${fhirUrl}metadata`, { 
-          timeout: 5000,
-          headers: { 'Accept': 'application/fhir+json' }
-        });
-        
-        if (response.data?.resourceType === 'CapabilityStatement') {
-          return res.json({ 
-            status: 'connected', 
-            details: `FHIR R4 handshake successful. FHIR Version: ${response.data.fhirVersion || 'R4'}` 
-          });
-        }
-        
-        return res.json({ 
-          status: 'connected', 
-          details: 'FHIR endpoint reachable (Metadata check skipped).' 
-        });
+        const target = String(baseUrl || host).replace(/\/$/, '');
+        const { checkFHIRHealth } = await import('../services/fhirService');
+        const auth = authMode === 'client_credentials'
+          ? { mode: 'client_credentials', tokenUrl, clientId, clientSecret, scope }
+          : (token ? { mode: 'bearer', token } : { mode: 'none' });
+        const health = await checkFHIRHealth({ baseUrl: target, auth: auth as any });
+        const end = performance.now();
+        if (!health.reachable) return res.status(400).json({ status: 'failed', details: `FHIR connection failed: ${(health as any).error || 'unreachable'}` });
+        return res.json({ status: 'connected', latency: Math.floor(end - start), details: `FHIR reachable${(health as any).version ? ` (${(health as any).version})` : ''}. Auth/config validated.` });
       } catch (err: any) {
-        // Fallback to simple GET if /metadata fails
-        try {
-          await axios.get(host, { timeout: 3000 });
-          return res.json({ status: 'connected', details: 'FHIR reachable (simple probe).' });
-        } catch (probeErr: any) {
-          return res.status(400).json({ status: 'failed', details: `FHIR Error: ${err.message}` });
-        }
+        return res.status(400).json({ status: 'failed', details: `FHIR Connection Failed: ${err.message}` });
       }
     }
 
-    // Perform TCP probe for PACS (DICOM) or HL7
+    // 2. DICOMweb configured (non-destructive)
+    if (type === 'pacs' && typeof host === 'string' && (host.startsWith('http://') || host.startsWith('https://'))) {
+      return res.json({ status: 'configured', latency: 0, details: 'DICOMweb endpoint format validated. Use Admin > Integrations > Run Validation / signed report write-back for end-to-end STOW-RS test.' });
+    }
+
+    // 3. PACS/HL7 TCP probe
+    if (!host || !port) {
+      return res.status(400).json({ status: 'failed', details: 'Missing host or port configuration.' });
+    }
+
     const socket = new net.Socket();
     const timeout = 3000;
-    
     const check = new Promise((resolve, reject) => {
       socket.setTimeout(timeout);
-      socket.on('connect', () => {
-        socket.destroy();
-        resolve(true);
-      });
-      socket.on('error', (err) => {
-        socket.destroy();
-        reject(err);
-      });
-      socket.on('timeout', () => {
-        socket.destroy();
-        reject(new Error('Connection timed out'));
-      });
-      socket.connect(Number(port) || 104, host);
+      socket.on('connect', () => { socket.destroy(); resolve(true); });
+      socket.on('error', (err) => { socket.destroy(); reject(err); });
+      socket.on('timeout', () => { socket.destroy(); reject(new Error('Connection timed out')); });
+      socket.connect(Number(port) || (type === 'hl7' ? 2575 : 104), host);
     });
 
     try {
@@ -147,13 +130,10 @@ r.post('/validate-integration', authLimiter, async (req, res, next) => {
       res.json({
         status: 'connected',
         latency: Math.floor(end - start),
-        details: `${type.toUpperCase()} TCP handshake successful.`
+        details: `${String(type).toUpperCase()} TCP handshake successful.${type === 'hl7' && tls ? ' (TLS enabled will be used for actual HL7 sends.)' : ''}`,
       });
     } catch (err: any) {
-      res.status(400).json({
-        status: 'failed',
-        details: `${type.toUpperCase()} Connection Failed: ${err.message}`
-      });
+      res.status(400).json({ status: 'failed', details: `${String(type).toUpperCase()} Connection Failed: ${err.message}` });
     }
   } catch (err) { next(err); }
 });
@@ -164,10 +144,11 @@ r.post('/validate-integration', authLimiter, async (req, res, next) => {
  */
 r.post('/launch', authLimiter, async (req, res, next) => {
   try {
-    const { 
+    const {
       name, region, tier, adminEmail, adminFirst, adminLast,
-      pacsHost, aeTitle, fhirEndpoint 
-    } = req.body;
+      pacsHost, fhirEndpoint, hl7Endpoint, pacsEndpoint,
+      fhirBaseUrl, hl7Config, fhirAuth, pacsAuth,
+    } = req.body as any;
 
     logger.info(`[Onboarding] Launching institution: ${name} (${region})`);
 
@@ -203,12 +184,16 @@ r.post('/launch', authLimiter, async (req, res, next) => {
           plan: tier || 'starter',
           currency,
           status: 'onboarding',
-          pacsEndpoint: pacsHost,
-          fhirBaseUrl: fhirEndpoint,
+          pacsEndpoint: (pacsEndpoint || pacsHost || null),
+          hl7Endpoint: (hl7Endpoint || null),
+          fhirBaseUrl: (fhirBaseUrl || fhirEndpoint || null),
+          hl7ConfigEncrypted: (hl7Config || req.body?.hl7Tls) ? encryptHl7Config({ tls: !!(hl7Config?.tls ?? req.body?.hl7Tls), expectAck: (hl7Config?.expectAck ?? req.body?.hl7ExpectAck) !== false }) : null,
+          fhirAuthEncrypted: (fhirAuth?.mode && fhirAuth.mode !== 'none') ? encryptFhirAuthConfig(fhirAuth) : null,
+          pacsAuthEncrypted: (pacsAuth?.mode && pacsAuth.mode !== 'none') ? encryptPacsAuthConfig(pacsAuth) : null,
           slug,
           subdomain,
           apiKey: `sk_live_${crypto.randomBytes(24).toString('hex')}`
-        }
+        } as any
       });
 
       // Create Admin User with a cryptographically secure random password.
@@ -283,3 +268,4 @@ r.post('/launch', authLimiter, async (req, res, next) => {
 });
 
 export default r;
+
