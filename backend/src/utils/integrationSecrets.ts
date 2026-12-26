@@ -213,6 +213,34 @@ function normalizePacsAuth(raw: any): PacsAuthConfig {
   return { mode: 'none' };
 }
 
+/** Whitelist/normalize user-supplied HL7 + PACS mTLS settings before encryption (single source of truth for the PATCH route). */
+export function normalizeHl7Config(input: any): Hl7Config {
+  const cfg: any = {
+    tls: Boolean(input?.tls),
+    sendTimeoutMs: input?.sendTimeoutMs ? Math.min(30000, Math.max(1000, Number(input.sendTimeoutMs))) : undefined,
+    expectAck: input?.expectAck !== false,
+    note: typeof input?.note === 'string' ? input.note.slice(0, 200) : undefined,
+  };
+  const pickCertGroup = (obj: any, withServername: boolean) => {
+    if (!obj || typeof obj !== 'object') return undefined;
+    return {
+      enabled: Boolean(obj.enabled),
+      rejectUnauthorized: obj.rejectUnauthorized !== false,
+      ...(withServername ? { servername: typeof obj.servername === 'string' ? obj.servername : undefined } : {}),
+      certRef: obj.certRef || undefined,
+      keyRef: obj.keyRef || undefined,
+      caRef: obj.caRef || undefined,
+      passphraseRef: obj.passphraseRef || undefined,
+    };
+  };
+  const mtls = pickCertGroup(input?.mtls, true);
+  if (mtls) cfg.mtls = mtls;
+  // pacsMtls is canonical; pacsTls accepted as a legacy alias and normalized to pacsMtls by encryptHl7Config.
+  const pacsMtls = pickCertGroup(input?.pacsMtls || input?.pacsTls, false);
+  if (pacsMtls) cfg.pacsMtls = pacsMtls;
+  return cfg as Hl7Config;
+}
+
 export function encryptHl7Config(v: Hl7Config | null | undefined): string | null {
   if (!v || Object.keys(v).length === 0) return null;
   const cfg: any = { ...v };

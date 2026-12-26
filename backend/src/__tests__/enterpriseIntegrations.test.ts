@@ -67,6 +67,21 @@ describe('enterprise hospital integration hardening', () => {
     expect(disabled.message.toLowerCase()).toContain('no phi');
   });
 
+  it('normalizes and persists PACS mTLS trust bundles (canonical + legacy alias)', async () => {
+    const s = await import('../utils/integrationSecrets');
+    const bundle = { enabled: true, rejectUnauthorized: true, certRef: 'CERT', keyRef: 'KEY', caRef: 'CA' };
+    for (const key of ['pacsMtls', 'pacsTls'] as const) {
+      const encrypted = s.encryptHl7Config(s.normalizeHl7Config({ tls: true, mtls: bundle, [key]: bundle }));
+      expect(encrypted).toMatch(/^v1:/);
+      const resolved = await s.decryptHl7Config(encrypted);
+      expect(resolved.pacsMtls).toMatchObject({ enabled: true, cert: 'CERT', key: 'KEY', ca: 'CA' });
+      expect((resolved as any).pacsTls).toBeUndefined();
+      const summarized = s.summarizeHl7Config(encrypted, resolved);
+      expect(summarized.pacsMtls).toMatchObject({ enabled: true, hasCert: true, hasKey: true, hasCa: true });
+      expect(JSON.stringify(summarized)).not.toContain('CERT');
+    }
+  });
+
   it('loads versioned per-site fixture packs and rejects invalid manifests', async () => {
     const v = await import('../services/integrationValidationService');
     expect(v.loadFixturePack('generic').source).toBe('inline');

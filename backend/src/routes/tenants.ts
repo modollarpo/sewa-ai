@@ -6,7 +6,7 @@ import { authenticate, authorize } from '../middleware/auth';
 import { prisma } from '../utils/prismaClient';
 import { validate }  from '../middleware/validate';
 import { TenantOnboardSchema } from '../utils/validators';
-import { encryptFhirAuthConfig, encryptPacsAuthConfig, encryptHl7Config, decryptFhirAuthConfig, decryptPacsAuthConfig, decryptHl7Config, summarizeFhirAuth, summarizePacsAuth, summarizeStoredAuthConfig, summarizeHl7Config, describeStoredSecret, buildIntegrationSecretsMeta, isKeyVaultRef, isEncryptedPayload, parseKeyVaultRef, redactSecretRef } from '../utils/integrationSecrets';
+import { encryptFhirAuthConfig, encryptPacsAuthConfig, normalizeHl7Config, encryptHl7Config, decryptFhirAuthConfig, decryptPacsAuthConfig, decryptHl7Config, summarizeFhirAuth, summarizePacsAuth, summarizeStoredAuthConfig, summarizeHl7Config, describeStoredSecret, buildIntegrationSecretsMeta, isKeyVaultRef, isEncryptedPayload, parseKeyVaultRef, redactSecretRef } from '../utils/integrationSecrets';
 import { listIntegrationDeliveries, getIntegrationDelivery, enqueueDeliveryRetry } from '../services/integrationDeliveryService';
 import { auditLog } from '../utils/audit';
 
@@ -192,12 +192,6 @@ r.patch('/me/integrations', authorize('admin', 'superadmin'), async (req, res, n
       if (hl7Config === null) {
         data.hl7ConfigEncrypted = null;
       } else {
-        const cfg: any = {
-          tls: Boolean(hl7Config.tls),
-          sendTimeoutMs: hl7Config.sendTimeoutMs ? Math.min(30000, Math.max(1000, Number(hl7Config.sendTimeoutMs))) : undefined,
-          expectAck: hl7Config.expectAck !== false,
-          note: typeof hl7Config.note === 'string' ? hl7Config.note.slice(0, 200) : undefined,
-        };
         const checkCertField = (obj: any, label: string) => {
           for (const field of ['certRef', 'keyRef', 'caRef', 'passphraseRef']) {
             const val = obj?.[field];
@@ -213,28 +207,7 @@ r.patch('/me/integrations', authorize('admin', 'superadmin'), async (req, res, n
         } catch (e: any) {
           return res.status(400).json({ error: e.message });
         }
-        if (hl7Config.mtls && typeof hl7Config.mtls === 'object') {
-          cfg.mtls = {
-            enabled: Boolean(hl7Config.mtls.enabled),
-            rejectUnauthorized: hl7Config.mtls.rejectUnauthorized !== false,
-            servername: typeof hl7Config.mtls.servername === 'string' ? hl7Config.mtls.servername : undefined,
-            certRef: hl7Config.mtls.certRef || undefined,
-            keyRef: hl7Config.mtls.keyRef || undefined,
-            caRef: hl7Config.mtls.caRef || undefined,
-            passphraseRef: hl7Config.mtls.passphraseRef || undefined,
-          };
-        }
-        if (hl7Config.pacsTls && typeof hl7Config.pacsTls === 'object') {
-          cfg.pacsTls = {
-            enabled: Boolean(hl7Config.pacsTls.enabled),
-            rejectUnauthorized: hl7Config.pacsTls.rejectUnauthorized !== false,
-            certRef: hl7Config.pacsTls.certRef || undefined,
-            keyRef: hl7Config.pacsTls.keyRef || undefined,
-            caRef: hl7Config.pacsTls.caRef || undefined,
-            passphraseRef: hl7Config.pacsTls.passphraseRef || undefined,
-          };
-        }
-        data.hl7ConfigEncrypted = encryptHl7Config(cfg);
+        data.hl7ConfigEncrypted = encryptHl7Config(normalizeHl7Config(hl7Config));
       }
     }
 
